@@ -3,7 +3,7 @@
  * desde la ejecución de movimientos aprobados: así la ubicación oficial cambia por un solo camino.
  */
 import {
-  calcularCarga, evaluarCapacidad, fechaDDMMAAAA, formatoNumero, sugerirRotacion, uuidv7, type EvaluacionCapacidad, type MetodoCapacidad,
+  calcularCarga, diaLocal, evaluarCapacidad, fechaDDMMAAAA, formatoNumero, sugerirRotacion, uuidv7, type EvaluacionCapacidad, type MetodoCapacidad,
 } from '@ganadera/domain';
 import type { Consultor, Tx } from '../db/pool';
 import { auditar } from '../comun/auditoria';
@@ -12,7 +12,11 @@ import type { ContextoFinca } from '../comun/acceso';
 import { exigirApto } from './animales-servicio';
 
 export const fechaISO = (v: Date | null) => (v ? v.toISOString() : null);
-const dia = (v: Date | string) => (typeof v === 'string' ? v.slice(0, 10) : v.toISOString().slice(0, 10));
+/** Día local en la zona horaria de la finca (instantes) o la fecha tal cual (columnas DATE). */
+const dia = (v: Date | string, zona?: string) => diaLocal(v, zona);
+export async function zonaFinca(db: Consultor, fincaId: string): Promise<string> {
+  return (await db.query<{ zona_horaria: string }>('SELECT zona_horaria FROM finca WHERE id = $1', [fincaId])).rows[0]?.zona_horaria ?? 'America/Bogota';
+}
 
 export async function kgPorUgg(db: Consultor, cuentaId: string): Promise<number> {
   const r = await db.query<{ kg_por_ugg: number }>('SELECT kg_por_ugg FROM configuracion_cuenta WHERE cuenta_id = $1', [cuentaId]);
@@ -99,7 +103,7 @@ export async function ubicarEnLote(tx: Tx, ctx: ContextoFinca, usuarioId: string
     if (v && Date.parse(p.ocurridoEn) < v.desde.getTime()) {
       throw invalido('cronologia_invalida', `El animal ${a.ide} entró al lote ${v.lote_codigo} el ${fechaDDMMAAAA(dia(v.desde))}: la nueva fecha no puede ser anterior.`);
     }
-    if (dia(p.ocurridoEn) < dia(a.fecha_ingreso)) throw invalido('cronologia_invalida', `La fecha es anterior al ingreso del animal ${a.ide}.`);
+    if (dia(p.ocurridoEn) < a.fecha_ingreso.toISOString().slice(0, 10)) throw invalido('cronologia_invalida', `La fecha es anterior al ingreso del animal ${a.ide}.`);
   }
   for (const a of animales) {
     const v = vigentes.get(a.id);
@@ -211,7 +215,8 @@ export async function asignarPotrero(tx: Tx, ctx: ContextoFinca, usuarioId: stri
   }
   if (potrero.estado === 'mantenimiento') advertencias.push(`El potrero ${potrero.codigo} está en mantenimiento.`);
   const ultSalida = (await tx.query<{ salida: Date }>('SELECT max(salida) AS salida FROM ocupacion_potrero WHERE potrero_id = $1', [potrero.id])).rows[0]?.salida ?? null;
-  const rot = sugerirRotacion({ estado: potrero.estado, entradaActual: null, ultimaSalida: ultSalida ? dia(ultSalida) : null, diasOcupacion: potrero.dias_ocupacion, diasDescanso: potrero.dias_descanso, duracionAforo: null, hoy: dia(p.ocurridoEn) });
+  const zona = await zonaFinca(tx, ctx.fincaId);
+  const rot = sugerirRotacion({ estado: potrero.estado, entradaActual: null, ultimaSalida: ultSalida ? dia(ultSalida, zona) : null, diasOcupacion: potrero.dias_ocupacion, diasDescanso: potrero.dias_descanso, duracionAforo: null, hoy: dia(p.ocurridoEn, zona) });
   if (rot.situacion === 'descanso') advertencias.push(`El potrero no ha completado el descanso (disponible desde el ${fechaDDMMAAAA(rot.disponibleDesde!)}).`);
   if (ultSalida && Date.parse(p.ocurridoEn) < ultSalida.getTime()) throw invalido('cronologia_invalida', 'La entrada es anterior a la última salida registrada en ese potrero.');
 
@@ -248,7 +253,9 @@ export async function cerrarLote(tx: Tx, ctx: ContextoFinca, usuarioId: string, 
 export const num = (v: string | null | undefined) => (v === null || v === undefined ? null : Number(v));
 
 /** Resumen de un potrero: situación, lote actual, carga frente a capacidad y sugerencia de rotación. */
-export async function resumenPotrero(db: Consultor, p: Record<string, any>, kgUgg: number, hoy = new Date().toISOString().slice(0, 10)) {
+export async function resumenPotrero(db: Consultor, p: Record<string, any>, kgUgg: number) {
+  const zona = await zonaFinca(db, p.finca_id);
+  const hoy = diaLocal(new Date(), zona);
   const o = (await db.query(
     `SELECT o.*, l.codigo AS lote_codigo, l.nombre AS lote_nombre FROM ocupacion_potrero o JOIN lote l ON l.id = o.lote_id WHERE o.potrero_id = $1 AND o.salida IS NULL`, [p.id])).rows[0];
   const ultSalida = o ? null : (await db.query<{ salida: Date | null }>('SELECT max(salida) AS salida FROM ocupacion_potrero WHERE potrero_id = $1', [p.id])).rows[0]?.salida ?? null;
@@ -257,11 +264,11 @@ export async function resumenPotrero(db: Consultor, p: Record<string, any>, kgUg
   const cap = evaluarCapacidad({ metodo: p.metodo_capacidad as MetodoCapacidad | null, valor: num(p.capacidad_valor), areaHa: num(p.area_ha) }, carga);
   // Duración por aforo: solo si el aforo es posterior a la entrada del lote y hay UGG del lote.
   let duracionAforo: number | null = null;
-  if (o && aforo && dia(aforo.fecha) >= dia(o.entrada) && aforo.resultados?.uggDia && carga.ugg) {
+  if (o && aforo && aforo.fecha.toISOString().slice(0, 10) >= dia(o.entrada, zona) && aforo.resultados?.uggDia && carga.ugg) {
     duracionAforo = Math.floor(aforo.resultados.uggDia / carga.ugg);
   }
   const rotacion = sugerirRotacion({
-    estado: p.estado, entradaActual: o ? dia(o.entrada) : null, ultimaSalida: ultSalida ? dia(ultSalida) : null,
+    estado: p.estado, entradaActual: o ? dia(o.entrada, zona) : null, ultimaSalida: ultSalida ? dia(ultSalida, zona) : null,
     diasOcupacion: p.dias_ocupacion, diasDescanso: p.dias_descanso, duracionAforo, hoy,
   });
   return {
@@ -270,6 +277,6 @@ export async function resumenPotrero(db: Consultor, p: Record<string, any>, kgUg
     estado: p.estado, observaciones: p.observaciones, version: p.version,
     loteActual: o ? { id: o.lote_id, codigo: o.lote_codigo, nombre: o.lote_nombre, entrada: o.entrada.toISOString() } : null,
     carga, capacidad: cap.ok ? cap.valor : null, capacidadLimitacion: cap.ok ? null : cap.limitacion,
-    rotacion, ultimoAforo: aforo ? { id: aforo.id, fecha: dia(aforo.fecha), resultados: aforo.resultados } : null,
+    rotacion, ultimoAforo: aforo ? { id: aforo.id, fecha: aforo.fecha.toISOString().slice(0, 10), resultados: aforo.resultados } : null,
   };
 }

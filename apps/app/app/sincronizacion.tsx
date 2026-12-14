@@ -32,7 +32,7 @@ export default function Sincronizacion() {
       {cola.map((o) => (
         <Tarjeta key={o.operationId}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Texto negrita>{o.tipo === 'pesaje.registrar' ? `Pesaje: ${String(o.payload.kg)} kg` : String(o.payload.texto ?? o.tipo)}</Texto>
+            <Texto negrita>{o.tipo === 'pesaje.registrar' ? `Pesaje: ${String(o.payload.kg)} kg` : o.tipo === 'movimiento.solicitar' ? `Solicitud de movimiento: ${String(o.payload.descripcion ?? '')}` : String(o.payload.texto ?? o.tipo)}</Texto>
             <Etiqueta>{NOMBRE[o.estado]}</Etiqueta>
           </View>
           <Texto suave>Registrado {fechaDDMMAAAA(o.registradoEn)} · intentos {o.intentos}</Texto>

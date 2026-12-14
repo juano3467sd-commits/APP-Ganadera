@@ -45,3 +45,20 @@ export interface DetalleLote extends Lote {
   origenes: RelacionLote[]; derivados: RelacionLote[];
   ocupaciones: { potreroId: string; potreroCodigo: string; entrada: string; salida: string | null }[];
 }
+
+export interface Persona { id: string; nombre: string }
+export interface Movimiento {
+  id: string; fincaId: string; tipo: 'cambio_lote' | 'cambio_potrero' | 'salida_potrero' | 'retiro_lote' | 'traslado_finca';
+  modalidad: 'solicitud' | 'directa'; estado: 'solicitado' | 'aprobado' | 'ejecutado' | 'rechazado' | 'cancelado'; version: number;
+  loteOrigen: { id: string; codigo: string } | null; loteCompleto: boolean; loteDestino: { id: string; codigo: string } | null;
+  potreroDestino: { id: string; codigo: string } | null; fincaDestino: { id: string; nombre: string } | null;
+  motivoTipo: string; motivo: string | null; fechaPrevista: string | null; ocurridoEn: string | null; registradoEn: string; sincronizadoEn: string;
+  solicitante: Persona; aprobador: Persona | null; aprobadoEn: string | null; autoaprobacion: boolean;
+  ejecutor: Persona | null; ejecutadoEn: string | null; cerradoPor: Persona | null; cierreMotivo: string | null;
+  advertenciasConfirmadas: string[]; animales: { id: string; ide: string | null; loteOrigenCodigo: string | null }[];
+}
+export interface Cuarentena {
+  id: string; animalId: string; ide: string | null; fincaId: string; motivo: string; ingreso: string; ubicacion: string | null; responsable: string | null;
+  salidaPrevista: string | null; estado: 'activa' | 'cerrada'; salidaEn: string | null; salidaObservaciones: string | null; version: number;
+  seguimiento: { id: string; fecha: string; nota: string }[];
+}

@@ -133,8 +133,10 @@ export async function rutasMovimientos(app: App, { db }: Contexto) {
       });
       return reply.status(201).send({ ...r, repetida: false });
     } catch (e) {
-      if ((e as { code?: string }).code === '23505' && b.operationId) {
-        const previo = (await db.query('SELECT id, estado FROM movimiento WHERE operation_id = $1', [b.operationId])).rows[0];
+      // Un envío simultáneo de la misma operación pudo ganar la carrera (choque de clave única o, al esperar el bloqueo
+      // de los animales, "movimiento pendiente" por su propia solicitud): se devuelve el movimiento ya creado.
+      if (b.operationId) {
+        const previo = (await db.query('SELECT id, estado FROM movimiento WHERE operation_id = $1 AND solicitante_id = $2', [b.operationId, usuarioId])).rows[0];
         if (previo) return reply.status(201).send({ id: previo.id, estado: previo.estado, advertencias: [], repetida: true });
       }
       throw e;

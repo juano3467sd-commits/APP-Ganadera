@@ -109,3 +109,19 @@ describe('UUIDv7', () => {
     expect(a.charAt(14)).toBe('7');
   });
 });
+
+import { diaLocal, fechaHoraLocal } from '../src/formato';
+describe('Fechas en la zona horaria de la finca (§22)', () => {
+  it('un instante de la noche en Colombia pertenece al día local, no al día UTC', () => {
+    expect(diaLocal('2026-12-15T02:00:00Z')).toBe('2026-12-14');
+    expect(fechaDDMMAAAA('2026-12-15T02:00:00Z')).toBe('14/12/2026');
+    expect(fechaHoraLocal('2026-12-15T02:05:00Z')).toBe('14/12/2026 21:05');
+  });
+  it('las fechas sin hora no cambian', () => {
+    expect(diaLocal('2026-12-15')).toBe('2026-12-15');
+    expect(fechaDDMMAAAA('2026-01-31')).toBe('31/01/2026');
+  });
+  it('otra zona configurada', () => {
+    expect(diaLocal('2026-12-15T02:00:00Z', 'Europe/Madrid')).toBe('2026-12-15');
+  });
+});

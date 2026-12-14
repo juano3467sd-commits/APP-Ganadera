@@ -68,3 +68,14 @@ export async function encolarPesaje(usuarioId: string, fincaId: string, animalId
   await almacenCola.guardar(op);
   return op;
 }
+
+/** Solicitud de movimiento en campo (§19): se envía cuando hay conexión; la ubicación no cambia hasta aprobar y ejecutar. */
+export async function encolarSolicitudMovimiento(usuarioId: string, fincaId: string, datos: Record<string, unknown>, descripcion: string): Promise<OperacionLocal> {
+  const op: OperacionLocal = {
+    operationId: uuidv7(), usuarioId, tipo: 'movimiento.solicitar', fincaId,
+    ocurridoEn: new Date().toISOString(), registradoEn: new Date().toISOString(),
+    payload: { id: uuidv7(), ...datos, descripcion }, estado: 'en_cola', intentos: 0,
+  };
+  await almacenCola.guardar(op);
+  return op;
+}

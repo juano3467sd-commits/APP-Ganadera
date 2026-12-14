@@ -5,12 +5,13 @@
 |---|---|
 | 0 · Análisis y planificación | ✅ Completa. Arquitectura aprobada (D-001, D-015) |
 | 1 · Base técnica y seguridad | ✅ Implementada y probada localmente. Pendiente: prueba en dispositivo móvil real |
-| 2 · Operación ganadera | ✱ En curso. Módulo 1 (animales e historial) ✅ y módulo 2 (potreros y lotes) ✅ implementados y probados. Siguiente: movimientos |
+| 2 · Operación ganadera | ✱ En curso. Módulos 1 (animales e historial), 2 (potreros y lotes) y 3 (movimientos y cuarentena) ✅ implementados y probados. Siguiente: sanidad |
 | 3–6 | ⏳ Pendientes |
 
 ## Requisitos pendientes de decisión del propietario
 
 - C8, C3, C4, C9, C13: propuestas registradas; se aplican salvo indicación contraria.
+- D-030 (movimientos directos de la dirección) y D-033 (salida de cuarentena la autoriza quien aprueba movimientos): propuestas.
 - D-024: un lote por potrero a la vez (propuesta; se aplica salvo indicación contraria).
 - C11: pasarela de pagos (Fase 6). C12: revisión legal Ley 1581/2012 (antes del piloto).
 

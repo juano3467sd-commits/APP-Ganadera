@@ -1,5 +1,9 @@
 import pg from 'pg';
 
+// Columnas DATE (sin hora): se leen como medianoche UTC para que .toISOString().slice(0, 10) devuelva siempre
+// la misma fecha guardada, sin importar la zona horaria del servidor.
+pg.types.setTypeParser(1082, (v: string) => new Date(`${v}T00:00:00Z`));
+
 // numeric → string por defecto en pg; se convierte explícitamente donde se necesite.
 export type Db = pg.Pool;
 export type Tx = pg.PoolClient;

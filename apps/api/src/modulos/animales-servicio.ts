@@ -96,10 +96,13 @@ export async function registrarPesaje(tx: Tx, ctx: ContextoFinca, usuarioId: str
 
 /** Ficha resumida: categoría calculada, último peso, GDP (solo si hay datos suficientes). */
 export async function resumenAnimal(db: Consultor, a: Record<string, any>, cfg: ConfigCuenta) {
-  const pesajes = (await db.query<{ kg: string; ocurrido_en: Date }>(
-    `SELECT p.kg, e.ocurrido_en FROM pesaje p JOIN evento_vigente e ON e.id = p.evento_id WHERE p.animal_id = $1 ORDER BY e.ocurrido_en`, [a.id])).rows
-    .map((r) => ({ kg: Number(r.kg), fecha: r.ocurrido_en.toISOString().slice(0, 10) }));
-  const hoy = new Date().toISOString().slice(0, 10);
+  // Días en la zona horaria de la finca donde ocurrió cada pesaje (§22).
+  const pesajes = (await db.query<{ kg: string; dia: string }>(
+    `SELECT p.kg, to_char(e.ocurrido_en AT TIME ZONE f.zona_horaria, 'YYYY-MM-DD') AS dia
+       FROM pesaje p JOIN evento_vigente e ON e.id = p.evento_id JOIN finca f ON f.id = e.finca_id
+      WHERE p.animal_id = $1 ORDER BY e.ocurrido_en`, [a.id])).rows
+    .map((r) => ({ kg: Number(r.kg), fecha: r.dia }));
+  const hoy = (await db.query<{ hoy: string }>(`SELECT to_char(now() AT TIME ZONE zona_horaria, 'YYYY-MM-DD') AS hoy FROM finca WHERE id = $1`, [a.finca_id])).rows[0]!.hoy;
   const categoriaCalculada = calcularCategoria({
     sexo: a.sexo, fechaNacimiento: a.fecha_nacimiento ? a.fecha_nacimiento.toISOString().slice(0, 10) : null, al: hoy,
     castrado: a.castrado, partos: 0, umbrales: { mesesTernero: cfg.mesesTernero, mesesLevante: cfg.mesesLevante },

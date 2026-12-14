@@ -1,6 +1,6 @@
 # Pruebas de aceptación (§26) — estado al 14/12/2026
 
-Resultado de la última ejecución: `pnpm test` → **165 pruebas aprobadas, 0 fallidas** (76 de dominio + 89 de API contra PostgreSQL 16). Pruebas de navegador (`apps/app/e2e`) aprobadas en tamaño móvil (390×844) y computador (1366×860). Evidencias en `docs/evidencias/fase-1/` y `docs/evidencias/fase-2/` (animales: registro, pesaje en línea, pesaje sin conexión y sincronización; potreros y lotes: creación, asignación con advertencia de sobrecarga, aforo).
+Resultado de la última ejecución: `pnpm test` → **184 pruebas aprobadas, 0 fallidas** (79 de dominio + 105 de API contra PostgreSQL 16). Pruebas de navegador (`apps/app/e2e`) aprobadas en tamaño móvil (390×844) y computador (1366×860). Evidencias en `docs/evidencias/fase-1/` y `docs/evidencias/fase-2/` (animales: registro, pesaje en línea, pesaje sin conexión y sincronización; potreros y lotes: creación, asignación con advertencia de sobrecarga, aforo).
 
 | # | Criterio | Estado | Dónde |
 |---|---|---|---|
@@ -12,8 +12,8 @@ Resultado de la última ejecución: `pnpm test` → **165 pruebas aprobadas, 0 f
 | 6 | Tratamiento de lote → evento por animal | ⏳ Fase 2 | — |
 | 7 | Venta actualiza estado, inventario, ingresos… | ⏳ Fase 3 | — |
 | 8 | Venta bloqueada por restricción sanitaria | ⏳ Fase 3 | — |
-| 9 | Movimiento pendiente no cambia ubicación | ⏳ Fase 2 | — |
-| 10 | Reintento no duplica | ✅ Comprobado para observaciones y pesajes offline (secuencial y 5 envíos simultáneos). Se extenderá a compras, ventas y movimientos | api/test/auth-cupos-sync |
+| 9 | Movimiento pendiente no cambia ubicación | ✅ Comprobado: solicitado y aprobado no cambian la ubicación; solo la ejecución. También en navegador con solicitud offline | api/test/movimientos.test.ts, e2e/movimientos-web.mjs |
+| 10 | Reintento no duplica | ✅ Comprobado para observaciones y pesajes offline (secuencial y 5 envíos simultáneos). Comprobado también para movimientos (envíos repetidos y simultáneos, en línea y por la cola offline). Se extenderá a compras y ventas | api/test/auth-cupos-sync |
 | 11 | Cambios incompatibles offline no se sobrescriben | 🟡 Parcial: control de versión optimista en fincas (409 con datos actuales). Conflictos offline por tipo en Fase 2/5 | api/test/permisos |
 | 12 | Falla de sincronización no elimina registros locales | ✅ Comprobado en navegador (red cortada → "Con error" → reintento → aplicada una vez) | apps/app/e2e/offline-web.mjs |
 | 13 | Informes = tablero | ⏳ Fase 4 | — |

@@ -96,6 +96,13 @@ export default function DetalleLotePantalla() {
             </Tarjeta>
           )}
 
+          {!editor && l.estado === 'activo' && puede(me, l.fincaId, 'movimientos:editar') && modo === 'ver' && (
+            <Tarjeta>
+              <Texto suave>Para mover animales o el lote, envíe una solicitud. La ubicación cambia cuando se apruebe y se ejecute.</Texto>
+              <Link href={`/fincas/${l.fincaId}/solicitar-movimiento?loteId=${l.id}`}><Texto negrita>Solicitar movimiento →</Texto></Link>
+            </Tarjeta>
+          )}
+
           {modo === 'potrero' && (
             <Tarjeta>
               <Texto negrita>Asignar potrero</Texto>

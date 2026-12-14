@@ -342,12 +342,14 @@ export async function rutasPotrerosLotes(app: App, { db }: Contexto) {
         WHERE pl.lote_id = $1 AND pl.hasta IS NULL ORDER BY a.ide_normalizado`, [l.id])).rows;
     const ids = filas.map((f) => f.id);
     const pesos = await ultimosPesos(db, ids);
-    const hist = ids.length ? (await db.query<{ animal_id: string; kg: string; ocurrido_en: Date }>(
-      `SELECT p.animal_id, p.kg, e.ocurrido_en FROM pesaje p JOIN evento_vigente e ON e.id = p.evento_id WHERE p.animal_id = ANY($1::uuid[]) ORDER BY e.ocurrido_en`, [ids])).rows : [];
+    const hist = ids.length ? (await db.query<{ animal_id: string; kg: string; dia: string }>(
+      `SELECT p.animal_id, p.kg, to_char(e.ocurrido_en AT TIME ZONE f.zona_horaria, 'YYYY-MM-DD') AS dia
+         FROM pesaje p JOIN evento_vigente e ON e.id = p.evento_id JOIN finca f ON f.id = e.finca_id
+        WHERE p.animal_id = ANY($1::uuid[]) ORDER BY e.ocurrido_en`, [ids])).rows : [];
     const porAnimal = new Map<string, { kg: number; fecha: string }[]>();
     for (const h of hist) {
       const arr = porAnimal.get(h.animal_id) ?? [];
-      arr.push({ kg: Number(h.kg), fecha: h.ocurrido_en.toISOString().slice(0, 10) });
+      arr.push({ kg: Number(h.kg), fecha: h.dia });
       porAnimal.set(h.animal_id, arr);
     }
     const animales = filas.map((f) => {
