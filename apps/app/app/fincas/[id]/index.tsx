@@ -71,6 +71,7 @@ export default function DetalleFinca() {
           {puede(me, id, 'sanidad:leer') && <Link href={`/fincas/${id}/sanidad`}><Texto negrita>Ver sanidad →</Texto></Link>}
           {puede(me, id, 'ceba:leer') && <Link href={`/fincas/${id}/ceba`}><Texto negrita>Ver ceba →</Texto></Link>}
           {puede(me, id, 'alimentacion:leer') && <Link href={`/fincas/${id}/alimentacion`}><Texto negrita>Ver alimentación →</Texto></Link>}
+          {puede(me, id, 'inventario_cantidades:leer') && <Link href={`/fincas/${id}/inventario`}><Texto negrita>Ver inventario →</Texto></Link>}
           {puede(me, id, 'animales:editar') && !finca.archivada && <Link href={`/fincas/${id}/importar`}><Texto negrita>Importar desde Excel →</Texto></Link>}
           {puede(me, id, 'reproduccion:leer') && <Link href={`/fincas/${id}/reproduccion`}><Texto negrita>Ver reproducción →</Texto></Link>}
           {puede(me, id, 'personal:leer') && <Link href={`/fincas/${id}/personal`}><Texto negrita>Ver personal y permisos →</Texto></Link>}

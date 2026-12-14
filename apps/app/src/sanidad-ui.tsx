@@ -19,9 +19,11 @@ export const NOMBRE_ESTADO_ENFERMEDAD: Record<string, string> = { sospechada: 'S
 export interface MedForm {
   productoId: string | null; nombreComercial: string; principioActivo: string; presentacion: string; dosis: string; via: string | null;
   loteProducto: string; vencimiento: string; retiroCarneDias: string; retiroLecheDias: string; costo: string;
+  itemInventarioId: string | null; cantidadInventario: string;
 }
+export interface InsumoOpcion { id: string; nombre: string; unidad: string; productoId: string | null }
 export const medVacio = (): MedForm => ({
-  productoId: null, nombreComercial: '', principioActivo: '', presentacion: '', dosis: '', via: null, loteProducto: '', vencimiento: '', retiroCarneDias: '', retiroLecheDias: '', costo: '',
+  productoId: null, nombreComercial: '', principioActivo: '', presentacion: '', dosis: '', via: null, loteProducto: '', vencimiento: '', retiroCarneDias: '', retiroLecheDias: '', costo: '', itemInventarioId: null, cantidadInventario: '',
 });
 
 /** DD/MM/AAAA → AAAA-MM-DD (o null si está vacío; 'invalida' si no se entiende). */
@@ -43,14 +45,18 @@ export function medAEntrada(m: MedForm, conCosto: boolean): Record<string, unkno
   if ((rc !== null && !(Number.isInteger(rc) && rc >= 0)) || (rl !== null && !(Number.isInteger(rl) && rl >= 0))) return 'Los días de retiro deben ser números enteros.';
   const costo = conCosto && m.costo.trim() ? Math.round(Number(m.costo.replace(/\./g, '').replace(',', '.')) * 100) : null;
   if (costo !== null && !(costo >= 0)) return 'El costo no es válido.';
+  const cantInv = m.itemInventarioId ? Number(m.cantidadInventario.replace(',', '.')) : null;
+  if (m.itemInventarioId && !(cantInv! > 0)) return `${m.nombreComercial}: indique la cantidad usada que se descuenta del inventario.`;
   return {
     productoId: m.productoId, nombreComercial: m.nombreComercial.trim(), principioActivo: m.principioActivo.trim() || null, presentacion: m.presentacion.trim() || null,
     dosis: m.dosis.trim() || null, via: m.via, loteProducto: m.loteProducto.trim() || null, vencimiento: venc,
     retiroCarneDias: rc, retiroLecheDias: rl, ...(costo !== null ? { costoCentavos: costo } : {}),
+    ...(m.itemInventarioId ? { itemInventarioId: m.itemInventarioId, cantidadInventario: cantInv } : {}),
   };
 }
 
-export function EditorMedicamento({ m, onCambio, onQuitar, conCosto }: { m: MedForm; onCambio: (m: MedForm) => void; onQuitar: () => void; conCosto: boolean }) {
+export function EditorMedicamento({ m, onCambio, onQuitar, conCosto, insumos = [] }: { m: MedForm; onCambio: (m: MedForm) => void; onQuitar: () => void; conCosto: boolean; insumos?: InsumoOpcion[] }) {
+  const insumo = insumos.find((x) => x.id === m.itemInventarioId);
   const c = (k: keyof MedForm) => (v: string) => onCambio({ ...m, [k]: v });
   return (
     <View style={{ borderTopWidth: 1, borderTopColor: '#e5e5e5', paddingTop: 8, marginTop: 8 }}>
@@ -64,7 +70,9 @@ export function EditorMedicamento({ m, onCambio, onQuitar, conCosto }: { m: MedF
         <View style={{ flex: 1 }}><Campo etiqueta="Retiro carne (días)" value={m.retiroCarneDias} onChangeText={c('retiroCarneDias')} keyboardType="number-pad" /></View>
         <View style={{ flex: 1 }}><Campo etiqueta="Retiro leche (días)" value={m.retiroLecheDias} onChangeText={c('retiroLecheDias')} keyboardType="number-pad" /></View>
       </View>
-      {conCosto && <Campo etiqueta="Costo total (COP, opcional)" value={m.costo} onChangeText={c('costo')} keyboardType="decimal-pad" />}
+      {insumos.length > 0 && <Opciones etiqueta="Descontar del inventario" opciones={[{ valor: '', texto: 'No descontar' }, ...insumos.map((x) => ({ valor: x.id, texto: `${x.nombre} (${x.unidad})` }))]} valor={m.itemInventarioId ?? ''} onCambio={(v) => onCambio({ ...m, itemInventarioId: v || null })} />}
+      {insumo && <Campo etiqueta={`Cantidad usada en total (${insumo.unidad})`} value={m.cantidadInventario} onChangeText={c('cantidadInventario')} keyboardType="decimal-pad" ayuda="Se descuenta del inventario de la finca; el costo se toma del costo promedio." />}
+      {conCosto && !insumo && <Campo etiqueta="Costo total (COP, opcional)" value={m.costo} onChangeText={c('costo')} keyboardType="decimal-pad" />}
       <Boton texto="Quitar medicamento" variante="secundario" onPress={onQuitar} />
     </View>
   );

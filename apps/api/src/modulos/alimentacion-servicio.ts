@@ -4,6 +4,7 @@ import {
   type Frecuencia,
 } from '@ganadera/domain';
 import type { Consultor, Tx } from '../db/pool';
+import { aplicarMovimiento, calcularMovimiento, itemDeAlimento, revertirMovimientosDe, type Movimiento } from './inventario-servicio';
 import { auditar } from '../comun/auditoria';
 import { conflicto, invalido, noEncontrado, prohibido } from '../comun/errores';
 import { exigir, exigirEscritura, type ContextoFinca } from '../comun/acceso';
@@ -90,14 +91,21 @@ export async function registrarConsumo(tx: Tx, ctx: ContextoFinca, usuarioId: st
   }
   const zona = await zonaFinca(tx, ctx.fincaId);
   const diaConsumo = diaLocal(d.ocurridoEn, zona);
-  const costo = al.costo_unitario_centavos !== null ? Math.round(total * Number(al.costo_unitario_centavos)) : null;
   const id = d.id ?? uuidv7();
+  // Si la finca lleva inventario de este alimento, el consumo lo descuenta y se valora al costo promedio (§14, D-068);
+  // si no, se usa el costo de referencia del catálogo (D-059).
+  const item = await itemDeAlimento(tx, ctx.fincaId, al.id);
+  const movInv: Movimiento = { tipo: 'consumo_alimentacion', sentido: 'salida', cantidad: total, ocurridoEn: d.ocurridoEn, registroAlimentacionId: id, operationId: null };
+  const calcInv = item ? calcularMovimiento(item, movInv) : null;
+  const costo = calcInv && calcInv.costoCentavos !== null ? calcInv.costoCentavos
+    : al.costo_unitario_centavos !== null ? Math.round(total * Number(al.costo_unitario_centavos)) : null;
   await tx.query(
     `INSERT INTO registro_alimentacion (id, cuenta_id, finca_id, alcance, lote_id, alimento_id, protocolo_id, cantidad_total, unidad, animales, costo_centavos,
        ocurrido_en, dia, registrado_en, observaciones, autor_id, operation_id)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
     [id, ctx.cuentaId, ctx.fincaId, d.alcance, d.loteId ?? null, al.id, protocolo?.id ?? null, total, al.unidad, n, costo,
       d.ocurridoEn, diaConsumo, d.registradoEn ?? new Date().toISOString(), d.observaciones ?? null, usuarioId, d.operationId ?? null]);
+  if (item) advertencias.push(...(await aplicarMovimiento(tx, ctx, usuarioId, item, movInv, calcInv!)).advertencias);
   const partes = repartirCantidad(total, n);
   const costos = costo === null ? null : repartirCantidad(costo, n).map((x) => Math.round(x));
   for (const [i, a] of animales.entries()) {
@@ -116,6 +124,7 @@ export async function anularConsumo(tx: Tx, ctx: ContextoFinca, usuarioId: strin
   if (r.autor_id !== usuarioId && !direccion) throw prohibido('Solo quien hizo el registro o la dirección de la finca pueden anularlo.');
   if (r.estado === 'anulado') throw conflicto('ya_anulado', 'El registro ya está anulado.');
   await tx.query(`UPDATE registro_alimentacion SET estado = 'anulado', anulacion_motivo = $2, anulado_por = $3, anulado_en = now() WHERE id = $1`, [r.id, motivo, usuarioId]);
+  await revertirMovimientosDe(tx, ctx, usuarioId, { registroAlimentacionId: r.id }, `Anulación de consumo: ${motivo}`);
   await auditar(tx, { cuentaId: ctx.cuentaId, fincaId: ctx.fincaId, usuarioId, modulo: 'alimentacion', accion: 'anular_consumo', entidad: 'registro_alimentacion', entidadId: r.id, anteriores: { estado: 'vigente' }, nuevos: { estado: 'anulado' }, motivo });
 }
 

@@ -1,6 +1,6 @@
 # Pruebas de aceptación (§26) — estado al 14/12/2026
 
-Resultado de la última ejecución: `pnpm test` → **307 pruebas aprobadas, 0 fallidas** (131 de dominio + 176 de API contra PostgreSQL 16). Pruebas de navegador (`apps/app/e2e`) aprobadas en tamaño móvil (390×844) y computador (1366×860). Evidencias en `docs/evidencias/fase-1/` y `docs/evidencias/fase-2/` (animales: registro, pesaje en línea, pesaje sin conexión y sincronización; potreros y lotes: creación, asignación con advertencia de sobrecarga, aforo; movimientos: solicitud sin conexión, aprobación y ejecución; sanidad: registro de lote sin conexión, detalle, restricción en la ficha y protocolos; cría: servicio sin conexión, parto con cría creada, agenda e indicadores; ceba: inicio por lote, clases y promedio, precio de mercado, inicio sin conexión y operario sin información financiera; alimentación: protocolo, asignación, consumo de lote, plan frente a real con costo y GDP, consumo sin conexión y operario sin costos; importación: plantilla, archivo con error sin cambios, conflicto con decisión, animales y pesajes importados, bitácora y operario sin permiso).
+Resultado de la última ejecución: `pnpm test` → **322 pruebas aprobadas, 0 fallidas** (137 de dominio + 185 de API contra PostgreSQL 16). Pruebas de navegador (`apps/app/e2e`) aprobadas en tamaño móvil (390×844) y computador (1366×860). Evidencias en `docs/evidencias/fase-1/` y `docs/evidencias/fase-2/` (animales: registro, pesaje en línea, pesaje sin conexión y sincronización; potreros y lotes: creación, asignación con advertencia de sobrecarga, aforo; movimientos: solicitud sin conexión, aprobación y ejecución; sanidad: registro de lote sin conexión, detalle, restricción en la ficha y protocolos; cría: servicio sin conexión, parto con cría creada, agenda e indicadores; ceba: inicio por lote, clases y promedio, precio de mercado, inicio sin conexión y operario sin información financiera; alimentación: protocolo, asignación, consumo de lote, plan frente a real con costo y GDP, consumo sin conexión y operario sin costos; importación: plantilla, archivo con error sin cambios, conflicto con decisión, animales y pesajes importados, bitácora y operario sin permiso; inventario: compras con costo promedio, consumos descontados desde alimentación y sanidad y operario sin costos).
 
 | # | Criterio | Estado | Dónde |
 |---|---|---|---|
@@ -21,7 +21,7 @@ Resultado de la última ejecución: `pnpm test` → **307 pruebas aprobadas, 0 f
 | 15 | Respaldos restaurables | ✅ Comprobado (cifrado, checksum, base nueva, conteos idénticos) | api/test/respaldo.test.ts |
 | 16 | Importación inválida sin cambios parciales | ✅ Comprobado: una fila con error o un conflicto sin decisión rechaza toda la importación sin escribir nada (también en navegador); la vista previa nunca escribe; la rechazada queda en la bitácora | api/test/importacion, e2e/importacion-web.mjs |
 | 17 | Corrección conserva evidencia | ✅ Comprobado: auditoría solo-inserción; historial de animales inmutable; corregir un pesaje crea un evento nuevo con motivo y conserva el original; corrección de identidad con valores anteriores | api/test/permisos, api/test/animales |
-| 18 | Precisión kg, arrobas, GDP, costos | ✅ Comprobado en dominio y en la API (300 → 345 kg en 90 días = 0,5 kg/día; 345 kg = 27,6 @). Costos y márgenes en Fase 3 | domain/test, api/test/animales |
+| 18 | Precisión kg, arrobas, GDP, costos | ✅ Comprobado en dominio y en la API (300 → 345 kg en 90 días = 0,5 kg/día; 345 kg = 27,6 @; costo promedio ponderado de inventario sin redondeo acumulado). Márgenes en Fase 3 | domain/test, api/test/animales |
 | 19 | Funciona en entornos y dispositivos definidos | 🟡 Parcial: web en Chrome (móvil y computador). **Pendiente**: Android/iOS reales o emulador (no disponibles en este entorno) | — |
 | 20 | Cambios de suscripción no eliminan registros ni usuarios | 🟡 Parcial: cupos, bloqueo y revocación conservan historia. Planes pagos en Fase 6 | api/test/auth-cupos-sync |
 | 21 | Migraciones preservan datos | ✅ Comprobado (repetición, preservación, detección de cambios, reversión ante error) | api/test/migraciones |
@@ -90,3 +90,11 @@ Resultado de la última ejecución: `pnpm test` → **307 pruebas aprobadas, 0 f
 - Excel real (.xlsx) con raza, peso de ingreso (pesaje) y lote (movimiento al lote); comprado sin IDE.
 - Permisos: veterinario y operario no importan (403); otra cuenta → 404. Repetir con el mismo identificador no duplica. Bitácora solo inserción en la base.
 - Navegador (`e2e/importacion-web.mjs`): plantilla descargada, archivo con error, conflicto decidido, importación de animales y pesajes, bitácora en el celular y operario sin permiso.
+
+## Pruebas específicas — inventario (`api/test/inventario.test.ts`, `domain/test/inventario.test.ts`)
+- Costo promedio ponderado con dos compras; promedios con decimales sin redondeo acumulado; entrada sin costo; existencia negativa con advertencia y reinicio del promedio; ajuste por conteo; stock mínimo.
+- Permisos: veterinario y operario no crean ítems ni compran; otra cuenta → 404; ven existencias y kardex sin costos, proveedores ni documentos.
+- Compra repetida con el mismo identificador: una sola entrada.
+- Consumo de alimentación descontado una vez y valorado al promedio (no al costo de referencia); anulación con reversa; medicamento descontado desde sanidad con su costo visible solo para la dirección; anulación sanitaria devuelve la cantidad.
+- Kardex e ítems sin modificación ni borrado físico en la base.
+- Navegador (`e2e/inventario-web.mjs`): ítems y compras en el computador; descuento desde alimentación; desparasitación del operario en el celular que descuenta el medicamento; operario sin costos.

@@ -11,6 +11,7 @@ import { auditar } from '../comun/auditoria';
 import { conflicto, invalido, noEncontrado, prohibido } from '../comun/errores';
 import { exigirEscritura, type ContextoFinca } from '../comun/acceso';
 import { exigirApto } from './animales-servicio';
+import { aplicarMovimiento, calcularMovimiento, itemDeFinca, revertirMovimientosDe, type Movimiento } from './inventario-servicio';
 import { animalesDeLote, exigirFechaValida, loteEnFinca, zonaFinca } from './potreros-servicio';
 
 export interface MedicamentoEntrada {
@@ -25,6 +26,9 @@ export interface MedicamentoEntrada {
   retiroCarneDias?: number | null;
   retiroLecheDias?: number | null;
   costoCentavos?: number | null;
+  /** Descuenta del inventario de la finca (cantidad en la unidad del ítem); el costo se toma del promedio (D-069). */
+  itemInventarioId?: string | null;
+  cantidadInventario?: number | null;
 }
 
 export interface DatosRegistroSanitario {
@@ -110,8 +114,21 @@ export async function registrarSanitario(tx: Tx, ctx: ContextoFinca, usuarioId: 
       dosis: m.dosis ?? null, via: m.via ?? p?.via ?? null, loteProducto: m.loteProducto ?? null, vencimiento: m.vencimiento ?? null,
       retiroCarneDias: m.retiroCarneDias ?? p?.retiro_carne_dias ?? 0, retiroLecheDias: m.retiroLecheDias ?? p?.retiro_leche_dias ?? 0,
       costoCentavos: m.costoCentavos ?? null,
+      itemInventarioId: m.itemInventarioId ?? null, cantidadInventario: m.cantidadInventario ?? null,
     };
   });
+  // Inventario: cada medicamento con ítem descuenta su cantidad una sola vez; el costo sale del promedio y no lo ve quien no tiene finanzas.
+  const items = new Map<string, Record<string, any>>();
+  for (const m of medsFinal) {
+    if ((m.itemInventarioId == null) !== (m.cantidadInventario == null)) throw invalido('inventario_incompleto', `${m.nombreComercial}: indique el insumo del inventario y la cantidad usada.`);
+    if (!m.itemInventarioId) continue;
+    if (!(m.cantidadInventario! > 0)) throw invalido('cantidad_invalida', `${m.nombreComercial}: la cantidad usada debe ser mayor que cero.`);
+    const it = items.get(m.itemInventarioId) ?? await itemDeFinca(tx, m.itemInventarioId, true);
+    if (it.finca_id !== ctx.fincaId) throw noEncontrado('Insumo no encontrado.');
+    if (!it.activo) throw conflicto('insumo_inactivo', `${it.nombre} está desactivado en el inventario.`);
+    if (it.tipo === 'alimento') throw invalido('insumo_invalido', `${it.nombre} es un alimento: regístrelo en alimentación.`);
+    items.set(it.id, it);
+  }
 
   const zona = await zonaFinca(tx, ctx.fincaId);
   const dia = diaLocal(d.ocurridoEn, zona);
@@ -130,11 +147,17 @@ export async function registrarSanitario(tx: Tx, ctx: ContextoFinca, usuarioId: 
       d.responsable ?? null, d.profesional ?? null, d.diagnostico ?? null, d.observaciones ?? null, d.fechaFinTratamiento ?? null,
       JSON.stringify(advertencias), d.operationId ?? null]);
   for (const [i, m] of medsFinal.entries()) {
+    const medId = uuidv7();
+    const it = m.itemInventarioId ? items.get(m.itemInventarioId)! : null;
+    const mov: Movimiento | null = it ? { tipo: 'consumo_sanidad', sentido: 'salida', cantidad: m.cantidadInventario!, ocurridoEn: d.ocurridoEn, registroMedicamentoId: medId } : null;
+    const calc = it ? calcularMovimiento(it, mov!) : null;
+    const costo = m.costoCentavos ?? calc?.costoCentavos ?? null;
     await tx.query(
       `INSERT INTO registro_medicamento (id, registro_id, orden, producto_id, nombre_comercial, principio_activo, presentacion, dosis, via, lote_producto, vencimiento,
-         retiro_carne_dias, retiro_leche_dias, costo_centavos) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
-      [uuidv7(), id, i + 1, m.productoId, m.nombreComercial, m.principioActivo, m.presentacion, m.dosis, m.via, m.loteProducto, m.vencimiento,
-        m.retiroCarneDias, m.retiroLecheDias, m.costoCentavos]);
+         retiro_carne_dias, retiro_leche_dias, costo_centavos, item_inventario_id, cantidad_inventario) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
+      [medId, id, i + 1, m.productoId, m.nombreComercial, m.principioActivo, m.presentacion, m.dosis, m.via, m.loteProducto, m.vencimiento,
+        m.retiroCarneDias, m.retiroLecheDias, costo, m.itemInventarioId, m.cantidadInventario]);
+    if (it) advertencias.push(...(await aplicarMovimiento(tx, ctx, usuarioId, it, mov!, calc!)).advertencias);
   }
   // Un evento por animal (§11): el historial individual muestra el registro grupal. Sin costos: el historial lo ven roles sin finanzas.
   const datosEvento = {
@@ -208,4 +231,10 @@ export async function restriccionesAnimal(db: Consultor, animalId: string): Prom
     r.push({ tipo: 'cuarentena', mensaje: `En cuarentena: ${c.motivo}.`, hasta: null, referenciaId: c.id });
   }
   return { hoy, restricciones: r };
+}
+
+/** Al anular un registro sanitario, el inventario descontado por sus medicamentos vuelve a la existencia. */
+export async function revertirInventarioSanitario(tx: Tx, ctx: ContextoFinca, usuarioId: string, registroId: string, motivo: string) {
+  const ids = (await tx.query('SELECT id FROM registro_medicamento WHERE registro_id = $1 AND item_inventario_id IS NOT NULL', [registroId])).rows.map((r) => r.id as string);
+  if (ids.length) await revertirMovimientosDe(tx, ctx, usuarioId, { registroMedicamentoIds: ids }, `Anulación de registro sanitario: ${motivo}`);
 }

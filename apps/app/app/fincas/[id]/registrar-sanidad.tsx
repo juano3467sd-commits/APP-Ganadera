@@ -6,7 +6,7 @@ import { api } from '../../../src/lib/api';
 import { puede, useSesion } from '../../../src/lib/sesion';
 import { encolarSanidad, sincronizar } from '../../../src/lib/cola';
 import type { Animal, DetalleLote, Lote, ProductoVeterinario, ProtocoloSanitario } from '../../../src/lib/tipos';
-import { EditorMedicamento, OPCIONES_TIPO, fechaIso, medAEntrada, medVacio, nombreTipo, type MedForm } from '../../../src/sanidad-ui';
+import { EditorMedicamento, OPCIONES_TIPO, fechaIso, medAEntrada, medVacio, nombreTipo, type InsumoOpcion, type MedForm } from '../../../src/sanidad-ui';
 import { Boton, Campo, Casilla, Mensaje, Opciones, Pantalla, Tarjeta, Texto } from '../../../src/ui';
 
 type Alcance = 'individual' | 'lote' | 'seleccion';
@@ -24,6 +24,7 @@ export default function RegistrarSanidad() {
   const [alcance, setAlcance] = useState<Alcance>(params.animalId ? 'individual' : params.loteId && !params.animalIds ? 'lote' : 'seleccion');
   const [lotes, setLotes] = useState<Lote[]>([]);
   const [productos, setProductos] = useState<ProductoVeterinario[]>([]);
+  const [insumos, setInsumos] = useState<InsumoOpcion[]>([]);
   const [protocolos, setProtocolos] = useState<ProtocoloSanitario[]>([]);
   const [protocoloId, setProtocoloId] = useState<string | null>(params.protocoloId ?? null);
   const [origen, setOrigen] = useState<string | null>(params.loteId ?? (preseleccion.length ? SIN_LOTE : null));
@@ -41,6 +42,7 @@ export default function RegistrarSanidad() {
       try {
         setLotes(await api.get<Lote[]>(`/fincas/${id}/lotes`));
         setProductos(await api.get<ProductoVeterinario[]>(`/fincas/${id}/productos-veterinarios`));
+        if (me && puede(me, id, 'inventario_cantidades:leer')) setInsumos((await api.get<(InsumoOpcion & { tipo: string })[]>(`/fincas/${id}/inventario`)).filter((x) => x.tipo !== 'alimento'));
         if (me && puede(me, id, 'protocolos:leer')) setProtocolos(await api.get<ProtocoloSanitario[]>(`/fincas/${id}/protocolos-sanitarios`));
       } catch (e) { setMsg({ tipo: 'error', t: `${(e as Error).message} Sin conexión no se pueden cargar lotes y productos (descarga offline en una fase posterior).` }); }
     })();
@@ -133,9 +135,9 @@ export default function RegistrarSanidad() {
       <Tarjeta>
         <Texto negrita>Medicamentos y productos</Texto>
         <Texto suave>Registre lo indicado por el profesional. El retiro de carne y leche se calcula desde el día de aplicación con el mayor de los productos.</Texto>
-        {meds.map((m, i) => <EditorMedicamento key={i} m={m} conCosto={conCosto} onCambio={(n) => setMeds(meds.map((x, j) => (j === i ? n : x)))} onQuitar={() => setMeds(meds.filter((_, j) => j !== i))} />)}
+        {meds.map((m, i) => <EditorMedicamento key={i} m={m} conCosto={conCosto} insumos={insumos} onCambio={(n) => setMeds(meds.map((x, j) => (j === i ? n : x)))} onQuitar={() => setMeds(meds.filter((_, j) => j !== i))} />)}
         {productos.length > 0 && <Opciones etiqueta="Agregar del catálogo" opciones={productos.map((p) => ({ valor: p.id, texto: p.presentacion ? `${p.nombreComercial} (${p.presentacion})` : p.nombreComercial }))} valor={null}
-          onCambio={(pid) => { const p = productos.find((x) => x.id === pid)!; setMeds([...meds, { ...medVacio(), productoId: p.id, nombreComercial: p.nombreComercial, principioActivo: p.principioActivo ?? '', presentacion: p.presentacion ?? '', via: p.via, retiroCarneDias: String(p.retiroCarneDias), retiroLecheDias: String(p.retiroLecheDias) }]); }} />}
+          onCambio={(pid) => { const p = productos.find((x) => x.id === pid)!; setMeds([...meds, { ...medVacio(), productoId: p.id, nombreComercial: p.nombreComercial, principioActivo: p.principioActivo ?? '', presentacion: p.presentacion ?? '', via: p.via, retiroCarneDias: String(p.retiroCarneDias), retiroLecheDias: String(p.retiroLecheDias), itemInventarioId: insumos.find((x) => x.productoId === p.id)?.id ?? null }]); }} />}
         <Boton texto="+ Agregar medicamento" variante="secundario" onPress={() => setMeds([...meds, medVacio()])} />
       </Tarjeta>
       <Tarjeta>

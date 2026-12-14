@@ -12,7 +12,7 @@ import { conflicto, invalido, noEncontrado, prohibido } from '../comun/errores';
 import { contextoFinca, exigir, exigirEscritura, type ContextoFinca } from '../comun/acceso';
 import { animalDeFinca, configCuenta, exigirApto } from './animales-servicio';
 import { exigirFechaValida, loteEnFinca, zonaFinca } from './potreros-servicio';
-import { crearEnfermedad, esAutoridadSanitaria, registrarSanitario, restriccionesAnimal, veCostos } from './sanidad-servicio';
+import { crearEnfermedad, esAutoridadSanitaria, registrarSanitario, restriccionesAnimal, revertirInventarioSanitario, veCostos } from './sanidad-servicio';
 
 const uuid = z.string().uuid();
 const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Formato AAAA-MM-DD');
@@ -35,6 +35,8 @@ const Medicamento = z.object({
   retiroCarneDias: z.number().int().min(0).max(365).nullish(),
   retiroLecheDias: z.number().int().min(0).max(365).nullish(),
   costoCentavos: z.number().int().min(0).nullish().describe('Solo para quien puede consultar finanzas'),
+  itemInventarioId: uuid.nullish().describe('Insumo del inventario de la finca que se descuenta'),
+  cantidadInventario: z.number().positive().max(1e6).nullish().describe('Cantidad usada, en la unidad del insumo'),
 });
 
 export const RegistroSanitarioEntrada = z.object({
@@ -126,7 +128,7 @@ const Criterios = z.object({
 }).refine((c) => c.edadMinMeses == null || c.edadMaxMeses == null || c.edadMinMeses <= c.edadMaxMeses, 'La edad mínima no puede superar la máxima.');
 const ProtocoloEntrada = z.object({
   nombre: z.string().trim().min(3).max(120), tipo: TipoSanitario, criterios: Criterios.default({}),
-  productos: z.array(Medicamento.omit({ costoCentavos: true, loteProducto: true, vencimiento: true })).max(20).default([]),
+  productos: z.array(Medicamento.omit({ costoCentavos: true, loteProducto: true, vencimiento: true, itemInventarioId: true, cantidadInventario: true })).max(20).default([]),
   frecuenciaDias: z.number().int().min(1).max(3650).nullish(), indicaciones: texto(2000),
 });
 const ProtocoloSalida = z.object({
@@ -276,6 +278,7 @@ export async function rutasSanidad(app: App, { db }: Contexto) {
       if (r.version !== req.body.version) throw conflicto('conflicto_version', 'Otra persona actualizó el registro.');
       if (r.estado === 'anulado') throw conflicto('registro_anulado', 'El registro ya está anulado.');
       await tx.query(`UPDATE registro_sanitario SET estado = 'anulado', anulado_por = $2, anulado_en = now(), anulacion_motivo = $3, version = version + 1 WHERE id = $1`, [r.id, usuarioId, req.body.motivo]);
+      await revertirInventarioSanitario(tx, ctx, usuarioId, r.id, req.body.motivo);
       const ahora = new Date().toISOString();
       for (const ra of (await tx.query('SELECT animal_id, evento_id FROM registro_animal WHERE registro_id = $1', [r.id])).rows) {
         await tx.query(

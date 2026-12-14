@@ -29,6 +29,7 @@ import { rutasReproduccion } from './modulos/reproduccion';
 import { rutasCeba } from './modulos/ceba';
 import { rutasAlimentacion } from './modulos/alimentacion';
 import { rutasImportacion } from './modulos/importacion';
+import { rutasInventario } from './modulos/inventario';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -128,6 +129,7 @@ export async function construirApp(deps: Dependencias): Promise<App> {
     await rutasCeba(v1, ctx);
     await rutasAlimentacion(v1, ctx);
     rutasImportacion(v1, ctx);
+    rutasInventario(v1, ctx);
   }, { prefix: '/api/v1' });
 
   return app;
