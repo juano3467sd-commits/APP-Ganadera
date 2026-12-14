@@ -3,15 +3,16 @@
   "private": true,
   "version": "0.1.0",
   "packageManager": "pnpm@10.28.0",
-  "engines": {
-    "node": ">=22"
-  },
+  "engines": { "node": ">=22" },
   "scripts": {
-    "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "test": "pnpm --filter @ganadera/domain test && pnpm --filter @ganadera/api test",
+    "typecheck": "pnpm -r typecheck",
+    "api": "pnpm --filter @ganadera/api dev",
+    "app": "pnpm --filter @ganadera/app start",
+    "migrar": "pnpm --filter @ganadera/api migrate"
   },
   "devDependencies": {
-    "@types/node": "^22.20.8",
+    "@types/node": "^22.19.17",
     "typescript": "^5.9.0",
     "vitest": "^3.2.0"
   }

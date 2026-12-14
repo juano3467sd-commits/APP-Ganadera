@@ -1,0 +1,38 @@
+# Blueprint de Render — SOLO PLANES GRATUITOS (decisión D-015). No crea cargos.
+# Antes de usarlo se requiere crear la cuenta de Render (autorización del propietario).
+# Limitaciones del plan gratuito: la API se suspende tras inactividad y la base gratuita es temporal:
+# NO usar para datos reales del piloto.
+services:
+  - type: web
+    name: ganadera-api
+    runtime: docker
+    dockerfilePath: apps/api/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /salud
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false   # cadena de conexión (p. ej. Neon gratuito) — se ingresa en el panel, nunca en el repositorio
+      - key: DATABASE_ADMIN_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+  - type: web
+    name: ganadera-web
+    runtime: static
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && cd apps/app && EXPO_OFFLINE=1 npx expo export --platform web
+    staticPublishPath: apps/app/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: EXPO_PUBLIC_API_URL
+        sync: false

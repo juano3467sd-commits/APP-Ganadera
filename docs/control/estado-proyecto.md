@@ -1,0 +1,33 @@
+# Estado del proyecto — 14/12/2026
+
+## Fases
+| Fase | Estado |
+|---|---|
+| 0 · Análisis y planificación | ✅ Completa. Arquitectura aprobada (D-001, D-015) |
+| 1 · Base técnica y seguridad | ✅ Implementada y probada localmente. Pendiente: prueba en dispositivo móvil real |
+| 2 · Operación ganadera | ⏳ Siguiente. Requiere decisiones C1 (unicidad del arete) y C2 (IDE/IDV) antes del módulo de animales |
+| 3–6 | ⏳ Pendientes |
+
+## Requisitos pendientes de decisión del propietario
+- C1 / D-005: unicidad del arete por cuenta (propuesta) en lugar de global.
+- C2 / D-006: significado de IDE e IDV.
+- C6 / D-007: copropietario como rol separado.
+- C8, C3, C4, C9, C13: propuestas registradas; se aplican salvo indicación contraria.
+- C11: pasarela de pagos (Fase 6). C12: revisión legal Ley 1581/2012 (antes del piloto).
+
+## Problemas conocidos
+- La app no se ha probado en Android/iOS físico ni emulador (el entorno de desarrollo no los tiene). Riesgo bajo: no usa módulos nativos fuera de Expo, pero **no está comprobado**.
+- El bloqueo por inactividad pide contraseña; biometría y PIN pendientes (Fase 5).
+- La descarga incremental (`sync/pull`) aún no existe: en Fase 1 la configuración estructural requiere conexión (aprobado §19); se implementa con los módulos operativos en Fase 2.
+- La aplicación no está desplegada en internet.
+
+## Deuda técnica
+- Pruebas unitarias de componentes de interfaz (hoy solo pruebas de navegador de extremo a extremo).
+- Tipado de filas SQL en la API es manual; evaluar generación de tipos desde el esquema.
+- Notificaciones por correo: solo adaptador de consola (desarrollo). Proveedor real requiere cuenta.
+
+## Riesgos activos
+Ver `docs/fase-0/07-riesgos.md`. Más relevantes ahora: RG3 (alcance), RG8 (Ley 1581), RG12 (revisión humana).
+
+## Costos de infraestructura
+Actual: **US$0** (todo local). Pruebas en campo: US$0 con planes gratuitos (pendiente crear cuentas). Piloto: ≈US$30–35/mes + Apple US$99/año + Google US$25 único (requiere autorización).

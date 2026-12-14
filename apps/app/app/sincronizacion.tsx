@@ -1,0 +1,45 @@
+import { useCallback, useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { fechaDDMMAAAA } from '@ganadera/domain';
+import { api } from '../src/lib/api';
+import { useSesion } from '../src/lib/sesion';
+import { descartar, listarCola, sincronizar } from '../src/lib/cola';
+import type { OperacionLocal } from '../src/lib/cola-tipos';
+import { Boton, Etiqueta, Mensaje, Pantalla, Tarjeta, Texto } from '../src/ui';
+
+const NOMBRE: Record<string, string> = { en_cola: 'En cola', sincronizando: 'Sincronizando', con_error: 'Con error', en_revision: 'En revisión', rechazada: 'Rechazada', sincronizado: 'Sincronizado' };
+
+export default function Sincronizacion() {
+  const { me } = useSesion();
+  const [cola, setCola] = useState<OperacionLocal[]>([]);
+  const [msg, setMsg] = useState('');
+  const [cargando, setCargando] = useState(false);
+  const cargar = useCallback(async () => { if (me) setCola(await listarCola(me.usuario.id)); }, [me]);
+  useEffect(() => { cargar(); }, [cargar]);
+  if (!me) return null;
+  return (
+    <Pantalla titulo="Sincronización">
+      <Tarjeta>
+        <Texto>{cola.length ? `${cola.length} registro(s) pendientes en este dispositivo.` : 'No hay registros pendientes.'}</Texto>
+        <Boton texto="Sincronizar ahora" cargando={cargando} onPress={async () => {
+          setCargando(true);
+          const r = await sincronizar(api, me.usuario.id);
+          setMsg(r.errores ? 'Sin conexión: los registros siguen guardados en el dispositivo.' : `Enviados: ${r.aplicadas}. Rechazados: ${r.rechazadas}.`);
+          await cargar(); setCargando(false);
+        }} />
+        <Mensaje tipo="aviso">{msg}</Mensaje>
+      </Tarjeta>
+      {cola.map((o) => (
+        <Tarjeta key={o.operationId}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Texto negrita>{String(o.payload.texto ?? o.tipo)}</Texto>
+            <Etiqueta>{NOMBRE[o.estado]}</Etiqueta>
+          </View>
+          <Texto suave>Registrado {fechaDDMMAAAA(o.registradoEn)} · intentos {o.intentos}</Texto>
+          {o.ultimoError ? <Texto suave>{o.ultimoError}</Texto> : null}
+          {o.estado === 'rechazada' && <Boton texto="Descartar" variante="peligro" onPress={async () => { await descartar(o.operationId); await cargar(); }} />}
+        </Tarjeta>
+      ))}
+    </Pantalla>
+  );
+}

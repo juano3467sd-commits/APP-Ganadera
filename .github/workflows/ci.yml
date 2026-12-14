@@ -1,0 +1,28 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: ganadera_admin, POSTGRES_PASSWORD: dev_admin, POSTGRES_DB: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Escaneo de secretos
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - name: Rol de aplicación para pruebas
+        run: |
+          sudo apt-get install -y postgresql-client
+          PGPASSWORD=dev_admin psql -h localhost -U ganadera_admin -d postgres -c "CREATE ROLE ganadera_app LOGIN PASSWORD 'dev_app';"
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Exportación web
+        run: cd apps/app && EXPO_OFFLINE=1 npx expo export --platform web

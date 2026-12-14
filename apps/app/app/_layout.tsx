@@ -1,0 +1,35 @@
+import * as Crypto from 'expo-crypto';
+// UUIDv7 offline requiere crypto.getRandomValues: se usa el generador seguro del sistema si falta.
+if (!globalThis.crypto?.getRandomValues) {
+  (globalThis as { crypto: unknown }).crypto = { ...(globalThis.crypto ?? {}), getRandomValues: Crypto.getRandomValues };
+}
+import { Stack } from 'expo-router';
+import { Pressable, View } from 'react-native';
+import { ProveedorSesion, useSesion } from '../src/lib/sesion';
+import Bloqueo from '../src/Bloqueo';
+import { colores } from '../src/ui';
+
+function Raiz() {
+  const { bloqueada, me, actividad } = useSesion();
+  return (
+    <View style={{ flex: 1 }} onTouchStart={actividad} onPointerDown={actividad as never}>
+      <Stack screenOptions={{ headerStyle: { backgroundColor: colores.primario }, headerTintColor: '#fff', headerTitleStyle: { fontWeight: '700' } }}>
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="ingresar" options={{ title: 'Ingresar' }} />
+        <Stack.Screen name="registro" options={{ title: 'Crear cuenta' }} />
+        <Stack.Screen name="recuperar" options={{ title: 'Recuperar contraseña' }} />
+        <Stack.Screen name="restablecer" options={{ title: 'Nueva contraseña' }} />
+        <Stack.Screen name="invitacion" options={{ title: 'Invitación' }} />
+        <Stack.Screen name="fincas/index" options={{ title: 'Mis fincas' }} />
+        <Stack.Screen name="fincas/[id]/index" options={{ title: 'Finca' }} />
+        <Stack.Screen name="fincas/[id]/personal" options={{ title: 'Personal' }} />
+        <Stack.Screen name="sincronizacion" options={{ title: 'Sincronización' }} />
+      </Stack>
+      {me && bloqueada ? <Bloqueo /> : null}
+    </View>
+  );
+}
+
+export default function Layout() {
+  return <ProveedorSesion><Raiz /></ProveedorSesion>;
+}
