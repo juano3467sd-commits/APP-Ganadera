@@ -21,6 +21,7 @@ function Raiz() {
         <Stack.Screen name="restablecer" options={{ title: 'Nueva contraseña' }} />
         <Stack.Screen name="invitacion" options={{ title: 'Invitación' }} />
         <Stack.Screen name="fincas/index" options={{ title: 'Mis fincas' }} />
+        <Stack.Screen name="tablero" options={{ title: 'Tablero' }} />
         <Stack.Screen name="fincas/[id]/index" options={{ title: 'Finca' }} />
         <Stack.Screen name="fincas/[id]/personal" options={{ title: 'Personal' }} />
         <Stack.Screen name="sincronizacion" options={{ title: 'Sincronización' }} />

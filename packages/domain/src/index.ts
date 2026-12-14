@@ -15,3 +15,4 @@ export * from './inventario';
 export * from './costos';
 export * from './comercial';
 export * from './rentabilidad';
+export * from './tablero';

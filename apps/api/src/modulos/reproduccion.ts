@@ -8,7 +8,7 @@ import { usuarioDe } from '../app';
 import { enTransaccion, type Consultor } from '../db/pool';
 import { auditar } from '../comun/auditoria';
 import { conflicto, invalido, noEncontrado, prohibido } from '../comun/errores';
-import { contextoFinca, exigir, exigirEscritura } from '../comun/acceso';
+import { contextoFinca, exigir, exigirEscritura, type ContextoFinca } from '../comun/acceso';
 import { animalDeFinca, configCuenta } from './animales-servicio';
 import { loteEnFinca, zonaFinca } from './potreros-servicio';
 import { eventosRepro, registrarReproductivo } from './reproduccion-servicio';
@@ -307,40 +307,7 @@ export async function rutasReproduccion(app: App, { db }: Contexto) {
     },
   }, async (req) => {
     const ctx = await contextoFinca(db, usuarioDe(req).usuarioId, req.params.id);
-    exigir(ctx, 'reproduccion', 'leer');
-    const cfg = await configCuenta(db, ctx.cuentaId);
-    const hoy = diaLocal(new Date(), await zonaFinca(db, ctx.fincaId));
-    const limite = sumarDias(hoy, req.query.dias);
-    const hembras = (await db.query("SELECT id, ide FROM animal WHERE finca_id = $1 AND sexo = 'H' AND estado = 'activo' AND ide IS NOT NULL ORDER BY ide_normalizado", [ctx.fincaId])).rows;
-    const ev = await eventosRepro(db, hembras.map((h) => h.id));
-    const partos = [], diagnosticos = [], vaciasLargo = [];
-    for (const h of hembras) {
-      const r = resumenReproductivo(ev.get(h.id) ?? [], hoy, cfg.gestacionDias);
-      if (r.estado === 'prenada' && r.fechaProbableParto && r.fechaProbableParto <= limite) {
-        partos.push({ animalId: h.id, ide: h.ide, fecha: r.fechaProbableParto, detalle: `Parto probable ${r.fechaProbableParto < hoy ? '(fecha pasada: confirme el parto)' : ''}`.trim(), vencido: r.fechaProbableParto < hoy });
-      }
-      if (r.estado === 'servida' && r.ultimoServicio) {
-        const desde = sumarDias(r.ultimoServicio, 35);
-        if (desde <= limite) diagnosticos.push({ animalId: h.id, ide: h.ide, fecha: desde, detalle: `Diagnóstico de preñez (servida el ${r.ultimoServicio})`, vencido: desde <= hoy });
-      }
-      if ((r.estado === 'vacia' || r.estado === 'sin_registros') && r.diasAbiertos != null && r.diasAbiertos > 90 && r.serviciosCiclo === 0) {
-        vaciasLargo.push({ animalId: h.id, ide: h.ide, fecha: r.ultimoParto, detalle: `${r.diasAbiertos} días desde el parto sin servicio`, vencido: true });
-      }
-    }
-    const crias = (await db.query(
-      `SELECT a.id, a.ide, a.fecha_nacimiento FROM animal a WHERE a.finca_id = $1 AND a.estado = 'activo' AND a.madre_id IS NOT NULL AND a.fecha_nacimiento IS NOT NULL
-          AND NOT EXISTS (SELECT 1 FROM evento_reproductivo d WHERE d.animal_id = a.id AND d.tipo = 'destete' AND d.estado = 'vigente') ORDER BY a.fecha_nacimiento`, [ctx.fincaId])).rows;
-    const destetes = crias.map((c) => {
-      const f = sumarDias(dia(c.fecha_nacimiento)!, Math.round(cfg.mesesDestete * 30.4375));
-      return { animalId: c.id, ide: c.ide, fecha: f, detalle: `Destete sugerido (${cfg.mesesDestete} meses)`, vencido: f <= hoy };
-    }).filter((x) => x.fecha <= limite);
-    const aplic = (await db.query(
-      `SELECT pa.inicio, pr.nombre, pr.pasos, a.id, a.ide FROM protocolo_reproductivo_aplicacion pa JOIN protocolo_reproductivo pr ON pr.id = pa.protocolo_id JOIN animal a ON a.id = pa.animal_id
-        WHERE pr.finca_id = $1 AND pa.cancelado_en IS NULL AND a.estado = 'activo'`, [ctx.fincaId])).rows;
-    const protocolo = aplic.flatMap((x) => (x.pasos as { dia: number; accion: string }[]).map((p) => ({ animalId: x.id, ide: x.ide, fecha: sumarDias(dia(x.inicio)!, p.dia), detalle: `${x.nombre}: día ${p.dia} · ${p.accion}`, vencido: false })))
-      .filter((p) => p.fecha >= sumarDias(hoy, -2) && p.fecha <= limite).map((p) => ({ ...p, vencido: p.fecha < hoy }));
-    const ord = <T extends { fecha: string | null }>(xs: T[]) => xs.sort((a, b) => (a.fecha ?? '').localeCompare(b.fecha ?? ''));
-    return { hoy, partos: ord(partos), diagnosticos: ord(diagnosticos), destetes: ord(destetes), vaciasLargo: ord(vaciasLargo), protocolo: ord(protocolo) };
+    return agendaReproductiva(db, ctx, req.query.dias);
   });
 
   // ------------------------------------------------------------ Indicadores (§9)
@@ -359,29 +326,71 @@ export async function rutasReproduccion(app: App, { db }: Contexto) {
     },
   }, async (req) => {
     const ctx = await contextoFinca(db, usuarioDe(req).usuarioId, req.params.id);
-    exigir(ctx, 'reproduccion', 'leer');
-    const { desde, hasta } = req.query;
-    if (hasta < desde || diasEntre(desde, hasta) > 3 * 366) throw invalido('periodo_invalido', 'Elija un período válido de hasta 3 años.');
-    const cfg = await configCuenta(db, ctx.cuentaId);
-    // Hembras con eventos registrados en esta finca (también las que ya salieron: sus datos del período cuentan).
-    const hs = (await db.query(`SELECT DISTINCT a.id, a.fecha_nacimiento FROM animal a JOIN evento_reproductivo e ON e.animal_id = a.id WHERE e.finca_id = $1 AND a.sexo = 'H'`, [ctx.fincaId])).rows;
-    const ev = await eventosRepro(db, hs.map((h) => h.id));
-    const hembras: DatosHembra[] = hs.map((h) => ({ id: h.id, fechaNacimiento: dia(h.fecha_nacimiento), eventos: ev.get(h.id) ?? [] }));
-    const cr = (await db.query(
-      `SELECT pc.*, p.animal_id AS madre_id, p.dia, COALESCE(s.toro_id, s.reproductor_externo_id)::text AS toro, a.estado, a.estado_fecha,
-              d.dia AS destete_dia, d.peso_kg AS destete_kg
-         FROM parto_cria pc JOIN evento_reproductivo p ON p.id = pc.parto_id AND p.estado = 'vigente'
-         LEFT JOIN evento_reproductivo s ON s.id = p.servicio_id
-         LEFT JOIN animal a ON a.id = pc.cria_id
-         LEFT JOIN evento_reproductivo d ON d.animal_id = pc.cria_id AND d.tipo = 'destete' AND d.estado = 'vigente'
-        WHERE p.finca_id = $1`, [ctx.fincaId])).rows;
-    const crias: DatosCria[] = cr.map((c) => ({
-      id: `${c.parto_id}:${c.numero}`, madreId: c.madre_id, nacimiento: dia(c.dia)!, vivo: c.vivo, pesoNacerKg: c.peso_nacer_kg === null ? null : Number(c.peso_nacer_kg),
-      destete: c.destete_dia ? { dia: dia(c.destete_dia)!, kg: c.destete_kg === null ? null : Number(c.destete_kg) } : null,
-      muerte: c.estado === 'muerto' ? dia(c.estado_fecha) : null, toro: c.toro,
-    }));
-    const r = indicadoresReproductivos(hembras, crias, desde, hasta, cfg.gestacionDias);
-    const nombres = await nombresToros(db, r.toros.map((t) => t.toro));
-    return { ...r, toros: r.toros.map((t) => ({ ...t, nombre: nombres.get(t.toro)?.nombre ?? '—' })) };
+    return indicadoresFinca(db, ctx, req.query.desde, req.query.hasta);
   });
+}
+
+/** Agenda reproductiva de la finca (sugerencias; nada se ejecuta solo). La usan la ruta, el tablero y las alertas. */
+export async function agendaReproductiva(db: Consultor, ctx: ContextoFinca, dias = 30) {
+  exigir(ctx, 'reproduccion', 'leer');
+  const cfg = await configCuenta(db, ctx.cuentaId);
+  const hoy = diaLocal(new Date(), await zonaFinca(db, ctx.fincaId));
+  const limite = sumarDias(hoy, dias);
+  const hembras = (await db.query("SELECT id, ide FROM animal WHERE finca_id = $1 AND sexo = 'H' AND estado = 'activo' AND ide IS NOT NULL ORDER BY ide_normalizado", [ctx.fincaId])).rows;
+  const ev = await eventosRepro(db, hembras.map((h) => h.id));
+  const partos = [], diagnosticos = [], vaciasLargo = [];
+  for (const h of hembras) {
+    const r = resumenReproductivo(ev.get(h.id) ?? [], hoy, cfg.gestacionDias);
+    if (r.estado === 'prenada' && r.fechaProbableParto && r.fechaProbableParto <= limite) {
+      partos.push({ animalId: h.id, ide: h.ide, fecha: r.fechaProbableParto, detalle: `Parto probable ${r.fechaProbableParto < hoy ? '(fecha pasada: confirme el parto)' : ''}`.trim(), vencido: r.fechaProbableParto < hoy });
+    }
+    if (r.estado === 'servida' && r.ultimoServicio) {
+      const desde = sumarDias(r.ultimoServicio, 35);
+      if (desde <= limite) diagnosticos.push({ animalId: h.id, ide: h.ide, fecha: desde, detalle: `Diagnóstico de preñez (servida el ${r.ultimoServicio})`, vencido: desde <= hoy });
+    }
+    if ((r.estado === 'vacia' || r.estado === 'sin_registros') && r.diasAbiertos != null && r.diasAbiertos > 90 && r.serviciosCiclo === 0) {
+      vaciasLargo.push({ animalId: h.id, ide: h.ide, fecha: r.ultimoParto, detalle: `${r.diasAbiertos} días desde el parto sin servicio`, vencido: true });
+    }
+  }
+  const crias = (await db.query(
+    `SELECT a.id, a.ide, a.fecha_nacimiento FROM animal a WHERE a.finca_id = $1 AND a.estado = 'activo' AND a.madre_id IS NOT NULL AND a.fecha_nacimiento IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM evento_reproductivo d WHERE d.animal_id = a.id AND d.tipo = 'destete' AND d.estado = 'vigente') ORDER BY a.fecha_nacimiento`, [ctx.fincaId])).rows;
+  const destetes = crias.map((c) => {
+    const f = sumarDias(dia(c.fecha_nacimiento)!, Math.round(cfg.mesesDestete * 30.4375));
+    return { animalId: c.id, ide: c.ide, fecha: f, detalle: `Destete sugerido (${cfg.mesesDestete} meses)`, vencido: f <= hoy };
+  }).filter((x) => x.fecha <= limite);
+  const aplic = (await db.query(
+    `SELECT pa.inicio, pr.nombre, pr.pasos, a.id, a.ide FROM protocolo_reproductivo_aplicacion pa JOIN protocolo_reproductivo pr ON pr.id = pa.protocolo_id JOIN animal a ON a.id = pa.animal_id
+      WHERE pr.finca_id = $1 AND pa.cancelado_en IS NULL AND a.estado = 'activo'`, [ctx.fincaId])).rows;
+  const protocolo = aplic.flatMap((x) => (x.pasos as { dia: number; accion: string }[]).map((p) => ({ animalId: x.id, ide: x.ide, fecha: sumarDias(dia(x.inicio)!, p.dia), detalle: `${x.nombre}: día ${p.dia} · ${p.accion}`, vencido: false })))
+    .filter((p) => p.fecha >= sumarDias(hoy, -2) && p.fecha <= limite).map((p) => ({ ...p, vencido: p.fecha < hoy }));
+  const ord = <T extends { fecha: string | null }>(xs: T[]) => xs.sort((a, b) => (a.fecha ?? '').localeCompare(b.fecha ?? ''));
+  return { hoy, partos: ord(partos), diagnosticos: ord(diagnosticos), destetes: ord(destetes), vaciasLargo: ord(vaciasLargo), protocolo: ord(protocolo) };
+}
+
+/** Indicadores reproductivos del período (§9). Los usan la ruta, el tablero y los informes: mismas definiciones. */
+export async function indicadoresFinca(db: Consultor, ctx: ContextoFinca, desde: string, hasta: string) {
+  exigir(ctx, 'reproduccion', 'leer');
+  if (hasta < desde || diasEntre(desde, hasta) > 3 * 366) throw invalido('periodo_invalido', 'Elija un período válido de hasta 3 años.');
+  const cfg = await configCuenta(db, ctx.cuentaId);
+  // Hembras con eventos registrados en esta finca (también las que ya salieron: sus datos del período cuentan).
+  const hs = (await db.query(`SELECT DISTINCT a.id, a.fecha_nacimiento FROM animal a JOIN evento_reproductivo e ON e.animal_id = a.id WHERE e.finca_id = $1 AND a.sexo = 'H'`, [ctx.fincaId])).rows;
+  const ev = await eventosRepro(db, hs.map((h) => h.id));
+  const hembras: DatosHembra[] = hs.map((h) => ({ id: h.id, fechaNacimiento: dia(h.fecha_nacimiento), eventos: ev.get(h.id) ?? [] }));
+  const cr = (await db.query(
+    `SELECT pc.*, p.animal_id AS madre_id, p.dia, COALESCE(s.toro_id, s.reproductor_externo_id)::text AS toro, a.estado, a.estado_fecha,
+            d.dia AS destete_dia, d.peso_kg AS destete_kg
+       FROM parto_cria pc JOIN evento_reproductivo p ON p.id = pc.parto_id AND p.estado = 'vigente'
+       LEFT JOIN evento_reproductivo s ON s.id = p.servicio_id
+       LEFT JOIN animal a ON a.id = pc.cria_id
+       LEFT JOIN evento_reproductivo d ON d.animal_id = pc.cria_id AND d.tipo = 'destete' AND d.estado = 'vigente'
+      WHERE p.finca_id = $1`, [ctx.fincaId])).rows;
+  const crias: DatosCria[] = cr.map((c) => ({
+    id: `${c.parto_id}:${c.numero}`, madreId: c.madre_id, nacimiento: dia(c.dia)!, vivo: c.vivo, pesoNacerKg: c.peso_nacer_kg === null ? null : Number(c.peso_nacer_kg),
+    destete: c.destete_dia ? { dia: dia(c.destete_dia)!, kg: c.destete_kg === null ? null : Number(c.destete_kg) } : null,
+    muerte: c.estado === 'muerto' ? dia(c.estado_fecha) : null, toro: c.toro,
+  }));
+  const r = indicadoresReproductivos(hembras, crias, desde, hasta, cfg.gestacionDias);
+  const nombres = await nombresToros(db, r.toros.map((t) => t.toro));
+  return { ...r, toros: r.toros.map((t) => ({ ...t, nombre: nombres.get(t.toro)?.nombre ?? '—' })) };
 }

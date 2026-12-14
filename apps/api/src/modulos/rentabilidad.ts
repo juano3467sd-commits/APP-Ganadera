@@ -23,7 +23,7 @@ const SISTEMAS: Record<string, string> = { cria: 'Cría', levante: 'Levante', ce
 
 const Grupo = z.object({ id: z.string().nullable(), nombre: z.string(), ingresosCentavos: z.number(), costosCentavos: z.number(), resultadoCentavos: z.number(), margenPorcentaje: z.number().nullable() });
 
-async function rentabilidad(db: Consultor, ctx: ContextoFinca, desde: string, hasta: string) {
+export async function rentabilidad(db: Consultor, ctx: ContextoFinca, desde: string, hasta: string) {
   const f = ctx.fincaId;
   const ing = await resumenIngresos(db, f, desde, hasta);
   const cos = await resumenCostos(db, ctx, desde, hasta);
@@ -123,35 +123,40 @@ export function rutasRentabilidad(app: App, { db }: Contexto) {
     },
   }, async (req) => {
     const ctx = await contextoFinca(db, usuarioDe(req).usuarioId, req.params.id);
-    exigir(ctx, 'finanzas', 'leer');
-    const hoy = diaLocal(new Date(), await zonaFinca(db, ctx.fincaId));
-    const corte = req.query.corte ?? hoy;
-    const tasa = await tasaVigente(db, ctx.fincaId, corte);
-    // Ciclos de ceba activos al corte o cerrados en los 365 días anteriores.
-    const filas = (await db.query(
-      `SELECT c.id, c.animal_id, c.estado, c.fecha_ingreso, c.cerrado_en, a.ide,
-              COALESCE(c.precio_compra_centavos, (SELECT d.precio_centavos + d.gastos_centavos FROM compra_animal_detalle d JOIN compra_animales k ON k.id = d.compra_id WHERE d.animal_id = c.animal_id AND k.estado = 'vigente')) AS capital
-         FROM ceba_ciclo c JOIN animal a ON a.id = c.animal_id
-        WHERE c.finca_id = $1 AND c.fecha_ingreso <= $2 AND (c.cerrado_en IS NULL OR c.cerrado_en >= ($2::date - 365))
-        ORDER BY c.fecha_ingreso, a.ide`, [ctx.fincaId, corte])).rows;
-    const limitaciones: string[] = [];
-    if (!tasa) limitaciones.push('Defina la tasa de oportunidad de la finca: la aplicación no asume una tasa.');
-    let sinCapital = 0;
-    const ciclos = filas.map((c) => {
-      const fin = c.cerrado_en && dia(c.cerrado_en)! < corte ? dia(c.cerrado_en)! : corte;
-      const capital = c.capital === null ? null : Number(c.capital);
-      if (capital === null) sinCapital++;
-      const r = tasa && capital !== null ? costoOportunidad({ capitalCentavos: capital, fechaEntrada: dia(c.fecha_ingreso)!, fechaCorte: fin, tasaPeriodo: tasa.tasa, diasPeriodo: tasa.diasPeriodo, metodo: tasa.metodo }) : null;
-      const dias = Math.round((Date.parse(fin) - Date.parse(dia(c.fecha_ingreso)!)) / 86_400_000);
-      return { cicloId: c.id, animalId: c.animal_id, ide: c.ide, estado: c.estado, fechaIngreso: dia(c.fecha_ingreso)!, fechaCorte: fin, dias, capitalCentavos: capital, costoCentavos: r && r.ok ? r.valor.costoCentavos : null };
-    });
-    if (sinCapital) limitaciones.push(`${sinCapital} ciclo${sinCapital === 1 ? '' : 's'} sin capital registrado (precio de compra en la ceba o compra del animal): no se calcula su costo de oportunidad.`);
-    if (!filas.length) limitaciones.push('No hay ciclos de ceba en el período.');
-    const conValor = ciclos.filter((c) => c.costoCentavos !== null);
-    return {
-      corte, tasa,
-      formula: tasa?.metodo === 'simple' ? 'Costo de oportunidad = capital × tasa × (días ÷ días del período)' : 'Costo de oportunidad = capital × ((1 + tasa)^(días ÷ días del período) − 1)',
-      totalCentavos: tasa ? conValor.reduce((s, c) => s + c.costoCentavos!, 0) : null, capitalCentavos: ciclos.reduce((s, c) => s + (c.capitalCentavos ?? 0), 0), ciclos, limitaciones,
-    };
+    return costoOportunidadFinca(db, ctx, req.query.corte);
   });
+}
+
+/** Costo de oportunidad del capital en ceba (§6.2) al corte. Lo usan la ruta, el tablero y los informes. */
+export async function costoOportunidadFinca(db: Consultor, ctx: ContextoFinca, corteQ?: string) {
+  exigir(ctx, 'finanzas', 'leer');
+  const hoy = diaLocal(new Date(), await zonaFinca(db, ctx.fincaId));
+  const corte = corteQ ?? hoy;
+  const tasa = await tasaVigente(db, ctx.fincaId, corte);
+  // Ciclos de ceba activos al corte o cerrados en los 365 días anteriores.
+  const filas = (await db.query(
+    `SELECT c.id, c.animal_id, c.estado, c.fecha_ingreso, c.cerrado_en, a.ide,
+            COALESCE(c.precio_compra_centavos, (SELECT d.precio_centavos + d.gastos_centavos FROM compra_animal_detalle d JOIN compra_animales k ON k.id = d.compra_id WHERE d.animal_id = c.animal_id AND k.estado = 'vigente')) AS capital
+       FROM ceba_ciclo c JOIN animal a ON a.id = c.animal_id
+      WHERE c.finca_id = $1 AND c.fecha_ingreso <= $2 AND (c.cerrado_en IS NULL OR c.cerrado_en >= ($2::date - 365))
+      ORDER BY c.fecha_ingreso, a.ide`, [ctx.fincaId, corte])).rows;
+  const limitaciones: string[] = [];
+  if (!tasa) limitaciones.push('Defina la tasa de oportunidad de la finca: la aplicación no asume una tasa.');
+  let sinCapital = 0;
+  const ciclos = filas.map((c) => {
+    const fin = c.cerrado_en && dia(c.cerrado_en)! < corte ? dia(c.cerrado_en)! : corte;
+    const capital = c.capital === null ? null : Number(c.capital);
+    if (capital === null) sinCapital++;
+    const r = tasa && capital !== null ? costoOportunidad({ capitalCentavos: capital, fechaEntrada: dia(c.fecha_ingreso)!, fechaCorte: fin, tasaPeriodo: tasa.tasa, diasPeriodo: tasa.diasPeriodo, metodo: tasa.metodo }) : null;
+    const dias = Math.round((Date.parse(fin) - Date.parse(dia(c.fecha_ingreso)!)) / 86_400_000);
+    return { cicloId: c.id, animalId: c.animal_id, ide: c.ide, estado: c.estado, fechaIngreso: dia(c.fecha_ingreso)!, fechaCorte: fin, dias, capitalCentavos: capital, costoCentavos: r && r.ok ? r.valor.costoCentavos : null };
+  });
+  if (sinCapital) limitaciones.push(`${sinCapital} ciclo${sinCapital === 1 ? '' : 's'} sin capital registrado (precio de compra en la ceba o compra del animal): no se calcula su costo de oportunidad.`);
+  if (!filas.length) limitaciones.push('No hay ciclos de ceba en el período.');
+  const conValor = ciclos.filter((c) => c.costoCentavos !== null);
+  return {
+    corte, tasa,
+    formula: tasa?.metodo === 'simple' ? 'Costo de oportunidad = capital × tasa × (días ÷ días del período)' : 'Costo de oportunidad = capital × ((1 + tasa)^(días ÷ días del período) − 1)',
+    totalCentavos: tasa ? conValor.reduce((s, c) => s + c.costoCentavos!, 0) : null, capitalCentavos: ciclos.reduce((s, c) => s + (c.capitalCentavos ?? 0), 0), ciclos, limitaciones,
+  };
 }
