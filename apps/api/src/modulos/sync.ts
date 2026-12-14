@@ -9,10 +9,11 @@ import { enTransaccion, type Db } from '../db/pool';
 import { auditar } from '../comun/auditoria';
 import { ErrorApp } from '../comun/errores';
 import { contextoFinca, exigirEscritura } from '../comun/acceso';
+import { registrarPesaje } from './animales-servicio';
 
 const Operacion = z.object({
   operationId: z.string().uuid(),
-  tipo: z.enum(['observacion.registrar']),
+  tipo: z.enum(['observacion.registrar', 'pesaje.registrar']),
   fincaId: z.string().uuid(),
   ocurridoEn: z.string().datetime({ offset: true }).describe('Fecha real del hecho'),
   registradoEn: z.string().datetime({ offset: true }).describe('Fecha de registro en el dispositivo'),
@@ -26,11 +27,13 @@ const Resultado = z.object({
   codigo: z.string().optional(),
   mensaje: z.string().optional(),
   entidadId: z.string().optional(),
+  advertencias: z.array(z.string()).optional(),
   repetida: z.boolean(),
 });
 type Resultado = z.infer<typeof Resultado>;
 
 const PayloadObservacion = z.object({ id: z.string().uuid(), texto: z.string().trim().min(1).max(4000) });
+const PayloadPesaje = z.object({ eventoId: z.string().uuid(), animalId: z.string().uuid(), kg: z.number().positive().max(2000), metodo: z.enum(['manual', 'bascula', 'cinta']).default('manual') });
 
 async function procesar(db: Db, usuarioId: string, dispositivo: string | undefined, op: Operacion): Promise<Resultado> {
   const previo = async (): Promise<Resultado | null> => {
@@ -56,6 +59,17 @@ async function procesar(db: Db, usuarioId: string, dispositivo: string | undefin
     return await enTransaccion(db, async (tx) => {
       // Los permisos se validan con el estado ACTUAL del servidor, no con el del momento offline.
       const ctx = await contextoFinca(tx, usuarioId, op.fincaId);
+      if (op.tipo === 'pesaje.registrar') {
+        const p = PayloadPesaje.parse(op.payload);
+        const r: Omit<Resultado, 'repetida'> = { operationId: op.operationId, estado: 'aplicada', entidadId: p.eventoId };
+        await guardar(tx, r);
+        const res = await registrarPesaje(tx, ctx, usuarioId, { ...p, ocurridoEn: op.ocurridoEn, registradoEn: op.registradoEn, dispositivo, operationId: op.operationId });
+        if (res.advertencias.length) {
+          r.advertencias = res.advertencias;
+          await tx.query('UPDATE operacion_sync SET resultado = $2 WHERE operation_id = $1', [op.operationId, JSON.stringify(r)]);
+        }
+        return { ...r, repetida: false };
+      }
       exigirEscritura(ctx, 'finca', 'leer');
       const p = PayloadObservacion.parse(op.payload);
       const r: Omit<Resultado, 'repetida'> = { operationId: op.operationId, estado: 'aplicada', entidadId: p.id };

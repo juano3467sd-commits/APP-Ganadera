@@ -23,3 +23,4 @@ export async function enTransaccion<T>(db: Db, fn: (tx: Tx) => Promise<T>): Prom
     tx.release();
   }
 }
+export type Consultor = Db | Tx;

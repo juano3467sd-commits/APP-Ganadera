@@ -4,3 +4,4 @@ export * from './ganaderia';
 export * from './identificacion';
 export * from './ids';
 export * from './formato';
+export * from './categoria';
