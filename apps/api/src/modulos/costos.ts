@@ -194,6 +194,32 @@ async function resumen(db: Consultor, ctx: ContextoFinca, desde: string, hasta: 
   };
 }
 
+/** Costo acumulado de un animal: su parte de los costos repartidos, alimentación, sanidad y, aparte, su adquisición (compra). */
+export async function costosDeAnimal(db: Consultor, animalId: string) {
+  const costos = (await db.query(
+    `SELECT c.fecha, c.descripcion, c.categoria, d.monto_centavos FROM costo_distribucion d JOIN costo c ON c.id = d.costo_id WHERE d.animal_id = $1 AND c.estado = 'vigente'`, [animalId])).rows
+    .map((r) => ({ origen: 'costo', fecha: dia(r.fecha)!, descripcion: r.descripcion, centavos: Number(r.monto_centavos) }));
+  const alim = (await db.query(
+    `SELECT r.dia, al.nombre, ra.cantidad, r.unidad, ra.costo_centavos FROM registro_alimentacion_animal ra JOIN registro_alimentacion r ON r.id = ra.registro_id JOIN alimento al ON al.id = r.alimento_id
+      WHERE ra.animal_id = $1 AND r.estado = 'vigente' AND ra.costo_centavos IS NOT NULL`, [animalId])).rows
+    .map((r) => ({ origen: 'alimentacion', fecha: dia(r.dia)!, descripcion: `${r.nombre} (${Number(r.cantidad)} ${r.unidad})`, centavos: Number(r.costo_centavos) }));
+  // Sanidad: el costo de cada medicamento se reparte por partes iguales entre los animales del registro.
+  const sanRows = (await db.query(
+    `SELECT r.id, r.dia_aplicacion, m.nombre_comercial, m.costo_centavos, (SELECT array_agg(x.animal_id ORDER BY x.animal_id) FROM registro_animal x WHERE x.registro_id = r.id) AS animales
+       FROM registro_medicamento m JOIN registro_sanitario r ON r.id = m.registro_id JOIN registro_animal ra ON ra.registro_id = r.id AND ra.animal_id = $1
+      WHERE r.estado = 'vigente' AND m.costo_centavos IS NOT NULL`, [animalId])).rows;
+  const san = sanRows.map((r) => {
+    const partes = repartirCentavos(Number(r.costo_centavos), (r.animales as string[]).map((id) => ({ id, peso: 1 })));
+    return { origen: 'sanidad', fecha: dia(r.dia_aplicacion)!, descripcion: r.nombre_comercial, centavos: partes.find((p) => p.id === animalId)?.centavos ?? 0 };
+  });
+  const detalle = [...costos, ...alim, ...san].sort((x, y) => (x.fecha < y.fecha ? 1 : -1));
+  const k = (await db.query(
+    `SELECT c.id, c.fecha, t.nombre, d.precio_centavos, d.gastos_centavos FROM compra_animal_detalle d JOIN compra_animales c ON c.id = d.compra_id JOIN tercero t ON t.id = c.tercero_id
+      WHERE d.animal_id = $1 AND c.estado = 'vigente'`, [animalId])).rows[0];
+  const adquisicion = k ? { compraId: k.id, fecha: dia(k.fecha)!, vendedor: k.nombre, precioCentavos: Number(k.precio_centavos), gastosCentavos: Number(k.gastos_centavos), totalCentavos: Number(k.precio_centavos) + Number(k.gastos_centavos) } : null;
+  return { adquisicion, totalCentavos: detalle.reduce((s, x) => s + x.centavos, 0), detalle };
+}
+
 export function rutasCostos(app: App, { db }: Contexto) {
   app.get('/fincas/:id/participacion', {
     schema: {
@@ -326,27 +352,6 @@ export function rutasCostos(app: App, { db }: Contexto) {
     const a = await animalDeFinca(db, req.params.id);
     const ctx = await contextoFinca(db, usuarioDe(req).usuarioId, a.finca_id).catch(() => { throw noEncontrado('Animal no encontrado.'); });
     exigir(ctx, 'finanzas', 'leer');
-    const costos = (await db.query(
-      `SELECT c.fecha, c.descripcion, c.categoria, d.monto_centavos FROM costo_distribucion d JOIN costo c ON c.id = d.costo_id WHERE d.animal_id = $1 AND c.estado = 'vigente'`, [a.id])).rows
-      .map((r) => ({ origen: 'costo', fecha: dia(r.fecha)!, descripcion: r.descripcion, centavos: Number(r.monto_centavos) }));
-    const alim = (await db.query(
-      `SELECT r.dia, al.nombre, ra.cantidad, r.unidad, ra.costo_centavos FROM registro_alimentacion_animal ra JOIN registro_alimentacion r ON r.id = ra.registro_id JOIN alimento al ON al.id = r.alimento_id
-        WHERE ra.animal_id = $1 AND r.estado = 'vigente' AND ra.costo_centavos IS NOT NULL`, [a.id])).rows
-      .map((r) => ({ origen: 'alimentacion', fecha: dia(r.dia)!, descripcion: `${r.nombre} (${Number(r.cantidad)} ${r.unidad})`, centavos: Number(r.costo_centavos) }));
-    // Sanidad: el costo de cada medicamento se reparte por partes iguales entre los animales del registro.
-    const sanRows = (await db.query(
-      `SELECT r.id, r.dia_aplicacion, m.nombre_comercial, m.costo_centavos, (SELECT array_agg(x.animal_id ORDER BY x.animal_id) FROM registro_animal x WHERE x.registro_id = r.id) AS animales
-         FROM registro_medicamento m JOIN registro_sanitario r ON r.id = m.registro_id JOIN registro_animal ra ON ra.registro_id = r.id AND ra.animal_id = $1
-        WHERE r.estado = 'vigente' AND m.costo_centavos IS NOT NULL`, [a.id])).rows;
-    const san = sanRows.map((r) => {
-      const partes = repartirCentavos(Number(r.costo_centavos), (r.animales as string[]).map((id) => ({ id, peso: 1 })));
-      return { origen: 'sanidad', fecha: dia(r.dia_aplicacion)!, descripcion: r.nombre_comercial, centavos: partes.find((p) => p.id === a.id)?.centavos ?? 0 };
-    });
-    const detalle = [...costos, ...alim, ...san].sort((x, y) => (x.fecha < y.fecha ? 1 : -1));
-    const k = (await db.query(
-      `SELECT c.id, c.fecha, t.nombre, d.precio_centavos, d.gastos_centavos FROM compra_animal_detalle d JOIN compra_animales c ON c.id = d.compra_id JOIN tercero t ON t.id = c.tercero_id
-        WHERE d.animal_id = $1 AND c.estado = 'vigente'`, [a.id])).rows[0];
-    const adquisicion = k ? { compraId: k.id, fecha: dia(k.fecha)!, vendedor: k.nombre, precioCentavos: Number(k.precio_centavos), gastosCentavos: Number(k.gastos_centavos), totalCentavos: Number(k.precio_centavos) + Number(k.gastos_centavos) } : null;
-    return { adquisicion, totalCentavos: detalle.reduce((s, x) => s + x.centavos, 0), detalle };
+    return costosDeAnimal(db, a.id);
   });
 }

@@ -36,3 +36,16 @@ describe('valorarAnimales (§15)', () => {
     expect('error' in valorarAnimales({ modalidad: 'total', precioTotalCentavos: 1, pesosKg: [0] })).toBe(true);
   });
 });
+
+import { evaluarRestriccionesVenta } from '../src/comercial';
+describe('evaluarRestriccionesVenta (§11.1)', () => {
+  const retiro = { tipo: 'retiro_carne' as const, mensaje: 'Retiro de carne vigente hasta el 20/12/2026.' };
+  it('retiro de carne a frigorífico y cuarentena bloquean; lo demás requiere autorización', () => {
+    expect(evaluarRestriccionesVenta([retiro], 'frigorifico')).toEqual({ bloqueos: [expect.stringMatching(/frigorífico/)], autorizables: [] });
+    expect(evaluarRestriccionesVenta([retiro], 'finca')).toEqual({ bloqueos: [], autorizables: [retiro.mensaje] });
+    const r = evaluarRestriccionesVenta([{ tipo: 'cuarentena', mensaje: 'En cuarentena: ingreso.' }, { tipo: 'enfermedad_activa', mensaje: 'Enfermedad sospechada: fiebre.' }], 'persona');
+    expect(r.bloqueos).toHaveLength(1);
+    expect(r.autorizables).toEqual(['Enfermedad sospechada: fiebre.']);
+    expect(evaluarRestriccionesVenta([], 'frigorifico')).toEqual({ bloqueos: [], autorizables: [] });
+  });
+});

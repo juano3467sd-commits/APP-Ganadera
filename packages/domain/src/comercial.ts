@@ -59,3 +59,22 @@ export function valorarAnimales(e: EntradaValoracion): Valoracion {
     precioKgEfectivoCentavos: pesoTotalKg ? Math.round(totalCentavos / pesoTotalKg) : null,
   };
 }
+
+export type TipoRestriccion = 'enfermedad_activa' | 'tratamiento_pendiente' | 'retiro_carne' | 'retiro_leche' | 'cuarentena';
+/**
+ * Política de restricciones sanitarias para confirmar una venta (§11.1, aceptación 8):
+ * - Cuarentena activa: bloquea; primero se autoriza la salida de cuarentena (§13).
+ * - Retiro de carne vigente con destino a frigorífico: bloquea siempre (no se autoriza la entrada a sacrificio).
+ * - Enfermedad activa, tratamiento pendiente, retiro de leche o retiro de carne con otro destino: requieren autorización
+ *   excepcional con motivo de quien puede aprobar ventas.
+ */
+export function evaluarRestriccionesVenta(restricciones: readonly { tipo: TipoRestriccion; mensaje: string }[], tipoComprador: string) {
+  const bloqueos: string[] = [];
+  const autorizables: string[] = [];
+  for (const r of restricciones) {
+    if (r.tipo === 'cuarentena') bloqueos.push(`${r.mensaje} Autorice primero la salida de cuarentena.`);
+    else if (r.tipo === 'retiro_carne' && tipoComprador === 'frigorifico') bloqueos.push(`${r.mensaje} No se puede vender a un frigorífico durante el retiro.`);
+    else autorizables.push(r.mensaje);
+  }
+  return { bloqueos, autorizables };
+}

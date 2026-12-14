@@ -6,7 +6,7 @@
 | 0 · Análisis y planificación | ✅ Completa. Arquitectura aprobada (D-001, D-015) |
 | 1 · Base técnica y seguridad | ✅ Implementada y probada localmente. Pendiente: prueba en dispositivo móvil real |
 | 2 · Operación ganadera | ✅ Completa y probada localmente: animales e historial, potreros y lotes, movimientos y cuarentena, sanidad, cría y reproducción, ceba, alimentación y suplementación, e importación desde Excel o CSV. Pendiente: prueba en un celular real |
-| 3 · Control económico | ✱ En curso. Inventario de insumos ✅, costos con participación de propietarios ✅ y compras de animales ✅, implementados y probados. Siguiente: ventas; después ingresos, márgenes y costo de oportunidad |
+| 3 · Control económico | ✱ En curso. Inventario de insumos ✅, costos con participación de propietarios ✅, compras ✅ y ventas de animales ✅, implementados y probados. Siguiente: ingresos adicionales; después márgenes, rentabilidad y costo de oportunidad |
 | 4–6 | ⏳ Pendientes |
 
 ## Requisitos pendientes de decisión del propietario
@@ -21,6 +21,7 @@
 - D-070 (un consumo de campo puede dejar la existencia negativa, con advertencia): propuesta.
 - D-073 (el reparto de un costo se congela al registrar), D-075 (las compras de insumos no son costo del período; lo es el consumo) y D-076 (participación de propietarios por finca, informativa): propuestas.
 - D-078 (la compra no pasa por aprobación previa; anularla sí) y D-079 (gastos de compra repartidos según el precio; compras como inversión aparte): propuestas.
+- D-082 (venta programada y confirmada; sin corrección de ventas confirmadas por ahora), D-083 (política sanitaria de ventas: retiro a frigorífico bloquea siempre; lo demás con autorización excepcional) y D-084 (margen congelado al confirmar): propuestas.
 - D-024: un lote por potrero a la vez (propuesta; se aplica salvo indicación contraria).
 - C11: pasarela de pagos (Fase 6). C12: revisión legal Ley 1581/2012 (antes del piloto).
 
