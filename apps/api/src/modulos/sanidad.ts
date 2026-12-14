@@ -464,7 +464,8 @@ export async function rutasSanidad(app: App, { db }: Contexto) {
     const cfg = await configCuenta(db, ctx.cuentaId);
     const hoy = diaLocal(new Date(), await zonaFinca(db, ctx.fincaId));
     const { rows } = await db.query(
-      `SELECT a.id, a.ide, a.sexo, a.fecha_nacimiento, a.castrado, a.categoria_manual, l.codigo AS lote_codigo, l.sistema,
+      `SELECT (SELECT count(*)::int FROM evento_reproductivo er WHERE er.animal_id = a.id AND er.tipo IN ('parto', 'aborto') AND er.estado = 'vigente') AS partos,
+              a.id, a.ide, a.sexo, a.fecha_nacimiento, a.castrado, a.categoria_manual, l.codigo AS lote_codigo, l.sistema,
               (SELECT max(rs.dia_aplicacion) FROM registro_animal ra JOIN registro_sanitario rs ON rs.id = ra.registro_id
                 WHERE ra.animal_id = a.id AND rs.protocolo_id = $2 AND rs.estado = 'vigente') AS ultima
          FROM animal a LEFT JOIN pertenencia_lote pl ON pl.animal_id = a.id AND pl.hasta IS NULL LEFT JOIN lote l ON l.id = pl.lote_id
@@ -474,7 +475,7 @@ export async function rutasSanidad(app: App, { db }: Contexto) {
     const animales = [];
     for (const a of rows) {
       const fn = diaDe(a.fecha_nacimiento);
-      const categoria = a.categoria_manual ?? calcularCategoria({ sexo: a.sexo, fechaNacimiento: fn, al: hoy, castrado: a.castrado, partos: 0, umbrales: cfg });
+      const categoria = a.categoria_manual ?? calcularCategoria({ sexo: a.sexo, fechaNacimiento: fn, al: hoy, castrado: a.castrado, partos: a.partos, umbrales: cfg });
       const c = cumpleCriterios({ sexo: a.sexo, categoria, fechaNacimiento: fn, sistemaLote: a.sistema ?? null }, p.criterios, hoy);
       if (!c.cumple) { excluidos++; if (c.motivo === 'sin fecha de nacimiento') sinFecha++; continue; }
       const ultima = diaDe(a.ultima);

@@ -14,10 +14,12 @@ import { crearMovimiento } from './movimientos-servicio';
 import { SolicitudMovimiento } from './movimientos';
 import { registrarSanitario } from './sanidad-servicio';
 import { RegistroSanitarioEntrada } from './sanidad';
+import { registrarReproductivo } from './reproduccion-servicio';
+import { ReproductivoEntrada } from './reproduccion';
 
 const Operacion = z.object({
   operationId: z.string().uuid(),
-  tipo: z.enum(['observacion.registrar', 'pesaje.registrar', 'movimiento.solicitar', 'sanidad.registrar']),
+  tipo: z.enum(['observacion.registrar', 'pesaje.registrar', 'movimiento.solicitar', 'sanidad.registrar', 'reproduccion.registrar']),
   fincaId: z.string().uuid(),
   ocurridoEn: z.string().datetime({ offset: true }).describe('Fecha real del hecho'),
   registradoEn: z.string().datetime({ offset: true }).describe('Fecha de registro en el dispositivo'),
@@ -82,6 +84,18 @@ async function procesar(db: Db, usuarioId: string, dispositivo: string | undefin
         const c = await crearMovimiento(tx, ctx, usuarioId, { ...p, operationId: op.operationId, registradoEn: op.registradoEn }, 'solicitud');
         if (c.advertencias.length) {
           r.advertencias = c.advertencias;
+          await tx.query('UPDATE operacion_sync SET resultado = $2 WHERE operation_id = $1', [op.operationId, JSON.stringify(r)]);
+        }
+        return { ...r, repetida: false };
+      }
+      if (op.tipo === 'reproduccion.registrar') {
+        // Evento reproductivo offline (§19): servicio, diagnóstico, parto (con sus crías), destete, etc.
+        const p = ReproductivoEntrada.omit({ operationId: true, ocurridoEn: true }).extend({ id: z.string().uuid(), animalId: z.string().uuid() }).parse(op.payload);
+        const r: Omit<Resultado, 'repetida'> = { operationId: op.operationId, estado: 'aplicada', entidadId: p.id };
+        await guardar(tx, r);
+        const s = await registrarReproductivo(tx, ctx, usuarioId, { ...p, ocurridoEn: op.ocurridoEn, registradoEn: op.registradoEn, operationId: op.operationId, dispositivo });
+        if (s.advertencias.length) {
+          r.advertencias = s.advertencias;
           await tx.query('UPDATE operacion_sync SET resultado = $2 WHERE operation_id = $1', [op.operationId, JSON.stringify(r)]);
         }
         return { ...r, repetida: false };

@@ -9,14 +9,14 @@ import { auditar } from '../comun/auditoria';
 import { conflicto, invalido, noEncontrado } from '../comun/errores';
 import { exigirEscritura, type ContextoFinca } from '../comun/acceso';
 
-export interface ConfigCuenta { ideLongMin: number; ideLongMax: number; mesesTernero: number; mesesLevante: number }
+export interface ConfigCuenta { ideLongMin: number; ideLongMax: number; mesesTernero: number; mesesLevante: number; gestacionDias: number; mesesDestete: number }
 
 export async function configCuenta(db: Consultor, cuentaId: string): Promise<ConfigCuenta> {
   const { rows } = await db.query('SELECT * FROM configuracion_cuenta WHERE cuenta_id = $1', [cuentaId]);
   const c = rows[0];
   return c
-    ? { ideLongMin: c.ide_long_min, ideLongMax: c.ide_long_max, mesesTernero: c.meses_ternero, mesesLevante: c.meses_levante }
-    : { ideLongMin: 4, ideLongMax: 4, mesesTernero: 12, mesesLevante: 24 };
+    ? { ideLongMin: c.ide_long_min, ideLongMax: c.ide_long_max, mesesTernero: c.meses_ternero, mesesLevante: c.meses_levante, gestacionDias: c.gestacion_dias ?? 283, mesesDestete: c.meses_destete ?? 8 }
+    : { ideLongMin: 4, ideLongMax: 4, mesesTernero: 12, mesesLevante: 24, gestacionDias: 283, mesesDestete: 8 };
 }
 
 /** Valida IDE con la configuración de la cuenta y la unicidad por cuenta (D-005). */
@@ -103,9 +103,12 @@ export async function resumenAnimal(db: Consultor, a: Record<string, any>, cfg: 
       WHERE p.animal_id = $1 ORDER BY e.ocurrido_en`, [a.id])).rows
     .map((r) => ({ kg: Number(r.kg), fecha: r.dia }));
   const hoy = (await db.query<{ hoy: string }>(`SELECT to_char(now() AT TIME ZONE zona_horaria, 'YYYY-MM-DD') AS hoy FROM finca WHERE id = $1`, [a.finca_id])).rows[0]!.hoy;
+  // Partos y abortos registrados en el módulo de cría (§8.2: una hembra con parto o aborto es vaca).
+  const partos = a.sexo === 'H' ? (await db.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM evento_reproductivo WHERE animal_id = $1 AND tipo IN ('parto', 'aborto') AND estado = 'vigente'`, [a.id])).rows[0]!.n : 0;
   const categoriaCalculada = calcularCategoria({
     sexo: a.sexo, fechaNacimiento: a.fecha_nacimiento ? a.fecha_nacimiento.toISOString().slice(0, 10) : null, al: hoy,
-    castrado: a.castrado, partos: 0, umbrales: { mesesTernero: cfg.mesesTernero, mesesLevante: cfg.mesesLevante },
+    castrado: a.castrado, partos, umbrales: { mesesTernero: cfg.mesesTernero, mesesLevante: cfg.mesesLevante },
   });
   const ultimo = pesajes[pesajes.length - 1] ?? null;
   const g = gdpHistorial(pesajes);
