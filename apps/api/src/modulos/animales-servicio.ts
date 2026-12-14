@@ -9,14 +9,14 @@ import { auditar } from '../comun/auditoria';
 import { conflicto, invalido, noEncontrado } from '../comun/errores';
 import { exigirEscritura, type ContextoFinca } from '../comun/acceso';
 
-export interface ConfigCuenta { ideLongMin: number; ideLongMax: number; mesesTernero: number; mesesLevante: number; gestacionDias: number; mesesDestete: number }
+export interface ConfigCuenta { ideLongMin: number; ideLongMax: number; mesesTernero: number; mesesLevante: number; gestacionDias: number; mesesDestete: number; gdpBajaMax: number; gdpMediaMax: number }
 
 export async function configCuenta(db: Consultor, cuentaId: string): Promise<ConfigCuenta> {
   const { rows } = await db.query('SELECT * FROM configuracion_cuenta WHERE cuenta_id = $1', [cuentaId]);
   const c = rows[0];
   return c
-    ? { ideLongMin: c.ide_long_min, ideLongMax: c.ide_long_max, mesesTernero: c.meses_ternero, mesesLevante: c.meses_levante, gestacionDias: c.gestacion_dias ?? 283, mesesDestete: c.meses_destete ?? 8 }
-    : { ideLongMin: 4, ideLongMax: 4, mesesTernero: 12, mesesLevante: 24, gestacionDias: 283, mesesDestete: 8 };
+    ? { ideLongMin: c.ide_long_min, ideLongMax: c.ide_long_max, mesesTernero: c.meses_ternero, mesesLevante: c.meses_levante, gestacionDias: c.gestacion_dias ?? 283, mesesDestete: c.meses_destete ?? 8, gdpBajaMax: Number(c.gdp_baja_max ?? 0.3), gdpMediaMax: Number(c.gdp_media_max ?? 0.55) }
+    : { ideLongMin: 4, ideLongMax: 4, mesesTernero: 12, mesesLevante: 24, gestacionDias: 283, mesesDestete: 8, gdpBajaMax: 0.3, gdpMediaMax: 0.55 };
 }
 
 /** Valida IDE con la configuración de la cuenta y la unicidad por cuenta (D-005). */

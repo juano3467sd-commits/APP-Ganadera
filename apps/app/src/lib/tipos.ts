@@ -123,3 +123,26 @@ export interface IndicadoresRepro {
 }
 export interface MontaGrupal { id: string; lote: { id: string; codigo: string }; toro: { id: string; nombre: string; externo: boolean } | null; desde: string; hasta: string | null; version: number }
 export interface ProtocoloReproductivo { id: string; nombre: string; pasos: { dia: number; accion: string }[]; indicaciones: string | null; activo: boolean }
+
+// ---------- Ceba (§10) ----------
+export interface PesoFecha { fecha: string; kg: number }
+export interface AnalisisCeba {
+  diasEnCeba: number; pesoEntrada: PesoFecha | null; ultimoPeso: PesoFecha | null; ultimoPesoArrobas: number | null; gananciaKg: number | null;
+  gdp: { acumulada: number; periodo: number | null } | null; gdpLimitacion: string | null; clase: { codigo: string; nombre: string } | null;
+  proyeccion: { estado: string; diasParaObjetivo: number | null; fechaProyectada: string | null; pesoEnFechaObjetivo: number | null; aTiempo: boolean | null; limitacion: string | null };
+  alcanzaPesoMinimoVenta: boolean | null; diasDesdeUltimoPesaje: number | null; sugerencias: string[];
+}
+export interface CicloCeba {
+  id: string; animalId: string; ide: string | null; sexo: string; estadoAnimal: string; fechaIngreso: string; origen: string; sistemaAlimentacion: string;
+  pesoObjetivoKg: number | null; fechaObjetivo: string | null; pesoMinimoVentaKg: number | null; observaciones: string | null; estado: string;
+  cerradoEn: string | null; motivoCierre: string | null; detalleCierre: string | null; version: number; analisis: AnalisisCeba;
+  frenteAlLote: { kgDia: number; porcentaje: number | null } | null; precioCompraCentavos: number | null; valorEstimadoCentavos: number | null;
+}
+export interface ClaseGdp { codigo: string; nombre: string; minExclusivo: number | null; maxInclusivo: number | null }
+export interface FichaCeba { activo: CicloCeba | null; anteriores: CicloCeba[]; clases: ClaseGdp[] }
+export interface PrecioMercado { id: string; fecha: string; precioKgCentavos: number; moneda: string; fuente: string; categoria: string | null }
+export interface ResumenLoteCeba { n: number; nConGdp: number; gdpPromedio: number | null; pesoPromedio: number | null; porClase: Record<string, number>; limitacion: string | null; sugerencia: string | null }
+export interface CebaFinca {
+  clases: ClaseGdp[]; hoy: string; precioMercado: PrecioMercado | null; verFinanzas: boolean;
+  lotes: { lote: { id: string; codigo: string; nombre: string } | null; resumen: ResumenLoteCeba; animales: CicloCeba[] }[];
+}

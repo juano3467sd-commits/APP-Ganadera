@@ -101,3 +101,13 @@ export async function encolarReproduccion(usuarioId: string, fincaId: string, an
   await almacenCola.guardar(op);
   return op;
 }
+
+export async function encolarCeba(usuarioId: string, fincaId: string, animalId: string, datos: Record<string, unknown>, descripcion: string, ocurridoEn = new Date()): Promise<OperacionLocal> {
+  const op: OperacionLocal = {
+    operationId: uuidv7(), usuarioId, tipo: 'ceba.iniciar', fincaId,
+    ocurridoEn: ocurridoEn.toISOString(), registradoEn: new Date().toISOString(),
+    payload: { id: uuidv7(), animalId, ...datos, descripcion }, estado: 'en_cola', intentos: 0,
+  };
+  await almacenCola.guardar(op);
+  return op;
+}

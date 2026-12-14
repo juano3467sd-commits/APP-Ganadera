@@ -44,7 +44,7 @@ export async function crearEntorno(): Promise<Entorno> {
 
 export interface Usuario { token: string; refresh: string; usuarioId: string; email: string; cuentaId: string; empresaId: string }
 
-export async function api(e: Entorno, metodo: 'GET' | 'POST' | 'PATCH', url: string, token?: string, body?: unknown) {
+export async function api(e: Entorno, metodo: 'GET' | 'POST' | 'PATCH' | 'PUT', url: string, token?: string, body?: unknown) {
   const r = await e.app.inject({ method: metodo, url: `/api/v1${url}`, headers: token ? { authorization: `Bearer ${token}` } : {}, payload: body as object });
   return { status: r.statusCode, body: r.body ? JSON.parse(r.body) : null };
 }

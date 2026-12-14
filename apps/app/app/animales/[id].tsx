@@ -9,10 +9,11 @@ import type { FichaAnimal } from '../../src/lib/tipos';
 import { CuarentenaAnimal } from '../../src/CuarentenaAnimal';
 import { SanidadAnimal } from '../../src/SanidadAnimal';
 import { NOMBRE_EVENTO_REPRO, ReproduccionAnimal } from '../../src/ReproduccionAnimal';
+import { CebaAnimal } from '../../src/CebaAnimal';
 import { NOMBRE_ESTADO_ENFERMEDAD, nombreTipo } from '../../src/sanidad-ui';
 import { Boton, Campo, Etiqueta, Mensaje, Pantalla, Tarjeta, Texto, useEsAncho } from '../../src/ui';
 
-const NOMBRE_EVENTO: Record<string, string> = { alta: 'Ingreso', pesaje: 'Pesaje', cambio_estado: 'Cambio de estado', identificacion: 'Identificación', correccion: 'Corrección', observacion: 'Observación', ubicacion: 'Ubicación', cuarentena: 'Cuarentena', sanidad: 'Sanidad', enfermedad: 'Enfermedad', reproduccion: 'Reproducción' };
+const NOMBRE_EVENTO: Record<string, string> = { alta: 'Ingreso', pesaje: 'Pesaje', cambio_estado: 'Cambio de estado', identificacion: 'Identificación', correccion: 'Corrección', observacion: 'Observación', ubicacion: 'Ubicación', cuarentena: 'Cuarentena', sanidad: 'Sanidad', enfermedad: 'Enfermedad', reproduccion: 'Reproducción', ceba: 'Ceba' };
 
 function detalleSanidad(d: Record<string, any>): string {
   if (d.enfermedadId) return `${d.nombre} · ${(NOMBRE_ESTADO_ENFERMEDAD[d.estado] ?? d.estado).toLowerCase()}`;
@@ -26,6 +27,13 @@ function detalleRepro(d: Record<string, any>): string {
   const extra = d.resultado ? ` ${({ prenada: 'preñada', vacia: 'vacía', dudosa: 'dudosa' } as Record<string, string>)[d.resultado]}${d.fecha_probable_parto ? `, parto probable ${fechaDDMMAAAA(d.fecha_probable_parto)}` : ''}`
     : d.tipo_parto ? ` ${d.tipo_parto}` : d.peso_kg ? ` ${formatoNumero(Number(d.peso_kg), 1)} kg` : d.valor ? ` ${formatoNumero(Number(d.valor), 2)}` : '';
   return `${t}${extra}`;
+}
+
+function detalleCeba(d: Record<string, any>): string {
+  if (d.accion === 'inicio') return `inicio del ciclo${d.pesoEntradaKg ? ` con ${formatoNumero(Number(d.pesoEntradaKg), 1)} kg` : ''}`;
+  if (d.accion === 'cierre') return `cierre del ciclo (${d.motivo})`;
+  if (d.accion === 'cambio_sistema') return 'cambio de sistema de alimentación';
+  return '';
 }
 
 function detalleUbicacion(d: Record<string, unknown>): string {
@@ -95,6 +103,7 @@ export default function Ficha() {
               }} />
             </Tarjeta>
           )}
+          <CebaAnimal animalId={a.id} fincaId={a.fincaId} activo={a.estado === 'activo' && !!a.ide} alCambiar={cargar} />
           <ReproduccionAnimal animal={a} alCambiar={cargar} />
           <SanidadAnimal animalId={a.id} fincaId={a.fincaId} activo={a.estado === 'activo' && !!a.ide} alCambiar={cargar} />
           <CuarentenaAnimal animalId={a.id} fincaId={a.fincaId} activo={a.estado === 'activo' && !!a.ide} alCambiar={cargar} />
@@ -118,7 +127,7 @@ export default function Ficha() {
             <Texto negrita>Historial</Texto>
             {a.historial.map((h) => (
               <View key={h.id} style={{ borderTopWidth: 1, borderTopColor: '#eee', paddingTop: 8, marginTop: 8, opacity: h.corregido ? 0.5 : 1 }}>
-                <Texto>{NOMBRE_EVENTO[h.tipo] ?? h.tipo}{h.kg !== null ? `: ${formatoNumero(h.kg, 1)} kg` : ''}{h.datos?.anulado ? ': anulado' : ''}{h.tipo === 'ubicacion' || h.tipo === 'cuarentena' ? `: ${detalleUbicacion(h.datos)}` : ''}{h.tipo === 'sanidad' || h.tipo === 'enfermedad' ? `: ${detalleSanidad(h.datos)}` : ''}{h.tipo === 'reproduccion' ? `: ${detalleRepro(h.datos)}` : ''}{h.corregido ? ' (corregido)' : ''}</Texto>
+                <Texto>{NOMBRE_EVENTO[h.tipo] ?? h.tipo}{h.kg !== null ? `: ${formatoNumero(h.kg, 1)} kg` : ''}{h.datos?.anulado ? ': anulado' : ''}{h.tipo === 'ubicacion' || h.tipo === 'cuarentena' ? `: ${detalleUbicacion(h.datos)}` : ''}{h.tipo === 'sanidad' || h.tipo === 'enfermedad' ? `: ${detalleSanidad(h.datos)}` : ''}{h.tipo === 'reproduccion' ? `: ${detalleRepro(h.datos)}` : ''}{h.tipo === 'ceba' ? `: ${detalleCeba(h.datos)}` : ''}{h.corregido ? ' (corregido)' : ''}</Texto>
                 <Texto suave>{fechaDDMMAAAA(h.ocurridoEn)}{h.motivo ? ` · ${h.motivo}` : ''}</Texto>
                 {Array.isArray(h.datos?.advertencias) && (h.datos.advertencias as string[]).map((w) => <Texto key={w} suave>⚠ {w}</Texto>)}
                 {h.kg !== null && !h.corregido && puede(me, a.fincaId, 'pesajes:editar') && (

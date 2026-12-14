@@ -1,11 +1,11 @@
 # Pruebas de aceptación (§26) — estado al 14/12/2026
 
-Resultado de la última ejecución: `pnpm test` → **242 pruebas aprobadas, 0 fallidas** (104 de dominio + 138 de API contra PostgreSQL 16). Pruebas de navegador (`apps/app/e2e`) aprobadas en tamaño móvil (390×844) y computador (1366×860). Evidencias en `docs/evidencias/fase-1/` y `docs/evidencias/fase-2/` (animales: registro, pesaje en línea, pesaje sin conexión y sincronización; potreros y lotes: creación, asignación con advertencia de sobrecarga, aforo; movimientos: solicitud sin conexión, aprobación y ejecución; sanidad: registro de lote sin conexión, detalle, restricción en la ficha y protocolos; cría: servicio sin conexión, parto con cría creada, agenda e indicadores).
+Resultado de la última ejecución: `pnpm test` → **267 pruebas aprobadas, 0 fallidas** (114 de dominio + 153 de API contra PostgreSQL 16). Pruebas de navegador (`apps/app/e2e`) aprobadas en tamaño móvil (390×844) y computador (1366×860). Evidencias en `docs/evidencias/fase-1/` y `docs/evidencias/fase-2/` (animales: registro, pesaje en línea, pesaje sin conexión y sincronización; potreros y lotes: creación, asignación con advertencia de sobrecarga, aforo; movimientos: solicitud sin conexión, aprobación y ejecución; sanidad: registro de lote sin conexión, detalle, restricción en la ficha y protocolos; cría: servicio sin conexión, parto con cría creada, agenda e indicadores; ceba: inicio por lote, clases y promedio, precio de mercado, inicio sin conexión y operario sin información financiera).
 
 | # | Criterio | Estado | Dónde |
 |---|---|---|---|
 | 1 | Sin autorización no se consultan datos de otra finca | ✅ Comprobado | api/test/permisos.test.ts |
-| 2 | Veterinario y operario sin información financiera | ✅ Comprobado (matriz y `/me`). Se repetirá en cada endpoint financiero (Fase 3) | domain/test/permisos, api/test/permisos |
+| 2 | Veterinario y operario sin información financiera | ✅ Comprobado (matriz y `/me`; costos de sanidad; precios de compra y de mercado y valor estimado de ceba, también en navegador). Se repetirá en cada endpoint financiero (Fase 3) | domain/test/permisos, api/test/permisos, api/test/sanidad, api/test/ceba, e2e/ceba-web.mjs |
 | 3 | Múltiples roles no obtienen permisos prohibidos | ✅ Comprobado (incluye no escalamiento de roles y no autoaprobación) | ídem |
 | 4 | Permisos correctos en cada finca | ✅ Comprobado | api/test/permisos |
 | 5 | Arete duplicado rechazado | ✅ Comprobado: IDE único por cuenta (D-005), normalizado (espacios/mayúsculas), también entre fincas; otra cuenta puede usarlo; RFID único entre activos sin revelar el dueño | api/test/animales.test.ts |
@@ -26,7 +26,7 @@ Resultado de la última ejecución: `pnpm test` → **242 pruebas aprobadas, 0 f
 | 20 | Cambios de suscripción no eliminan registros ni usuarios | 🟡 Parcial: cupos, bloqueo y revocación conservan historia. Planes pagos en Fase 6 | api/test/auth-cupos-sync |
 | 21 | Migraciones preservan datos | ✅ Comprobado (repetición, preservación, detección de cambios, reversión ante error) | api/test/migraciones |
 | 22 | Interfaz móvil y computador con diseños propios | ✅ Comprobado en web (diseño adaptativo). Pendiente dispositivo físico | docs/evidencias/fase-1 |
-| 23 | Indicadores incompletos señalados | ✅ GDP sin datos suficientes informa la limitación; UGG, peso y GDP promedio de lote y carga de potrero se marcan como parciales cuando faltan pesajes. Los indicadores reproductivos muestran fórmula, número de casos y "sin datos suficientes" con su limitación. Indicadores del tablero en Fase 4 | domain/test/ganaderia, domain/test/potreros, domain/test/reproduccion, api/test/potreros-lotes, api/test/reproduccion |
+| 23 | Indicadores incompletos señalados | ✅ GDP sin datos suficientes informa la limitación; UGG, peso y GDP promedio de lote y carga de potrero se marcan como parciales cuando faltan pesajes. El promedio de GDP del lote en ceba indica cuántos animales quedan fuera y las proyecciones se marcan como estimación. Los indicadores reproductivos muestran fórmula, número de casos y "sin datos suficientes" con su limitación. Indicadores del tablero en Fase 4 | domain/test/ganaderia, domain/test/potreros, domain/test/reproduccion, api/test/potreros-lotes, api/test/reproduccion |
 | 24 | Funciones críticas con pruebas de permisos, errores y recuperación | ✅ Para lo implementado en Fase 1 | — |
 
 ## Pruebas específicas — potreros y lotes (`api/test/potreros-lotes.test.ts`, `domain/test/potreros.test.ts`)
@@ -62,3 +62,12 @@ Resultado de la última ejecución: `pnpm test` → **242 pruebas aprobadas, 0 f
 - Agenda (partos, diagnósticos, destetes, vacías largas, protocolos) e indicadores con fórmula, n y limitación.
 - Reintento con el mismo identificador y operación `reproduccion.registrar` sin conexión: un solo registro.
 - Navegador (`e2e/reproduccion-web.mjs`): servicio sin conexión y sincronizado en el celular, parto con cría creada, agenda e indicadores en el computador; un ternero no aparece como toro.
+
+## Pruebas específicas — ceba (`api/test/ceba.test.ts`, `domain/test/ceba.test.ts`)
+- Clases de GDP en sus límites (0,30 baja; 0,31 y 0,55 media; 0,56 alta); límites propios válidos; rangos superpuestos o vacíos rechazados; solo la dirección los cambia.
+- GDP acumulada y del período solo con pesajes desde el ingreso; ganancia, días y arrobas; el peso de entrada queda como un único pesaje.
+- Proyección al peso objetivo marcada como estimación; sin dos pesajes o sin ganancia no se proyecta y se informa la limitación.
+- Lote: promedio solo con animales con datos e indicación de cuántos faltan; comparación individual frente al promedio; sugerencia de separar sin mover.
+- Permisos: veterinario y operario consultan, no inician ni ajustan; otra cuenta → 404; precio de compra, precio de mercado y valor estimado solo con acceso a finanzas; el historial del animal no lleva precios.
+- Un ciclo activo por animal; ajustes con versión (versión vieja → 409) y auditoría; la venta se remite al módulo de ventas; ciclo cerrado inmutable; en la base no se reescribe el ingreso ni se borra nada.
+- Reintento con el mismo identificador (también simultáneo) y operación `ceba.iniciar` sin conexión: un solo ciclo y un solo pesaje.

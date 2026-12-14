@@ -8,3 +8,4 @@ export * from './categoria';
 export * from './potreros';
 export * from './sanidad';
 export * from './reproduccion';
+export * from './ceba';

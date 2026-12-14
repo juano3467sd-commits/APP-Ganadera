@@ -68,6 +68,7 @@ export class ClienteApi {
   get<T>(ruta: string) { return this.solicitud<T>('GET', ruta); }
   post<T>(ruta: string, cuerpo: unknown = {}) { return this.solicitud<T>('POST', ruta, cuerpo); }
   patch<T>(ruta: string, cuerpo: unknown) { return this.solicitud<T>('PATCH', ruta, cuerpo); }
+  put<T>(ruta: string, cuerpo: unknown) { return this.solicitud<T>('PUT', ruta, cuerpo); }
 }
 
 export const api = new ClienteApi();

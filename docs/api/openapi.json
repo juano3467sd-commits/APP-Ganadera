@@ -2317,7 +2317,8 @@
                             "pesaje.registrar",
                             "movimiento.solicitar",
                             "sanidad.registrar",
-                            "reproduccion.registrar"
+                            "reproduccion.registrar",
+                            "ceba.iniciar"
                           ]
                         },
                         "fincaId": {
@@ -13403,6 +13404,1783 @@
                     "mortalidadPredestete",
                     "kgDestetadosPorHembra",
                     "toros"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/animales/{id}/ceba": {
+      "post": {
+        "tags": [
+          "ceba"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "operationId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "ocurridoEn": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "description": "Fecha real de ingreso a ceba"
+                  },
+                  "origen": {
+                    "type": "string",
+                    "enum": [
+                      "compra",
+                      "nacido_finca",
+                      "traslado",
+                      "otro"
+                    ]
+                  },
+                  "sistemaAlimentacion": {
+                    "type": "string",
+                    "enum": [
+                      "pastoreo",
+                      "pastoreo_suplementado",
+                      "semiestabulado",
+                      "estabulado"
+                    ]
+                  },
+                  "pesoEntradaKg": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 15,
+                    "maximum": 1300
+                  },
+                  "precioCompraCentavos": {
+                    "description": "Requiere permiso de finanzas",
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000000000000
+                  },
+                  "pesoObjetivoKg": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 15,
+                    "maximum": 1300
+                  },
+                  "fechaObjetivo": {
+                    "nullable": true,
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "pesoMinimoVentaKg": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 15,
+                    "maximum": 1300
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "ocurridoEn",
+                  "origen",
+                  "sistemaAlimentacion"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "advertencias": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "repetida": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "advertencias",
+                    "repetida"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ceba"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "activo": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "animalId": {
+                          "type": "string"
+                        },
+                        "ide": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "sexo": {
+                          "type": "string"
+                        },
+                        "estadoAnimal": {
+                          "type": "string"
+                        },
+                        "fechaIngreso": {
+                          "type": "string"
+                        },
+                        "origen": {
+                          "type": "string"
+                        },
+                        "sistemaAlimentacion": {
+                          "type": "string"
+                        },
+                        "pesoObjetivoKg": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "fechaObjetivo": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "pesoMinimoVentaKg": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "observaciones": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "estado": {
+                          "type": "string"
+                        },
+                        "cerradoEn": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "motivoCierre": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "detalleCierre": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "version": {
+                          "type": "number"
+                        },
+                        "analisis": {
+                          "type": "object",
+                          "properties": {
+                            "diasEnCeba": {
+                              "type": "number"
+                            },
+                            "pesoEntrada": {
+                              "nullable": true,
+                              "type": "object",
+                              "properties": {
+                                "fecha": {
+                                  "type": "string"
+                                },
+                                "kg": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "fecha",
+                                "kg"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "ultimoPeso": {
+                              "nullable": true,
+                              "type": "object",
+                              "properties": {
+                                "fecha": {
+                                  "type": "string"
+                                },
+                                "kg": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "fecha",
+                                "kg"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "ultimoPesoArrobas": {
+                              "nullable": true,
+                              "type": "number"
+                            },
+                            "gananciaKg": {
+                              "nullable": true,
+                              "type": "number"
+                            },
+                            "gdp": {
+                              "nullable": true,
+                              "type": "object",
+                              "properties": {
+                                "acumulada": {
+                                  "type": "number"
+                                },
+                                "periodo": {
+                                  "nullable": true,
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "acumulada",
+                                "periodo"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "gdpLimitacion": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "clase": {
+                              "nullable": true,
+                              "type": "object",
+                              "properties": {
+                                "codigo": {
+                                  "type": "string"
+                                },
+                                "nombre": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "codigo",
+                                "nombre"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "proyeccion": {
+                              "type": "object",
+                              "properties": {
+                                "estado": {
+                                  "type": "string"
+                                },
+                                "diasParaObjetivo": {
+                                  "nullable": true,
+                                  "type": "number"
+                                },
+                                "fechaProyectada": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "pesoEnFechaObjetivo": {
+                                  "nullable": true,
+                                  "type": "number"
+                                },
+                                "aTiempo": {
+                                  "nullable": true,
+                                  "type": "boolean"
+                                },
+                                "limitacion": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "estado",
+                                "diasParaObjetivo",
+                                "fechaProyectada",
+                                "pesoEnFechaObjetivo",
+                                "aTiempo",
+                                "limitacion"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "alcanzaPesoMinimoVenta": {
+                              "nullable": true,
+                              "type": "boolean"
+                            },
+                            "diasDesdeUltimoPesaje": {
+                              "nullable": true,
+                              "type": "number"
+                            },
+                            "sugerencias": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "diasEnCeba",
+                            "pesoEntrada",
+                            "ultimoPeso",
+                            "ultimoPesoArrobas",
+                            "gananciaKg",
+                            "gdp",
+                            "gdpLimitacion",
+                            "clase",
+                            "proyeccion",
+                            "alcanzaPesoMinimoVenta",
+                            "diasDesdeUltimoPesaje",
+                            "sugerencias"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "frenteAlLote": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "kgDia": {
+                              "type": "number"
+                            },
+                            "porcentaje": {
+                              "nullable": true,
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "kgDia",
+                            "porcentaje"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "precioCompraCentavos": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "valorEstimadoCentavos": {
+                          "nullable": true,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "animalId",
+                        "ide",
+                        "sexo",
+                        "estadoAnimal",
+                        "fechaIngreso",
+                        "origen",
+                        "sistemaAlimentacion",
+                        "pesoObjetivoKg",
+                        "fechaObjetivo",
+                        "pesoMinimoVentaKg",
+                        "observaciones",
+                        "estado",
+                        "cerradoEn",
+                        "motivoCierre",
+                        "detalleCierre",
+                        "version",
+                        "analisis",
+                        "frenteAlLote",
+                        "precioCompraCentavos",
+                        "valorEstimadoCentavos"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "anteriores": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "animalId": {
+                            "type": "string"
+                          },
+                          "ide": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "sexo": {
+                            "type": "string"
+                          },
+                          "estadoAnimal": {
+                            "type": "string"
+                          },
+                          "fechaIngreso": {
+                            "type": "string"
+                          },
+                          "origen": {
+                            "type": "string"
+                          },
+                          "sistemaAlimentacion": {
+                            "type": "string"
+                          },
+                          "pesoObjetivoKg": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "fechaObjetivo": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "pesoMinimoVentaKg": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "observaciones": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "estado": {
+                            "type": "string"
+                          },
+                          "cerradoEn": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "motivoCierre": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "detalleCierre": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "number"
+                          },
+                          "analisis": {
+                            "type": "object",
+                            "properties": {
+                              "diasEnCeba": {
+                                "type": "number"
+                              },
+                              "pesoEntrada": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "fecha": {
+                                    "type": "string"
+                                  },
+                                  "kg": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "fecha",
+                                  "kg"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "ultimoPeso": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "fecha": {
+                                    "type": "string"
+                                  },
+                                  "kg": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "fecha",
+                                  "kg"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "ultimoPesoArrobas": {
+                                "nullable": true,
+                                "type": "number"
+                              },
+                              "gananciaKg": {
+                                "nullable": true,
+                                "type": "number"
+                              },
+                              "gdp": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "acumulada": {
+                                    "type": "number"
+                                  },
+                                  "periodo": {
+                                    "nullable": true,
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "acumulada",
+                                  "periodo"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "gdpLimitacion": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "clase": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "codigo": {
+                                    "type": "string"
+                                  },
+                                  "nombre": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "codigo",
+                                  "nombre"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "proyeccion": {
+                                "type": "object",
+                                "properties": {
+                                  "estado": {
+                                    "type": "string"
+                                  },
+                                  "diasParaObjetivo": {
+                                    "nullable": true,
+                                    "type": "number"
+                                  },
+                                  "fechaProyectada": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "pesoEnFechaObjetivo": {
+                                    "nullable": true,
+                                    "type": "number"
+                                  },
+                                  "aTiempo": {
+                                    "nullable": true,
+                                    "type": "boolean"
+                                  },
+                                  "limitacion": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "estado",
+                                  "diasParaObjetivo",
+                                  "fechaProyectada",
+                                  "pesoEnFechaObjetivo",
+                                  "aTiempo",
+                                  "limitacion"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "alcanzaPesoMinimoVenta": {
+                                "nullable": true,
+                                "type": "boolean"
+                              },
+                              "diasDesdeUltimoPesaje": {
+                                "nullable": true,
+                                "type": "number"
+                              },
+                              "sugerencias": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "diasEnCeba",
+                              "pesoEntrada",
+                              "ultimoPeso",
+                              "ultimoPesoArrobas",
+                              "gananciaKg",
+                              "gdp",
+                              "gdpLimitacion",
+                              "clase",
+                              "proyeccion",
+                              "alcanzaPesoMinimoVenta",
+                              "diasDesdeUltimoPesaje",
+                              "sugerencias"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "frenteAlLote": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "kgDia": {
+                                "type": "number"
+                              },
+                              "porcentaje": {
+                                "nullable": true,
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "kgDia",
+                              "porcentaje"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "precioCompraCentavos": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "valorEstimadoCentavos": {
+                            "nullable": true,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "animalId",
+                          "ide",
+                          "sexo",
+                          "estadoAnimal",
+                          "fechaIngreso",
+                          "origen",
+                          "sistemaAlimentacion",
+                          "pesoObjetivoKg",
+                          "fechaObjetivo",
+                          "pesoMinimoVentaKg",
+                          "observaciones",
+                          "estado",
+                          "cerradoEn",
+                          "motivoCierre",
+                          "detalleCierre",
+                          "version",
+                          "analisis",
+                          "frenteAlLote",
+                          "precioCompraCentavos",
+                          "valorEstimadoCentavos"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "clases": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "codigo": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "minExclusivo": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "maxInclusivo": {
+                            "nullable": true,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "codigo",
+                          "nombre",
+                          "minExclusivo",
+                          "maxInclusivo"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "activo",
+                    "anteriores",
+                    "clases"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ceba/{id}": {
+      "patch": {
+        "tags": [
+          "ceba"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "sistemaAlimentacion": {
+                    "type": "string",
+                    "enum": [
+                      "pastoreo",
+                      "pastoreo_suplementado",
+                      "semiestabulado",
+                      "estabulado"
+                    ]
+                  },
+                  "pesoObjetivoKg": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 15,
+                    "maximum": 1300
+                  },
+                  "fechaObjetivo": {
+                    "nullable": true,
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "pesoMinimoVentaKg": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 15,
+                    "maximum": 1300
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "version"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ceba/{id}/cerrar": {
+      "post": {
+        "tags": [
+          "ceba"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fecha": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "motivo": {
+                    "type": "string",
+                    "enum": [
+                      "venta",
+                      "muerte",
+                      "descarte",
+                      "cambio_sistema",
+                      "otro"
+                    ]
+                  },
+                  "detalle": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "fecha",
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lotes/{id}/ceba": {
+      "post": {
+        "tags": [
+          "ceba"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ocurridoEn": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "description": "Fecha real de ingreso a ceba"
+                  },
+                  "origen": {
+                    "type": "string",
+                    "enum": [
+                      "compra",
+                      "nacido_finca",
+                      "traslado",
+                      "otro"
+                    ]
+                  },
+                  "sistemaAlimentacion": {
+                    "type": "string",
+                    "enum": [
+                      "pastoreo",
+                      "pastoreo_suplementado",
+                      "semiestabulado",
+                      "estabulado"
+                    ]
+                  },
+                  "pesoObjetivoKg": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 15,
+                    "maximum": 1300
+                  },
+                  "fechaObjetivo": {
+                    "nullable": true,
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "pesoMinimoVentaKg": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 15,
+                    "maximum": 1300
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "ocurridoEn",
+                  "origen",
+                  "sistemaAlimentacion"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "iniciados": {
+                      "type": "number"
+                    },
+                    "omitidos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "ide": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "motivo": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "ide",
+                          "motivo"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "iniciados",
+                    "omitidos"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{fincaId}/ceba": {
+      "get": {
+        "tags": [
+          "ceba"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "fincaId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "clases": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "codigo": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "minExclusivo": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "maxInclusivo": {
+                            "nullable": true,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "codigo",
+                          "nombre",
+                          "minExclusivo",
+                          "maxInclusivo"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "hoy": {
+                      "type": "string"
+                    },
+                    "precioMercado": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "fecha": {
+                          "type": "string"
+                        },
+                        "precioKgCentavos": {
+                          "type": "number"
+                        },
+                        "moneda": {
+                          "type": "string"
+                        },
+                        "fuente": {
+                          "type": "string"
+                        },
+                        "categoria": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "fecha",
+                        "precioKgCentavos",
+                        "moneda",
+                        "fuente",
+                        "categoria"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "verFinanzas": {
+                      "type": "boolean"
+                    },
+                    "lotes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "lote": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "nombre": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "codigo",
+                              "nombre"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "resumen": {
+                            "type": "object",
+                            "properties": {
+                              "n": {
+                                "type": "number"
+                              },
+                              "nConGdp": {
+                                "type": "number"
+                              },
+                              "gdpPromedio": {
+                                "nullable": true,
+                                "type": "number"
+                              },
+                              "pesoPromedio": {
+                                "nullable": true,
+                                "type": "number"
+                              },
+                              "porClase": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "number"
+                                }
+                              },
+                              "limitacion": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "sugerencia": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "n",
+                              "nConGdp",
+                              "gdpPromedio",
+                              "pesoPromedio",
+                              "porClase",
+                              "limitacion",
+                              "sugerencia"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "animales": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "animalId": {
+                                  "type": "string"
+                                },
+                                "ide": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "sexo": {
+                                  "type": "string"
+                                },
+                                "estadoAnimal": {
+                                  "type": "string"
+                                },
+                                "fechaIngreso": {
+                                  "type": "string"
+                                },
+                                "origen": {
+                                  "type": "string"
+                                },
+                                "sistemaAlimentacion": {
+                                  "type": "string"
+                                },
+                                "pesoObjetivoKg": {
+                                  "nullable": true,
+                                  "type": "number"
+                                },
+                                "fechaObjetivo": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "pesoMinimoVentaKg": {
+                                  "nullable": true,
+                                  "type": "number"
+                                },
+                                "observaciones": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "estado": {
+                                  "type": "string"
+                                },
+                                "cerradoEn": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "motivoCierre": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "detalleCierre": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "version": {
+                                  "type": "number"
+                                },
+                                "analisis": {
+                                  "type": "object",
+                                  "properties": {
+                                    "diasEnCeba": {
+                                      "type": "number"
+                                    },
+                                    "pesoEntrada": {
+                                      "nullable": true,
+                                      "type": "object",
+                                      "properties": {
+                                        "fecha": {
+                                          "type": "string"
+                                        },
+                                        "kg": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "fecha",
+                                        "kg"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "ultimoPeso": {
+                                      "nullable": true,
+                                      "type": "object",
+                                      "properties": {
+                                        "fecha": {
+                                          "type": "string"
+                                        },
+                                        "kg": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "fecha",
+                                        "kg"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "ultimoPesoArrobas": {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    "gananciaKg": {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    "gdp": {
+                                      "nullable": true,
+                                      "type": "object",
+                                      "properties": {
+                                        "acumulada": {
+                                          "type": "number"
+                                        },
+                                        "periodo": {
+                                          "nullable": true,
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "acumulada",
+                                        "periodo"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "gdpLimitacion": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "clase": {
+                                      "nullable": true,
+                                      "type": "object",
+                                      "properties": {
+                                        "codigo": {
+                                          "type": "string"
+                                        },
+                                        "nombre": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "codigo",
+                                        "nombre"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "proyeccion": {
+                                      "type": "object",
+                                      "properties": {
+                                        "estado": {
+                                          "type": "string"
+                                        },
+                                        "diasParaObjetivo": {
+                                          "nullable": true,
+                                          "type": "number"
+                                        },
+                                        "fechaProyectada": {
+                                          "nullable": true,
+                                          "type": "string"
+                                        },
+                                        "pesoEnFechaObjetivo": {
+                                          "nullable": true,
+                                          "type": "number"
+                                        },
+                                        "aTiempo": {
+                                          "nullable": true,
+                                          "type": "boolean"
+                                        },
+                                        "limitacion": {
+                                          "nullable": true,
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "estado",
+                                        "diasParaObjetivo",
+                                        "fechaProyectada",
+                                        "pesoEnFechaObjetivo",
+                                        "aTiempo",
+                                        "limitacion"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "alcanzaPesoMinimoVenta": {
+                                      "nullable": true,
+                                      "type": "boolean"
+                                    },
+                                    "diasDesdeUltimoPesaje": {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    "sugerencias": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "diasEnCeba",
+                                    "pesoEntrada",
+                                    "ultimoPeso",
+                                    "ultimoPesoArrobas",
+                                    "gananciaKg",
+                                    "gdp",
+                                    "gdpLimitacion",
+                                    "clase",
+                                    "proyeccion",
+                                    "alcanzaPesoMinimoVenta",
+                                    "diasDesdeUltimoPesaje",
+                                    "sugerencias"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "frenteAlLote": {
+                                  "nullable": true,
+                                  "type": "object",
+                                  "properties": {
+                                    "kgDia": {
+                                      "type": "number"
+                                    },
+                                    "porcentaje": {
+                                      "nullable": true,
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "kgDia",
+                                    "porcentaje"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "precioCompraCentavos": {
+                                  "nullable": true,
+                                  "type": "number"
+                                },
+                                "valorEstimadoCentavos": {
+                                  "nullable": true,
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "animalId",
+                                "ide",
+                                "sexo",
+                                "estadoAnimal",
+                                "fechaIngreso",
+                                "origen",
+                                "sistemaAlimentacion",
+                                "pesoObjetivoKg",
+                                "fechaObjetivo",
+                                "pesoMinimoVentaKg",
+                                "observaciones",
+                                "estado",
+                                "cerradoEn",
+                                "motivoCierre",
+                                "detalleCierre",
+                                "version",
+                                "analisis",
+                                "frenteAlLote",
+                                "precioCompraCentavos",
+                                "valorEstimadoCentavos"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "lote",
+                          "resumen",
+                          "animales"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "clases",
+                    "hoy",
+                    "precioMercado",
+                    "verFinanzas",
+                    "lotes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{fincaId}/precios-mercado": {
+      "get": {
+        "tags": [
+          "ceba"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "fincaId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "fecha": {
+                        "type": "string"
+                      },
+                      "precioKgCentavos": {
+                        "type": "number"
+                      },
+                      "moneda": {
+                        "type": "string"
+                      },
+                      "fuente": {
+                        "type": "string"
+                      },
+                      "categoria": {
+                        "nullable": true,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "fecha",
+                      "precioKgCentavos",
+                      "moneda",
+                      "fuente",
+                      "categoria"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ceba"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fecha": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "precioKgCentavos": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 10000000000
+                  },
+                  "fuente": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "categoria": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "region": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "fecha",
+                  "precioKgCentavos",
+                  "fuente"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "fincaId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cuentas/{cuentaId}/clases-gdp": {
+      "get": {
+        "tags": [
+          "ceba"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "cuentaId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "bajaMax": {
+                      "type": "number"
+                    },
+                    "mediaMax": {
+                      "type": "number"
+                    },
+                    "clases": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "codigo": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "minExclusivo": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "maxInclusivo": {
+                            "nullable": true,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "codigo",
+                          "nombre",
+                          "minExclusivo",
+                          "maxInclusivo"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "bajaMax",
+                    "mediaMax",
+                    "clases"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ceba"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "bajaMax": {
+                    "type": "number"
+                  },
+                  "mediaMax": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "bajaMax",
+                  "mediaMax"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "cuentaId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "bajaMax": {
+                      "type": "number"
+                    },
+                    "mediaMax": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "bajaMax",
+                    "mediaMax"
                   ],
                   "additionalProperties": false
                 }

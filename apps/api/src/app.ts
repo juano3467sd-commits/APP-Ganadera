@@ -26,6 +26,7 @@ import { rutasPotrerosLotes } from './modulos/potreros-lotes';
 import { rutasMovimientos } from './modulos/movimientos';
 import { rutasSanidad } from './modulos/sanidad';
 import { rutasReproduccion } from './modulos/reproduccion';
+import { rutasCeba } from './modulos/ceba';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -61,7 +62,7 @@ export async function construirApp(deps: Dependencias): Promise<App> {
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
-  await app.register(cors, { origin: deps.config.CORS_ORIGINS.split(',').map((s) => s.trim()), credentials: false });
+  await app.register(cors, { origin: deps.config.CORS_ORIGINS.split(',').map((s) => s.trim()), methods: ['GET', 'HEAD', 'POST', 'PATCH', 'PUT'], credentials: false });
   await app.register(rateLimit, { global: false, allowList: () => deps.config.NODE_ENV === 'test' });
   await app.register(swagger, {
     openapi: {
@@ -122,6 +123,7 @@ export async function construirApp(deps: Dependencias): Promise<App> {
     await rutasMovimientos(v1, ctx);
     await rutasSanidad(v1, ctx);
     await rutasReproduccion(v1, ctx);
+    await rutasCeba(v1, ctx);
   }, { prefix: '/api/v1' });
 
   return app;
