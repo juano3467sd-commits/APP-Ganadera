@@ -18,6 +18,7 @@ import { agendaReproductiva, indicadoresFinca } from './reproduccion';
 import { cebaFinca } from './ceba-servicio';
 import { costoOportunidadFinca, rentabilidad } from './rentabilidad';
 import { alertasVisibles, tareasVisibles } from './alertas';
+import { revisarCalidad } from './calidad';
 
 const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Formato AAAA-MM-DD');
 const dia = (v: Date | string | null) => (v === null ? null : typeof v === 'string' ? v.slice(0, 10) : v.toISOString().slice(0, 10));
@@ -169,6 +170,18 @@ export async function indicadoresDeFinca(db: Db, ctx: ContextoFinca, usuarioId: 
       act('ins_bajo_minimo', 'Insumos en o bajo el mínimo', 'insumos', await q1(
         "SELECT count(*) AS n FROM item_inventario WHERE finca_id = $1 AND stock_minimo IS NOT NULL AND existencia <= stock_minimo", [f]), 'Insumos con existencia igual o menor al stock mínimo definido.'),
       act('ins_sin_minimo', 'Insumos sin stock mínimo definido', 'insumos', await q1("SELECT count(*) AS n FROM item_inventario WHERE finca_id = $1 AND stock_minimo IS NULL", [f])),
+    ]);
+  }
+
+  if (secciones.includes('calidad') && !soloPeriodo) {
+    const c = await revisarCalidad(db, f, permisosEfectivos(ctx.permisos).has('finanzas:leer'));
+    const revisados = c.indicador.dimensiones.reduce((s, d) => s + d.evaluados, 0);
+    add('calidad', 'calidad', [
+      { ...act('cal_puntaje', 'Indicador de calidad de datos', 'puntos', c.indicador.puntaje, c.indicador.formula, revisados), agregacion: 'promedio',
+        limitacion: c.indicador.limitadoPorCriticos ? `Limitado a 59 por ${c.indicador.conteos.critica} errores críticos abiertos.` : c.indicador.puntaje === null ? 'Sin registros para revisar.' : null },
+      act('cal_criticos', 'Errores críticos', 'hallazgos', c.indicador.conteos.critica),
+      act('cal_advertencias', 'Advertencias', 'hallazgos', c.indicador.conteos.advertencia),
+      act('cal_incompletos', 'Registros incompletos', 'hallazgos', c.indicador.conteos.incompleto),
     ]);
   }
 

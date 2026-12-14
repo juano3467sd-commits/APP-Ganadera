@@ -18,6 +18,7 @@ import { contextoFinca, exigir, exigirEscritura, type ContextoFinca } from '../c
 import { kgPorUgg, resumenPotrero, zonaFinca } from './potreros-servicio';
 import { agendaReproductiva } from './reproduccion';
 import { cebaFinca } from './ceba-servicio';
+import { alertasCalidad } from './calidad';
 
 const uuid = z.string().uuid();
 const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Formato AAAA-MM-DD');
@@ -130,6 +131,9 @@ async function candidatas(db: Consultor, fincaId: string, cfg: Map<string, { ant
     const nombre = ACCIONES_SENSIBLES[a.accion] ?? (a.accion === 'confirmar_venta' ? 'Venta con autorización sanitaria excepcional' : 'Movimiento autoaprobado');
     out.push({ tipo: 'cambio_sensible', clave: `audit:${a.id}`, instancia: `audit:${a.id}`, titulo: `${nombre} por ${a.nombre ?? 'el sistema'}`, detalle: a.motivo ? `Motivo: ${a.motivo}` : null, ruta: null, autocierre: false });
   }
+
+  // Calidad de datos (§24): errores críticos inmediatos y aviso de informe disponible cada 14 días
+  out.push(...await alertasCalidad(db, fincaId));
   return out;
 }
 

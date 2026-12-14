@@ -5,11 +5,11 @@
  */
 import type { Permiso } from './permisos';
 
-export const CATEGORIAS_ALERTA = ['reproduccion', 'ceba', 'sanidad', 'alimentacion', 'potreros', 'movimientos', 'finanzas_inventarios', 'tareas', 'cambios_sensibles'] as const;
+export const CATEGORIAS_ALERTA = ['reproduccion', 'ceba', 'sanidad', 'alimentacion', 'potreros', 'movimientos', 'finanzas_inventarios', 'tareas', 'cambios_sensibles', 'calidad_datos'] as const;
 export type CategoriaAlerta = (typeof CATEGORIAS_ALERTA)[number];
 export const NOMBRE_CATEGORIA_ALERTA: Record<CategoriaAlerta, string> = {
   reproduccion: 'Reproducción', ceba: 'Ceba', sanidad: 'Sanidad', alimentacion: 'Alimentación', potreros: 'Potreros', movimientos: 'Movimientos',
-  finanzas_inventarios: 'Finanzas e inventarios', tareas: 'Tareas', cambios_sensibles: 'Cambios sensibles',
+  finanzas_inventarios: 'Finanzas e inventarios', tareas: 'Tareas', cambios_sensibles: 'Cambios sensibles', calidad_datos: 'Calidad de datos',
 };
 export const PRIORIDADES = ['critica', 'importante', 'informativa'] as const;
 export type Prioridad = (typeof PRIORIDADES)[number];
@@ -17,9 +17,10 @@ export const NOMBRE_PRIORIDAD: Record<Prioridad, string> = { critica: 'Crítica'
 
 /**
  * Función: a quién (además de la dirección) le corresponde ver la alerta general.
- * 'tecnica' = veterinario (quien edita protocolos); 'direccion' = solo dirección; 'finanzas' y 'auditoria' exigen ese permiso.
+ * 'tecnica' = veterinario (quien edita protocolos); 'direccion' = solo dirección; 'finanzas' y 'auditoria' exigen ese permiso;
+ * 'calidad' = solo quien ve la calidad de datos (propietario y administradores, §24.1).
  */
-export type FuncionAlerta = 'tecnica' | 'direccion' | 'finanzas' | 'auditoria';
+export type FuncionAlerta = 'tecnica' | 'direccion' | 'finanzas' | 'auditoria' | 'calidad';
 
 export interface TipoAlerta {
   tipo: string; categoria: CategoriaAlerta; prioridad: Prioridad; funcion: FuncionAlerta; nombre: string;
@@ -51,6 +52,8 @@ export const TIPOS_ALERTA: readonly TipoAlerta[] = [
   t('movimiento_por_ejecutar', 'movimientos', 'importante', 'direccion', 'Movimiento aprobado sin ejecutar', 1, 'Días de espera'),
   t('tarea_vencida', 'tareas', 'importante', 'direccion', 'Tarea vencida sin resolver'),
   t('cambio_sensible', 'cambios_sensibles', 'informativa', 'auditoria', 'Cambio sensible registrado', 7, 'Días hacia atrás'),
+  t('calidad_error_critico', 'calidad_datos', 'critica', 'calidad', 'Error crítico de calidad de datos'),
+  { ...t('calidad_informe_disponible', 'calidad_datos', 'informativa', 'calidad', 'Informe de calidad de datos disponible (cada 14 días)'), obligatoria: true },
 ];
 export const TIPO_ALERTA: Record<string, TipoAlerta> = Object.fromEntries(TIPOS_ALERTA.map((x) => [x.tipo, x]));
 
@@ -69,6 +72,7 @@ export function validarConfiguracionAlerta(tipo: string, activa: boolean, antici
 export function puedeVerAlerta(permisos: Iterable<Permiso | string>, usuarioId: string, a: { funcion: FuncionAlerta; destinatarioId: string | null }): boolean {
   const p = new Set(permisos);
   if (!p.has('alertas_tareas:leer')) return false;
+  if (a.funcion === 'calidad') return p.has('calidad_datos:leer');
   if (a.destinatarioId === usuarioId) return true;
   if (a.funcion === 'finanzas') return p.has('alertas_tareas:editar') && p.has('finanzas:leer');
   if (a.funcion === 'auditoria') return p.has('alertas_tareas:editar') && p.has('auditoria:leer');

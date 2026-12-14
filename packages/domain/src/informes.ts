@@ -11,7 +11,7 @@ export const TIPO_MIME: Record<FormatoInforme, string> = {
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', csv: 'text/csv; charset=utf-8', pdf: 'application/pdf',
 };
 
-export interface TipoInforme { tipo: string; nombre: string; clase: 'productivo' | 'financiero'; descripcion: string; usaPeriodo: boolean }
+export interface TipoInforme { tipo: string; nombre: string; clase: 'productivo' | 'financiero' | 'calidad'; descripcion: string; usaPeriodo: boolean }
 export const TIPOS_INFORME: readonly TipoInforme[] = [
   { tipo: 'indicadores_productivos', nombre: 'Indicadores productivos', clase: 'productivo', descripcion: 'Inventario, cría, ceba, sanidad, alimentación, movimientos e insumos: los mismos indicadores del tablero.', usaPeriodo: true },
   { tipo: 'animales', nombre: 'Inventario de animales', clase: 'productivo', descripcion: 'Animales activos con identificación, categoría, lote y último pesaje.', usaPeriodo: false },
@@ -21,14 +21,16 @@ export const TIPOS_INFORME: readonly TipoInforme[] = [
   { tipo: 'costos', nombre: 'Costos', clase: 'financiero', descripcion: 'Costos registrados del período.', usaPeriodo: true },
   { tipo: 'compras', nombre: 'Compras de animales', clase: 'financiero', descripcion: 'Compras del período con vendedor, animales y valor.', usaPeriodo: true },
   { tipo: 'ventas', nombre: 'Ventas de animales', clase: 'financiero', descripcion: 'Ventas confirmadas del período con comprador, valor y margen.', usaPeriodo: true },
+  { tipo: 'calidad_datos', nombre: 'Calidad de datos', clase: 'calidad', descripcion: 'Indicador de calidad, errores críticos, advertencias y registros incompletos de la finca, con cómo corregirlos.', usaPeriodo: false },
 ];
 export const TIPO_INFORME: Record<string, TipoInforme> = Object.fromEntries(TIPOS_INFORME.map((t) => [t.tipo, t]));
 
-/** Puede generar (y volver a descargar) este tipo de informe en una finca. Solo dirección (§17). */
+/** Puede generar (y volver a descargar) este tipo de informe en una finca. Solo dirección (§17); calidad, propietario y administradores (§24.1). */
 export function puedeInforme(permisos: Iterable<Permiso | string>, tipo: string): boolean {
   const p = new Set(permisos);
   const t = TIPO_INFORME[tipo];
   if (!t) return false;
+  if (t.clase === 'calidad') return p.has('calidad_datos:leer');
   return t.clase === 'productivo' ? p.has('informes_productivos:leer') : p.has('informes_financieros:leer') && p.has('finanzas:leer');
 }
 

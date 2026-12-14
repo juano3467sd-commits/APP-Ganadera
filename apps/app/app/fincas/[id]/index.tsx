@@ -66,6 +66,7 @@ export default function DetalleFinca() {
           {msg && <Mensaje tipo={msg.tipo}>{msg.t}</Mensaje>}
           {puede(me, id, 'alertas_tareas:leer') && <Link href={`/fincas/${id}/alertas`}><Texto negrita>Ver alertas →</Texto></Link>}
           {puede(me, id, 'auditoria:leer') && <Link href={`/fincas/${id}/auditoria`}><Texto negrita>Ver auditoría →</Texto></Link>}
+          {puede(me, id, 'calidad_datos:leer') && <Link href={`/fincas/${id}/calidad`}><Texto negrita>Calidad de datos →</Texto></Link>}
           {(puede(me, id, 'informes_productivos:leer') || puede(me, id, 'informes_financieros:leer')) && <Link href="/informes"><Texto negrita>Informes y exportaciones →</Texto></Link>}
           {puede(me, id, 'animales:leer') && <Link href={`/fincas/${id}/animales`}><Texto negrita>Ver animales →</Texto></Link>}
           {puede(me, id, 'potreros_lotes:leer') && <Link href={`/fincas/${id}/lotes`}><Texto negrita>Ver lotes →</Texto></Link>}

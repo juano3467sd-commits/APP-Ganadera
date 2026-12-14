@@ -26,6 +26,7 @@ function Raiz() {
         <Stack.Screen name="informes" options={{ title: 'Informes' }} />
         <Stack.Screen name="fincas/[id]/alertas" options={{ title: 'Alertas' }} />
         <Stack.Screen name="fincas/[id]/auditoria" options={{ title: 'Auditoría' }} />
+        <Stack.Screen name="fincas/[id]/calidad" options={{ title: 'Calidad de datos' }} />
         <Stack.Screen name="fincas/[id]/index" options={{ title: 'Finca' }} />
         <Stack.Screen name="fincas/[id]/personal" options={{ title: 'Personal' }} />
         <Stack.Screen name="sincronizacion" options={{ title: 'Sincronización' }} />

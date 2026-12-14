@@ -38,6 +38,7 @@ import { rutasRentabilidad } from './modulos/rentabilidad';
 import { rutasTablero } from './modulos/tablero';
 import { rutasAlertas } from './modulos/alertas';
 import { rutasInformes } from './modulos/informes';
+import { rutasCalidad } from './modulos/calidad';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -146,6 +147,7 @@ export async function construirApp(deps: Dependencias): Promise<App> {
     rutasTablero(v1, ctx);
     rutasAlertas(v1, ctx);
     rutasInformes(v1, ctx);
+    rutasCalidad(v1, ctx);
   }, { prefix: '/api/v1' });
 
   return app;

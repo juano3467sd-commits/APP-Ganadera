@@ -8,6 +8,7 @@ import { z } from 'zod';
 import ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';
 import {
+  DESCRIPCION_DIMENSION, FORMULA_CALIDAD, NOMBRE_DIMENSION, NOMBRE_NIVEL, NOMBRE_SEVERIDAD, TIPO_HALLAZGO,
   FORMATOS_INFORME, NOMBRE_CATEGORIA_COSTO, NOMBRE_TIPO_TERCERO, TIPOS_INFORME, TIPO_INFORME, TIPO_MIME, aCsv, fechaDDMMAAAA, nombreArchivoInforme, permisosEfectivos,
   puedeInforme, textoCelda, uuidv7, type CategoriaCosto, type FormatoInforme, type ModeloInforme, type SeccionTablero, type TablaInforme, type TipoTercero,
 } from '@ganadera/domain';
@@ -19,6 +20,7 @@ import { invalido, noEncontrado, prohibido } from '../comun/errores';
 import { contextoFinca } from '../comun/acceso';
 import { calcularTablero, fincasAutorizadas, periodoPorDefecto, type TableroCalculado } from './tablero';
 import { configCuenta, resumenAnimal } from './animales-servicio';
+import { revisarCalidad } from './calidad';
 
 const uuid = z.string().uuid();
 const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Formato AAAA-MM-DD');
@@ -66,6 +68,32 @@ async function modeloInforme(db: Db, usuarioId: string, tipo: string, fincaIds: 
     const r = tablasIndicadores(tab);
     if (tab.anterior) r.notas.unshift(`Comparado con el período del ${fechaDDMMAAAA(tab.anterior.desde)} al ${fechaDDMMAAAA(tab.anterior.hasta)}.`);
     return { ...base, ...r };
+  }
+
+  if (tipo === 'calidad_datos') {
+    const tablas: TablaInforme[] = [];
+    const notas: string[] = [];
+    for (const id of fincaIds) {
+      const ctx = await contextoFinca(db, usuarioId, id);
+      const c = await revisarCalidad(db, id, permisosEfectivos(ctx.permisos).has('finanzas:leer'));
+      const pre = fincaIds.length > 1 ? `${finca(id)} · ` : '';
+      tablas.push({
+        titulo: `${pre}Indicador: ${c.indicador.puntaje === null ? 'sin datos' : String(c.indicador.puntaje).replace('.', ',')} (${NOMBRE_NIVEL[c.indicador.nivel]})`,
+        columnas: [{ titulo: 'Dimensión', tipo: 'texto' }, { titulo: 'Registros revisados', tipo: 'numero' }, { titulo: 'Con hallazgos', tipo: 'numero' }, { titulo: 'Puntaje', tipo: 'numero', decimales: 1 }, { titulo: 'Qué mide', tipo: 'texto' }],
+        filas: c.indicador.dimensiones.map((d) => [NOMBRE_DIMENSION[d.dimension], d.evaluados, d.afectados, d.puntaje, DESCRIPCION_DIMENSION[d.dimension]]),
+      });
+      const orden = { critica: 0, advertencia: 1, incompleto: 2 } as const;
+      tablas.push({
+        titulo: `${pre}Hallazgos (${c.indicador.conteos.critica} críticos, ${c.indicador.conteos.advertencia} advertencias, ${c.indicador.conteos.incompleto} incompletos)`,
+        columnas: [{ titulo: 'Severidad', tipo: 'texto' }, { titulo: 'Dimensión', tipo: 'texto' }, { titulo: 'Tipo', tipo: 'texto' }, { titulo: 'Hallazgo', tipo: 'texto' }, { titulo: 'Detalle', tipo: 'texto' }, { titulo: 'Cómo corregir', tipo: 'texto' }],
+        filas: c.hallazgos.map((h) => ({ h, t: TIPO_HALLAZGO[h.tipo]! })).sort((a, b) => orden[a.t.severidad] - orden[b.t.severidad])
+          .slice(0, MAX_FILAS).map(({ h, t }) => [NOMBRE_SEVERIDAD[t.severidad], NOMBRE_DIMENSION[t.dimension], t.nombre, h.titulo, h.detalle, t.comoCorregir]),
+      });
+      if (c.indicador.limitadoPorCriticos) notas.push(`${pre}El puntaje quedó limitado a 59 por errores críticos abiertos.`);
+      notas.push(`${pre}Umbrales: peso ${c.umbrales.pesoMinKg} a ${c.umbrales.pesoMaxKg} kg; GDP ${c.umbrales.gdpMinKgDia} a ${c.umbrales.gdpMaxKgDia} kg/día; edad máxima ${c.umbrales.edadMaxAnios} años.`);
+    }
+    notas.push(FORMULA_CALIDAD, 'Un dato inusual no es automáticamente un error: las advertencias piden revisión, no corrección.');
+    return { ...base, tablas, notas };
   }
 
   if (tipo === 'animales') {
