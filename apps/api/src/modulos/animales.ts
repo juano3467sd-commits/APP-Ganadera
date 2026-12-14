@@ -10,6 +10,7 @@ import { puede } from '@ganadera/domain';
 import {
   animalDeFinca, configCuenta, exigirApto, registrarPesaje, resumenAnimal, validarIdeDisponible, validarRfidDisponible,
 } from './animales-servicio';
+import { cerrarPertenencia } from './potreros-servicio';
 
 const uuid = z.string().uuid();
 const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Formato AAAA-MM-DD');
@@ -194,6 +195,7 @@ export async function rutasAnimales(app: App, { db }: Contexto) {
           madre: z.object({ id: z.string(), ide: z.string().nullable() }).nullable(),
           padre: z.object({ id: z.string(), ide: z.string().nullable() }).nullable(),
           padreExterno: z.object({ id: z.string(), nombre: z.string(), tipo: z.string() }).nullable(),
+          ubicacion: z.object({ loteId: z.string(), loteCodigo: z.string(), loteNombre: z.string(), desde: z.string(), potreroId: z.string().nullable(), potreroCodigo: z.string().nullable(), potreroNombre: z.string().nullable() }).nullable(),
           historial: z.array(z.object({
             id: z.string(), tipo: z.string(), ocurridoEn: z.string(), registradoEn: z.string(), sincronizadoEn: z.string(),
             datos: z.unknown(), kg: z.number().nullable(), corregido: z.boolean(), corrigeEventoId: z.string().nullable(), motivo: z.string().nullable(), autorId: z.string(),
@@ -212,9 +214,15 @@ export async function rutasAnimales(app: App, { db }: Contexto) {
          FROM evento_animal e LEFT JOIN pesaje p ON p.evento_id = e.id WHERE e.animal_id = $1 ORDER BY e.ocurrido_en DESC, e.id DESC`, [a.id]);
     const ref = async (id: string | null) => id ? (await db.query('SELECT id, ide FROM animal WHERE id = $1', [id])).rows[0] ?? null : null;
     const ext = a.padre_externo_id ? (await db.query('SELECT id, nombre, tipo FROM reproductor_externo WHERE id = $1', [a.padre_externo_id])).rows[0] : null;
+    const u = (await db.query(
+      `SELECT pl.lote_id, pl.desde, l.codigo AS lote_codigo, l.nombre AS lote_nombre, p.id AS potrero_id, p.codigo AS potrero_codigo, p.nombre AS potrero_nombre
+         FROM pertenencia_lote pl JOIN lote l ON l.id = pl.lote_id
+         LEFT JOIN ocupacion_potrero o ON o.lote_id = l.id AND o.salida IS NULL LEFT JOIN potrero p ON p.id = o.potrero_id
+        WHERE pl.animal_id = $1 AND pl.hasta IS NULL`, [a.id])).rows[0];
+    const ubicacion = u ? { loteId: u.lote_id, loteCodigo: u.lote_codigo, loteNombre: u.lote_nombre, desde: u.desde.toISOString(), potreroId: u.potrero_id, potreroCodigo: u.potrero_codigo, potreroNombre: u.potrero_nombre } : null;
     return {
       ...animal(a, await resumenAnimal(db, a, cfg)),
-      madre: await ref(a.madre_id), padre: await ref(a.padre_id), padreExterno: ext,
+      madre: await ref(a.madre_id), padre: await ref(a.padre_id), padreExterno: ext, ubicacion,
       historial: ev.rows.map((e) => ({
         id: e.id, tipo: e.tipo, ocurridoEn: e.ocurrido_en.toISOString(), registradoEn: e.registrado_en.toISOString(), sincronizadoEn: e.sincronizado_en.toISOString(),
         datos: e.datos, kg: e.kg === null ? null : Number(e.kg), corregido: e.corregido, corrigeEventoId: e.corrige_evento_id, motivo: e.motivo, autorId: e.autor_id,
@@ -333,6 +341,8 @@ export async function rutasAnimales(app: App, { db }: Contexto) {
         `INSERT INTO evento_animal (id, cuenta_id, finca_id, animal_id, tipo, ocurrido_en, registrado_en, datos, autor_id, motivo)
          VALUES ($1,$2,$3,$4,'cambio_estado',$5,$6,$7,$8,$9)`,
         [uuidv7(), ctx.cuentaId, ctx.fincaId, a.id, `${b.fecha}T12:00:00Z`, ahora, JSON.stringify({ anterior: a.estado, nuevo: b.estado }), usuarioId, b.motivo]);
+      // El animal deja su lote: la pertenencia se cierra (la historia se conserva).
+      await cerrarPertenencia(tx, ctx, usuarioId, { animalId: a.id, ocurridoEn: `${b.fecha}T12:00:00Z`, motivo: `estado: ${b.estado}` });
       await auditar(tx, { cuentaId: ctx.cuentaId, fincaId: ctx.fincaId, usuarioId, modulo: 'animales', accion: b.estado === 'muerto' ? 'registrar_mortalidad' : 'cambiar_estado', entidad: 'animal', entidadId: a.id, anteriores: { estado: a.estado }, nuevos: { estado: b.estado, fecha: b.fecha }, motivo: b.motivo });
       return { id: a.id, estado: b.estado, version: rows[0].version };
     });
