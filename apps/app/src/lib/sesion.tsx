@@ -65,6 +65,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     },
     async salir() {
       try { await api.post('/auth/logout'); } catch { /* se cierra localmente igual */ }
+      await api.borrarCopia(); // los datos descargados no quedan en el dispositivo (la cola pendiente sí)
       await api.establecer(null);
       setMe(null);
       setBloqueada(false);

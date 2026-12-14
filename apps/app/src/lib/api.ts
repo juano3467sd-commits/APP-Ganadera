@@ -1,5 +1,6 @@
 /** Cliente HTTP de la API v1 con renovación automática del token de acceso. */
 import { almacenSeguro } from './almacen';
+import { almacenCopia } from './copia-almacen';
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
 
@@ -65,10 +66,50 @@ export class ClienteApi {
     })();
     return this.renovando;
   }
-  get<T>(ruta: string) { return this.solicitud<T>('GET', ruta); }
+  /** Si la última lectura vino de la copia local (sin conexión): cuándo se guardó. */
+  copiaDesde: string | null = null;
+  private oyentes = new Set<() => void>();
+  suscribir = (f: () => void) => { this.oyentes.add(f); return () => { this.oyentes.delete(f); }; };
+  private marcarCopia(v: string | null) { if (this.copiaDesde !== v) { this.copiaDesde = v; this.oyentes.forEach((f) => f()); } }
+
+  /**
+   * Lectura con copia local (§19): lo leído en línea se guarda en el dispositivo, etiquetado por finca; sin conexión se
+   * responde desde esa copia y la pantalla lo indica. Al leer /me en línea se purgan las fincas ya no autorizadas.
+   */
+  async get<T>(ruta: string): Promise<T> {
+    await this.cargar();
+    const u = this.usuarioId;
+    try {
+      const d = await this.solicitud<T>('GET', ruta);
+      if (u && guardable(ruta)) almacenCopia.guardar(u, ruta, fincaDe(ruta, d), JSON.stringify(d)).catch(() => {});
+      if (u && ruta === '/me') await almacenCopia.purgar(u, (d as unknown as Me).fincas.map((f) => f.id)).catch(() => 0);
+      this.marcarCopia(null);
+      return d;
+    } catch (e) {
+      if (u && e instanceof ErrorApi && e.codigo === 'sin_conexion' && guardable(ruta)) {
+        const c = await almacenCopia.obtener(u, ruta).catch(() => null);
+        if (c) { this.marcarCopia(c.guardadoEn); return JSON.parse(c.json) as T; }
+      }
+      throw e;
+    }
+  }
+  /** Borra la copia local de esta persona (al salir). */
+  async borrarCopia() { if (this.usuarioId) await almacenCopia.purgar(this.usuarioId, null).catch(() => 0); }
   post<T>(ruta: string, cuerpo: unknown = {}) { return this.solicitud<T>('POST', ruta, cuerpo); }
   patch<T>(ruta: string, cuerpo: unknown) { return this.solicitud<T>('PATCH', ruta, cuerpo); }
   put<T>(ruta: string, cuerpo: unknown) { return this.solicitud<T>('PUT', ruta, cuerpo); }
+}
+
+/** Lecturas que se guardan: no se guardan archivos (informes, plantillas), auditoría ni credenciales. */
+function guardable(ruta: string) {
+  return !/^\/(auth|informes|importaciones)\b/.test(ruta) && !/\/(auditoria|archivo)\b/.test(ruta);
+}
+const UUID = /^\/fincas\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+function fincaDe(ruta: string, d: unknown): string | null {
+  const m = UUID.exec(ruta);
+  if (m) return m[1]!;
+  const f = (d as { fincaId?: unknown } | null)?.fincaId;
+  return typeof f === 'string' ? f : null;
 }
 
 export const api = new ClienteApi();

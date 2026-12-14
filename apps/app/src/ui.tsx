@@ -1,6 +1,7 @@
 /** Componentes de interfaz para uso en campo: controles grandes, alto contraste, formularios cortos. */
-import type { ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type TextInputProps } from 'react-native';
+import { api } from './lib/api';
 
 export const colores = {
   primario: '#2E6B3F', primarioTexto: '#FFFFFF', fondo: '#F6F7F4', tarjeta: '#FFFFFF', texto: '#1C2321',
@@ -9,10 +10,19 @@ export const colores = {
 
 export function useEsAncho() { return useWindowDimensions().width >= 900; }
 
+/** Aviso cuando lo que se ve viene de la copia guardada en el dispositivo (sin conexión). */
+function AvisoCopia() {
+  const desde = useSyncExternalStore(api.suscribir, () => api.copiaDesde, () => null);
+  if (!desde) return null;
+  const f = new Date(desde).toLocaleString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return <View style={s.avisoCopia} accessibilityRole="alert"><Text style={s.avisoCopiaTexto}>Sin conexión: datos guardados en este dispositivo el {f}; lo que registre se enviará al volver la conexión.</Text></View>;
+}
+
 export function Pantalla({ children, titulo, acciones }: { children: ReactNode; titulo?: string; acciones?: ReactNode }) {
   const ancho = useEsAncho();
   return (
     <ScrollView style={{ backgroundColor: colores.fondo }} contentContainerStyle={[s.pantalla, ancho && s.pantallaAncha]} keyboardShouldPersistTaps="handled">
+      <AvisoCopia />
       {(titulo || acciones) && (
         <View style={s.encabezado}>
           {titulo ? <Text style={s.titulo} accessibilityRole="header">{titulo}</Text> : <View />}
@@ -98,6 +108,8 @@ export function Barra({ porcentaje }: { porcentaje: number }) {
 }
 
 const s = StyleSheet.create({
+  avisoCopia: { backgroundColor: '#FFF4D6', borderColor: '#E0B84C', borderWidth: 1, borderRadius: 8, padding: 10, marginBottom: 12 },
+  avisoCopiaTexto: { color: '#5C4300', fontSize: 14 },
   pantalla: { padding: 16, paddingBottom: 48, gap: 12 },
   pantallaAncha: { paddingHorizontal: 48, maxWidth: 1200, width: '100%', alignSelf: 'center' },
   encabezado: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 4 },
