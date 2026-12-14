@@ -145,7 +145,7 @@ async function registrarCosto(tx: Tx, ctx: ContextoFinca, usuarioId: string, d: 
 }
 
 /** Resumen de costos del período: registrados a mano + consumos de alimentación y sanidad (sin duplicar). */
-async function resumen(db: Consultor, ctx: ContextoFinca, desde: string, hasta: string) {
+export async function resumenCostos(db: Consultor, ctx: ContextoFinca, desde: string, hasta: string) {
   const f = ctx.fincaId;
   const manual = (await db.query(`SELECT categoria, clase, destino, lote_id, metodo_distribucion, monto_centavos, pagado_por_id, id FROM costo WHERE finca_id = $1 AND estado = 'vigente' AND fecha BETWEEN $2 AND $3`, [f, desde, hasta])).rows;
   const alim = (await db.query(`SELECT r.lote_id, sum(r.costo_centavos)::bigint AS c, count(*) FILTER (WHERE r.costo_centavos IS NULL)::int AS sin FROM registro_alimentacion r WHERE r.finca_id = $1 AND r.estado = 'vigente' AND r.dia BETWEEN $2 AND $3 GROUP BY r.lote_id`, [f, desde, hasta])).rows;
@@ -338,7 +338,7 @@ export function rutasCostos(app: App, { db }: Contexto) {
     const hoy = diaLocal(new Date(), await zonaFinca(db, ctx.fincaId));
     const hasta = req.query.hasta ?? hoy, desde = req.query.desde ?? `${hasta.slice(0, 8)}01`;
     if (desde > hasta) throw invalido('periodo_invalido', 'El inicio del período es posterior al final.');
-    return resumen(db, ctx, desde, hasta);
+    return resumenCostos(db, ctx, desde, hasta);
   });
 
   app.get('/animales/:id/costos', {

@@ -45,6 +45,8 @@ function Raiz() {
         <Stack.Screen name="fincas/[id]/costos" options={{ title: 'Costos' }} />
         <Stack.Screen name="fincas/[id]/compras" options={{ title: 'Compras' }} />
         <Stack.Screen name="fincas/[id]/ventas" options={{ title: 'Ventas' }} />
+        <Stack.Screen name="fincas/[id]/ingresos" options={{ title: 'Ingresos' }} />
+        <Stack.Screen name="fincas/[id]/rentabilidad" options={{ title: 'Rentabilidad' }} />
       </Stack>
       {me && bloqueada ? <Bloqueo /> : null}
     </View>

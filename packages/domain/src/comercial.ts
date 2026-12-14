@@ -78,3 +78,10 @@ export function evaluarRestriccionesVenta(restricciones: readonly { tipo: TipoRe
   }
   return { bloqueos, autorizables };
 }
+
+export const CONCEPTOS_INGRESO = ['leche', 'genetica', 'semen', 'estiercol', 'arrendamiento', 'servicios', 'subsidio', 'otro'] as const;
+export type ConceptoIngreso = (typeof CONCEPTOS_INGRESO)[number];
+export const NOMBRE_CONCEPTO_INGRESO: Record<ConceptoIngreso | 'venta_animales', string> = {
+  venta_animales: 'Venta de animales', leche: 'Leche', genetica: 'Genética (animales de cría, embriones)', semen: 'Semen', estiercol: 'Estiércol o abono',
+  arrendamiento: 'Arrendamiento de potreros', servicios: 'Servicios (monta, maquila, etc.)', subsidio: 'Apoyos o subsidios', otro: 'Otro',
+};
