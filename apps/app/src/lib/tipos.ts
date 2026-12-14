@@ -94,3 +94,32 @@ export interface Candidatos {
   hoy: string; excluidos: number; sinFechaNacimiento: number;
   animales: { id: string; ide: string | null; categoria: string; loteCodigo: string | null; ultimaAplicacion: string | null; proximaFecha: string | null; pendiente: boolean }[];
 }
+
+// ------------------------------------------------------------ Cría y reproducción (§9)
+export interface ResumenRepro {
+  estado: 'sin_registros' | 'vacia' | 'servida' | 'prenada' | 'dudosa'; partos: number; abortos: number; ultimoParto: string | null;
+  serviciosCiclo: number; ultimoServicio: string | null; servicioConcepcion: string | null; fechaProbableParto: string | null;
+  diasAbiertos: number | null; diasAbiertosCerrados: boolean; enLactancia: boolean;
+}
+export interface EventoReproductivo {
+  id: string; animalId: string; tipo: string; ocurridoEn: string; dia: string; registradoEn: string; autor: string; estado: 'vigente' | 'anulado';
+  anulacionMotivo: string | null; tecnico: string | null; observaciones: string | null; metodo: string | null;
+  toro: { id: string; nombre: string; externo: boolean } | null; loteSemen: string | null; resultado: string | null; metodoDiagnostico: string | null;
+  diasGestacion: number | null; fechaProbableParto: string | null; tipoParto: string | null; dificultad: number | null; causa: string | null;
+  pesoKg: number | null; valor: number | null;
+  crias: { numero: number; sexo: string; vivo: boolean; pesoNacerKg: number | null; criaId: string | null; ide: string | null }[];
+}
+export interface FichaRepro { resumen: ResumenRepro | null; eventos: EventoReproductivo[]; crias: { id: string; ide: string | null; sexo: string; fechaNacimiento: string | null; estado: string }[] }
+export interface ReproductorExterno { id: string; tipo: 'toro' | 'semen'; nombre: string; codigo: string | null; proveedor: string | null }
+export interface ItemAgenda { animalId: string; ide: string | null; fecha: string | null; detalle: string; vencido: boolean }
+export interface AgendaRepro { hoy: string; partos: ItemAgenda[]; diagnosticos: ItemAgenda[]; destetes: ItemAgenda[]; vaciasLargo: ItemAgenda[]; protocolo: ItemAgenda[] }
+export interface IndicadorRepro { valor: number | null; n: number; unidad: string; limitacion: string | null; formula: string }
+export interface IndicadoresRepro {
+  periodo: { desde: string; hasta: string }; gestacionDias: number;
+  tasaPrenez: IndicadorRepro; tasaNatalidad: IndicadorRepro; abortos: IndicadorRepro; intervaloEntrePartos: IndicadorRepro; diasAbiertos: IndicadorRepro;
+  serviciosPorConcepcion: IndicadorRepro; edadPrimerServicio: IndicadorRepro; edadPrimerParto: IndicadorRepro; pesoAlNacer: IndicadorRepro;
+  pesoAlDestete: IndicadorRepro; mortalidadPredestete: IndicadorRepro; kgDestetadosPorHembra: IndicadorRepro;
+  toros: { toro: string; nombre: string; servicios: number; prenadas: number; crias: number; tasaPrenez: number | null }[];
+}
+export interface MontaGrupal { id: string; lote: { id: string; codigo: string }; toro: { id: string; nombre: string; externo: boolean } | null; desde: string; hasta: string | null; version: number }
+export interface ProtocoloReproductivo { id: string; nombre: string; pasos: { dia: number; accion: string }[]; indicaciones: string | null; activo: boolean }

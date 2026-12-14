@@ -2,7 +2,7 @@ export type EstadoCola = 'en_cola' | 'sincronizando' | 'sincronizado' | 'con_err
 export interface OperacionLocal {
   operationId: string;
   usuarioId: string;
-  tipo: 'observacion.registrar' | 'pesaje.registrar' | 'movimiento.solicitar' | 'sanidad.registrar';
+  tipo: 'observacion.registrar' | 'pesaje.registrar' | 'movimiento.solicitar' | 'sanidad.registrar' | 'reproduccion.registrar';
   fincaId: string;
   ocurridoEn: string;
   registradoEn: string;

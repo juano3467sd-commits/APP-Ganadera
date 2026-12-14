@@ -90,3 +90,14 @@ export async function encolarSanidad(usuarioId: string, fincaId: string, datos: 
   await almacenCola.guardar(op);
   return op;
 }
+
+/** Evento reproductivo offline (§19): servicio, diagnóstico, parto con sus crías, destete… con la fecha real del hecho. */
+export async function encolarReproduccion(usuarioId: string, fincaId: string, animalId: string, datos: Record<string, unknown>, descripcion: string, ocurridoEn = new Date()): Promise<OperacionLocal> {
+  const op: OperacionLocal = {
+    operationId: uuidv7(), usuarioId, tipo: 'reproduccion.registrar', fincaId,
+    ocurridoEn: ocurridoEn.toISOString(), registradoEn: new Date().toISOString(),
+    payload: { id: uuidv7(), animalId, ...datos, descripcion }, estado: 'en_cola', intentos: 0,
+  };
+  await almacenCola.guardar(op);
+  return op;
+}

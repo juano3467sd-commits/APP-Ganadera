@@ -2316,7 +2316,8 @@
                             "observacion.registrar",
                             "pesaje.registrar",
                             "movimiento.solicitar",
-                            "sanidad.registrar"
+                            "sanidad.registrar",
+                            "reproduccion.registrar"
                           ]
                         },
                         "fincaId": {
@@ -11433,6 +11434,1975 @@
                     "excluidos",
                     "sinFechaNacimiento",
                     "animales"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/animales/{id}/reproduccion": {
+      "post": {
+        "tags": [
+          "reproduccion"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "operationId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "servicio",
+                      "diagnostico",
+                      "parto",
+                      "aborto",
+                      "destete",
+                      "secado",
+                      "condicion_corporal",
+                      "produccion_leche"
+                    ]
+                  },
+                  "ocurridoEn": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "temporadaId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "tecnico": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "metodo": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "monta_natural",
+                      "inseminacion",
+                      "transferencia_embrion"
+                    ]
+                  },
+                  "toroId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "reproductorExternoId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "montaGrupalId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "loteSemen": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "proveedor": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "resultado": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "prenada",
+                      "vacia",
+                      "dudosa"
+                    ]
+                  },
+                  "metodoDiagnostico": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "palpacion",
+                      "ecografia",
+                      "laboratorio",
+                      "otro"
+                    ]
+                  },
+                  "diasGestacion": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 300
+                  },
+                  "servicioId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "tipoParto": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "normal",
+                      "asistido",
+                      "distocico",
+                      "cesarea"
+                    ]
+                  },
+                  "dificultad": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "causa": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "crias": {
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "sexo": {
+                          "type": "string",
+                          "enum": [
+                            "M",
+                            "H"
+                          ]
+                        },
+                        "vivo": {
+                          "type": "boolean"
+                        },
+                        "pesoNacerKg": {
+                          "nullable": true,
+                          "type": "number",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 99
+                        },
+                        "ide": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 7
+                        },
+                        "idv": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "rfid": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 20
+                        },
+                        "nombre": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 80
+                        }
+                      },
+                      "required": [
+                        "sexo",
+                        "vivo"
+                      ]
+                    }
+                  },
+                  "pesoKg": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 2000
+                  },
+                  "valor": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 99
+                  }
+                },
+                "required": [
+                  "tipo",
+                  "ocurridoEn"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "advertencias": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "criaIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "fechaProbableParto": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "repetida": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "advertencias",
+                    "criaIds",
+                    "fechaProbableParto",
+                    "repetida"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "reproduccion"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "resumen": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "estado": {
+                          "type": "string"
+                        },
+                        "partos": {
+                          "type": "number"
+                        },
+                        "abortos": {
+                          "type": "number"
+                        },
+                        "ultimoParto": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "serviciosCiclo": {
+                          "type": "number"
+                        },
+                        "ultimoServicio": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "servicioConcepcion": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "fechaProbableParto": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "diasAbiertos": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "diasAbiertosCerrados": {
+                          "type": "boolean"
+                        },
+                        "enLactancia": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "estado",
+                        "partos",
+                        "abortos",
+                        "ultimoParto",
+                        "serviciosCiclo",
+                        "ultimoServicio",
+                        "servicioConcepcion",
+                        "fechaProbableParto",
+                        "diasAbiertos",
+                        "diasAbiertosCerrados",
+                        "enLactancia"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "eventos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "animalId": {
+                            "type": "string"
+                          },
+                          "tipo": {
+                            "type": "string"
+                          },
+                          "ocurridoEn": {
+                            "type": "string"
+                          },
+                          "dia": {
+                            "type": "string"
+                          },
+                          "registradoEn": {
+                            "type": "string"
+                          },
+                          "autor": {
+                            "type": "string"
+                          },
+                          "estado": {
+                            "type": "string"
+                          },
+                          "anulacionMotivo": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "tecnico": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "observaciones": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "metodo": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "toro": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "nombre": {
+                                "type": "string"
+                              },
+                              "externo": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "nombre",
+                              "externo"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "loteSemen": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "resultado": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "metodoDiagnostico": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "diasGestacion": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "fechaProbableParto": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "tipoParto": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "dificultad": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "causa": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "pesoKg": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "valor": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "crias": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "numero": {
+                                  "type": "number"
+                                },
+                                "sexo": {
+                                  "type": "string"
+                                },
+                                "vivo": {
+                                  "type": "boolean"
+                                },
+                                "pesoNacerKg": {
+                                  "nullable": true,
+                                  "type": "number"
+                                },
+                                "criaId": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "ide": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "numero",
+                                "sexo",
+                                "vivo",
+                                "pesoNacerKg",
+                                "criaId",
+                                "ide"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "animalId",
+                          "tipo",
+                          "ocurridoEn",
+                          "dia",
+                          "registradoEn",
+                          "autor",
+                          "estado",
+                          "anulacionMotivo",
+                          "tecnico",
+                          "observaciones",
+                          "metodo",
+                          "toro",
+                          "loteSemen",
+                          "resultado",
+                          "metodoDiagnostico",
+                          "diasGestacion",
+                          "fechaProbableParto",
+                          "tipoParto",
+                          "dificultad",
+                          "causa",
+                          "pesoKg",
+                          "valor",
+                          "crias"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "crias": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "ide": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "sexo": {
+                            "type": "string"
+                          },
+                          "fechaNacimiento": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "estado": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "ide",
+                          "sexo",
+                          "fechaNacimiento",
+                          "estado"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "resumen",
+                    "eventos",
+                    "crias"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reproduccion/{id}/anular": {
+      "post": {
+        "tags": [
+          "reproduccion"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "estado": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "estado"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/temporadas-reproductivas": {
+      "get": {
+        "tags": [
+          "reproduccion"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "nombre": {
+                        "type": "string"
+                      },
+                      "inicio": {
+                        "type": "string"
+                      },
+                      "fin": {
+                        "type": "string"
+                      },
+                      "observaciones": {
+                        "nullable": true,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "nombre",
+                      "inicio",
+                      "fin",
+                      "observaciones"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "reproduccion"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 120
+                  },
+                  "inicio": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "fin": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "nombre",
+                  "inicio",
+                  "fin"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/montas-grupales": {
+      "get": {
+        "tags": [
+          "reproduccion"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "lote": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "codigo": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "codigo"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "toro": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "externo": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nombre",
+                          "externo"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "desde": {
+                        "type": "string"
+                      },
+                      "hasta": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "lote",
+                      "toro",
+                      "desde",
+                      "hasta",
+                      "version"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "reproduccion"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "loteId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "toroId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "reproductorExternoId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "desde": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "hasta": {
+                    "nullable": true,
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "temporadaId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "loteId",
+                  "desde"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/montas-grupales/{id}/cerrar": {
+      "post": {
+        "tags": [
+          "reproduccion"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "hasta": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "version",
+                  "hasta"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/protocolos-reproductivos": {
+      "get": {
+        "tags": [
+          "reproduccion"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "nombre": {
+                        "type": "string"
+                      },
+                      "pasos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "dia": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 120
+                            },
+                            "accion": {
+                              "type": "string",
+                              "minLength": 2,
+                              "maxLength": 200
+                            }
+                          },
+                          "required": [
+                            "dia",
+                            "accion"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "indicaciones": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "activo": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "nombre",
+                      "pasos",
+                      "indicaciones",
+                      "activo"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "reproduccion"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 120
+                  },
+                  "pasos": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dia": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 120
+                        },
+                        "accion": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 200
+                        }
+                      },
+                      "required": [
+                        "dia",
+                        "accion"
+                      ]
+                    }
+                  },
+                  "indicaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "nombre",
+                  "pasos"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/protocolos-reproductivos/{id}/aplicar": {
+      "post": {
+        "tags": [
+          "reproduccion"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "animalIds": {
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "inicio": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "animalIds",
+                  "inicio"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "aplicaciones": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "aplicaciones"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/reproduccion/agenda": {
+      "get": {
+        "tags": [
+          "reproduccion"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": 30,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 300
+            },
+            "in": "query",
+            "name": "dias",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "hoy": {
+                      "type": "string"
+                    },
+                    "partos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "animalId": {
+                            "type": "string"
+                          },
+                          "ide": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "fecha": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "detalle": {
+                            "type": "string"
+                          },
+                          "vencido": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "animalId",
+                          "ide",
+                          "fecha",
+                          "detalle",
+                          "vencido"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "diagnosticos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "animalId": {
+                            "type": "string"
+                          },
+                          "ide": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "fecha": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "detalle": {
+                            "type": "string"
+                          },
+                          "vencido": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "animalId",
+                          "ide",
+                          "fecha",
+                          "detalle",
+                          "vencido"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "destetes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "animalId": {
+                            "type": "string"
+                          },
+                          "ide": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "fecha": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "detalle": {
+                            "type": "string"
+                          },
+                          "vencido": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "animalId",
+                          "ide",
+                          "fecha",
+                          "detalle",
+                          "vencido"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "vaciasLargo": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "animalId": {
+                            "type": "string"
+                          },
+                          "ide": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "fecha": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "detalle": {
+                            "type": "string"
+                          },
+                          "vencido": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "animalId",
+                          "ide",
+                          "fecha",
+                          "detalle",
+                          "vencido"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "protocolo": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "animalId": {
+                            "type": "string"
+                          },
+                          "ide": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "fecha": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "detalle": {
+                            "type": "string"
+                          },
+                          "vencido": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "animalId",
+                          "ide",
+                          "fecha",
+                          "detalle",
+                          "vencido"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "hoy",
+                    "partos",
+                    "diagnosticos",
+                    "destetes",
+                    "vaciasLargo",
+                    "protocolo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/reproduccion/indicadores": {
+      "get": {
+        "tags": [
+          "reproduccion"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "desde",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "hasta",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "periodo": {
+                      "type": "object",
+                      "properties": {
+                        "desde": {
+                          "type": "string"
+                        },
+                        "hasta": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "desde",
+                        "hasta"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "gestacionDias": {
+                      "type": "number"
+                    },
+                    "tasaPrenez": {
+                      "type": "object",
+                      "properties": {
+                        "valor": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "n": {
+                          "type": "number"
+                        },
+                        "unidad": {
+                          "type": "string"
+                        },
+                        "limitacion": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "formula": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "valor",
+                        "n",
+                        "unidad",
+                        "limitacion",
+                        "formula"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "tasaNatalidad": {
+                      "type": "object",
+                      "properties": {
+                        "valor": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "n": {
+                          "type": "number"
+                        },
+                        "unidad": {
+                          "type": "string"
+                        },
+                        "limitacion": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "formula": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "valor",
+                        "n",
+                        "unidad",
+                        "limitacion",
+                        "formula"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "abortos": {
+                      "type": "object",
+                      "properties": {
+                        "valor": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "n": {
+                          "type": "number"
+                        },
+                        "unidad": {
+                          "type": "string"
+                        },
+                        "limitacion": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "formula": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "valor",
+                        "n",
+                        "unidad",
+                        "limitacion",
+                        "formula"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "intervaloEntrePartos": {
+                      "type": "object",
+                      "properties": {
+                        "valor": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "n": {
+                          "type": "number"
+                        },
+                        "unidad": {
+                          "type": "string"
+                        },
+                        "limitacion": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "formula": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "valor",
+                        "n",
+                        "unidad",
+                        "limitacion",
+                        "formula"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "diasAbiertos": {
+                      "type": "object",
+                      "properties": {
+                        "valor": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "n": {
+                          "type": "number"
+                        },
+                        "unidad": {
+                          "type": "string"
+                        },
+                        "limitacion": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "formula": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "valor",
+                        "n",
+                        "unidad",
+                        "limitacion",
+                        "formula"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "serviciosPorConcepcion": {
+                      "type": "object",
+                      "properties": {
+                        "valor": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "n": {
+                          "type": "number"
+                        },
+                        "unidad": {
+                          "type": "string"
+                        },
+                        "limitacion": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "formula": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "valor",
+                        "n",
+                        "unidad",
+                        "limitacion",
+                        "formula"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "edadPrimerServicio": {
+                      "type": "object",
+                      "properties": {
+                        "valor": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "n": {
+                          "type": "number"
+                        },
+                        "unidad": {
+                          "type": "string"
+                        },
+                        "limitacion": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "formula": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "valor",
+                        "n",
+                        "unidad",
+                        "limitacion",
+                        "formula"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "edadPrimerParto": {
+                      "type": "object",
+                      "properties": {
+                        "valor": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "n": {
+                          "type": "number"
+                        },
+                        "unidad": {
+                          "type": "string"
+                        },
+                        "limitacion": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "formula": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "valor",
+                        "n",
+                        "unidad",
+                        "limitacion",
+                        "formula"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "pesoAlNacer": {
+                      "type": "object",
+                      "properties": {
+                        "valor": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "n": {
+                          "type": "number"
+                        },
+                        "unidad": {
+                          "type": "string"
+                        },
+                        "limitacion": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "formula": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "valor",
+                        "n",
+                        "unidad",
+                        "limitacion",
+                        "formula"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "pesoAlDestete": {
+                      "type": "object",
+                      "properties": {
+                        "valor": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "n": {
+                          "type": "number"
+                        },
+                        "unidad": {
+                          "type": "string"
+                        },
+                        "limitacion": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "formula": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "valor",
+                        "n",
+                        "unidad",
+                        "limitacion",
+                        "formula"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "mortalidadPredestete": {
+                      "type": "object",
+                      "properties": {
+                        "valor": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "n": {
+                          "type": "number"
+                        },
+                        "unidad": {
+                          "type": "string"
+                        },
+                        "limitacion": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "formula": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "valor",
+                        "n",
+                        "unidad",
+                        "limitacion",
+                        "formula"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "kgDestetadosPorHembra": {
+                      "type": "object",
+                      "properties": {
+                        "valor": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "n": {
+                          "type": "number"
+                        },
+                        "unidad": {
+                          "type": "string"
+                        },
+                        "limitacion": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "formula": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "valor",
+                        "n",
+                        "unidad",
+                        "limitacion",
+                        "formula"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "toros": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "toro": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "servicios": {
+                            "type": "number"
+                          },
+                          "prenadas": {
+                            "type": "number"
+                          },
+                          "crias": {
+                            "type": "number"
+                          },
+                          "tasaPrenez": {
+                            "nullable": true,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "toro",
+                          "nombre",
+                          "servicios",
+                          "prenadas",
+                          "crias",
+                          "tasaPrenez"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "periodo",
+                    "gestacionDias",
+                    "tasaPrenez",
+                    "tasaNatalidad",
+                    "abortos",
+                    "intervaloEntrePartos",
+                    "diasAbiertos",
+                    "serviciosPorConcepcion",
+                    "edadPrimerServicio",
+                    "edadPrimerParto",
+                    "pesoAlNacer",
+                    "pesoAlDestete",
+                    "mortalidadPredestete",
+                    "kgDestetadosPorHembra",
+                    "toros"
                   ],
                   "additionalProperties": false
                 }

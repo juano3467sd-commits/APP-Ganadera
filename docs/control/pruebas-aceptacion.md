@@ -1,6 +1,6 @@
 # Pruebas de aceptación (§26) — estado al 14/12/2026
 
-Resultado de la última ejecución: `pnpm test` → **212 pruebas aprobadas, 0 fallidas** (88 de dominio + 124 de API contra PostgreSQL 16). Pruebas de navegador (`apps/app/e2e`) aprobadas en tamaño móvil (390×844) y computador (1366×860). Evidencias en `docs/evidencias/fase-1/` y `docs/evidencias/fase-2/` (animales: registro, pesaje en línea, pesaje sin conexión y sincronización; potreros y lotes: creación, asignación con advertencia de sobrecarga, aforo; movimientos: solicitud sin conexión, aprobación y ejecución; sanidad: registro de lote sin conexión, detalle, restricción en la ficha y protocolos).
+Resultado de la última ejecución: `pnpm test` → **242 pruebas aprobadas, 0 fallidas** (104 de dominio + 138 de API contra PostgreSQL 16). Pruebas de navegador (`apps/app/e2e`) aprobadas en tamaño móvil (390×844) y computador (1366×860). Evidencias en `docs/evidencias/fase-1/` y `docs/evidencias/fase-2/` (animales: registro, pesaje en línea, pesaje sin conexión y sincronización; potreros y lotes: creación, asignación con advertencia de sobrecarga, aforo; movimientos: solicitud sin conexión, aprobación y ejecución; sanidad: registro de lote sin conexión, detalle, restricción en la ficha y protocolos; cría: servicio sin conexión, parto con cría creada, agenda e indicadores).
 
 | # | Criterio | Estado | Dónde |
 |---|---|---|---|
@@ -26,7 +26,7 @@ Resultado de la última ejecución: `pnpm test` → **212 pruebas aprobadas, 0 f
 | 20 | Cambios de suscripción no eliminan registros ni usuarios | 🟡 Parcial: cupos, bloqueo y revocación conservan historia. Planes pagos en Fase 6 | api/test/auth-cupos-sync |
 | 21 | Migraciones preservan datos | ✅ Comprobado (repetición, preservación, detección de cambios, reversión ante error) | api/test/migraciones |
 | 22 | Interfaz móvil y computador con diseños propios | ✅ Comprobado en web (diseño adaptativo). Pendiente dispositivo físico | docs/evidencias/fase-1 |
-| 23 | Indicadores incompletos señalados | ✅ GDP sin datos suficientes informa la limitación; UGG, peso y GDP promedio de lote y carga de potrero se marcan como parciales cuando faltan pesajes. Indicadores del tablero en Fase 4 | domain/test/ganaderia, domain/test/potreros, api/test/potreros-lotes |
+| 23 | Indicadores incompletos señalados | ✅ GDP sin datos suficientes informa la limitación; UGG, peso y GDP promedio de lote y carga de potrero se marcan como parciales cuando faltan pesajes. Los indicadores reproductivos muestran fórmula, número de casos y "sin datos suficientes" con su limitación. Indicadores del tablero en Fase 4 | domain/test/ganaderia, domain/test/potreros, domain/test/reproduccion, api/test/potreros-lotes, api/test/reproduccion |
 | 24 | Funciones críticas con pruebas de permisos, errores y recuperación | ✅ Para lo implementado en Fase 1 | — |
 
 ## Pruebas específicas — potreros y lotes (`api/test/potreros-lotes.test.ts`, `domain/test/potreros.test.ts`)
@@ -51,3 +51,14 @@ Resultado de la última ejecución: `pnpm test` → **212 pruebas aprobadas, 0 f
 - Protocolos: candidatos por sexo, edad, categoría y sistema; sin fecha de nacimiento no se presume la edad y se informa; aplicar con el protocolo actualiza la próxima fecha.
 - Producto del catálogo: se copian sus datos; cambiar el catálogo no altera la historia; producto vencido genera advertencia sin bloquear.
 - Reintento con el mismo identificador (también simultáneo) y operación `sanidad.registrar` sin conexión: un solo registro, con fecha real y de registro conservadas.
+
+## Pruebas específicas — cría y reproducción (`api/test/reproduccion.test.ts`, `domain/test/reproduccion.test.ts`)
+- Estado derivado de los eventos (vacía, servida, preñada); fecha probable de parto con 283 días o la configuración de la cuenta.
+- Atribución del servicio por días de gestación o por el último servicio; diagnóstico sin servicio atribuido a la monta grupal del lote.
+- Parto con cría viva: la cría queda creada con madre, padre del servicio, pesaje al nacer y lote de la madre; la madre pasa a vaca. IDE obligatorio para cada cría viva; parto a menos de 240 días del anterior rechazado.
+- Destete una sola vez por animal, con su pesaje.
+- Anulación solo por el autor o la dirección, con motivo; un parto con crías vivas no se anula (409); en la base un evento solo pasa de vigente a anulado.
+- Permisos: otra cuenta o finca → 404; temporadas y protocolos solo veterinario y dirección; temporadas superpuestas → 409.
+- Agenda (partos, diagnósticos, destetes, vacías largas, protocolos) e indicadores con fórmula, n y limitación.
+- Reintento con el mismo identificador y operación `reproduccion.registrar` sin conexión: un solo registro.
+- Navegador (`e2e/reproduccion-web.mjs`): servicio sin conexión y sincronizado en el celular, parto con cría creada, agenda e indicadores en el computador; un ternero no aparece como toro.

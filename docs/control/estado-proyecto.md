@@ -5,7 +5,7 @@
 |---|---|
 | 0 · Análisis y planificación | ✅ Completa. Arquitectura aprobada (D-001, D-015) |
 | 1 · Base técnica y seguridad | ✅ Implementada y probada localmente. Pendiente: prueba en dispositivo móvil real |
-| 2 · Operación ganadera | ✱ En curso. Módulos 1 (animales e historial), 2 (potreros y lotes), 3 (movimientos y cuarentena) y 4 (sanidad) ✅ implementados y probados. Siguiente: cría y reproducción |
+| 2 · Operación ganadera | ✱ En curso. Módulos 1 (animales e historial), 2 (potreros y lotes), 3 (movimientos y cuarentena), 4 (sanidad) y 5 (cría y reproducción) ✅ implementados y probados. Siguiente: ceba |
 | 3–6 | ⏳ Pendientes |
 
 ## Requisitos pendientes de decisión del propietario
@@ -13,6 +13,7 @@
 - C8, C3, C4, C9, C13: propuestas registradas; se aplican salvo indicación contraria.
 - D-030 (movimientos directos de la dirección) y D-033 (salida de cuarentena la autoriza quien aprueba movimientos): propuestas.
 - D-037 (costos de medicamentos solo con acceso a finanzas) y D-038 (confirmar enfermedades: veterinario o dirección): propuestas.
+- D-043 (gestación 283 días y destete a 8 meses) y D-045 (el operario registra el parto y crea la cría): propuestas.
 - D-024: un lote por potrero a la vez (propuesta; se aplica salvo indicación contraria).
 - C11: pasarela de pagos (Fase 6). C12: revisión legal Ley 1581/2012 (antes del piloto).
 
