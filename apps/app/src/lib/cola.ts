@@ -24,23 +24,23 @@ export const listarCola = (usuarioId: string) => almacenCola.listar(usuarioId);
 
 let sincronizando = false;
 /** Envía las operaciones pendientes en lotes. Devuelve un resumen. Nunca borra lo no confirmado. */
-export async function sincronizar(api: ClienteApi, usuarioId: string): Promise<{ aplicadas: number; errores: number; rechazadas: number }> {
-  if (sincronizando) return { aplicadas: 0, errores: 0, rechazadas: 0 };
+export async function sincronizar(api: ClienteApi, usuarioId: string): Promise<{ aplicadas: number; errores: number; rechazadas: number; revision: number; advertencias: string[] }> {
+  if (sincronizando) return { aplicadas: 0, errores: 0, rechazadas: 0, revision: 0, advertencias: [] };
   sincronizando = true;
-  const res = { aplicadas: 0, errores: 0, rechazadas: 0 };
+  const res = { aplicadas: 0, errores: 0, rechazadas: 0, revision: 0, advertencias: [] as string[] };
   try {
     const pendientes = (await almacenCola.listar(usuarioId)).filter((o) => o.estado === 'en_cola' || o.estado === 'con_error' || o.estado === 'sincronizando');
     for (let i = 0; i < pendientes.length; i += 50) {
       const lote = pendientes.slice(i, i + 50);
       for (const op of lote) await almacenCola.guardar({ ...op, estado: 'sincronizando' });
       try {
-        const r = await api.post<{ resultados: { operationId: string; estado: string; codigo?: string; mensaje?: string }[] }>('/sync/push', {
+        const r = await api.post<{ resultados: { operationId: string; estado: string; codigo?: string; mensaje?: string; advertencias?: string[] }[] }>('/sync/push', {
           dispositivo: 'app', operaciones: lote.map(({ operationId, tipo, fincaId, ocurridoEn, registradoEn, payload }) => ({ operationId, tipo, fincaId, ocurridoEn, registradoEn, payload })),
         });
         for (const op of lote) {
           const rr = r.resultados.find((x) => x.operationId === op.operationId);
-          if (rr?.estado === 'aplicada') { await almacenCola.eliminar(op.operationId); res.aplicadas++; }
-          else if (rr?.estado === 'en_revision') await almacenCola.guardar({ ...op, estado: 'en_revision', ultimoError: rr.mensaje });
+          if (rr?.estado === 'aplicada') { await almacenCola.eliminar(op.operationId); res.aplicadas++; res.advertencias.push(...(rr.advertencias ?? [])); }
+          else if (rr?.estado === 'en_revision') { await almacenCola.guardar({ ...op, estado: 'en_revision', ultimoError: rr.mensaje }); res.revision++; }
           else { await almacenCola.guardar({ ...op, estado: 'rechazada', ultimoError: rr?.mensaje ?? 'Sin respuesta para esta operación' }); res.rechazadas++; }
         }
       } catch (e) {
@@ -121,4 +121,28 @@ export async function encolarAlimentacion(usuarioId: string, fincaId: string, da
   };
   await almacenCola.guardar(op);
   return op;
+}
+
+/**
+ * Cambio en la ficha de un animal (datos, identidad o estado). Lleva la versión y los valores que vio el dispositivo:
+ * el servidor combina, rechaza o deja en revisión si otra persona cambió lo mismo (§19.1).
+ */
+export async function encolarCambioAnimal(usuarioId: string, fincaId: string, tipo: 'animal.editar' | 'animal.identidad' | 'animal.estado', payload: Record<string, unknown>, descripcion: string, ocurridoEn = new Date()): Promise<OperacionLocal> {
+  const op: OperacionLocal = {
+    operationId: uuidv7(), usuarioId, tipo, fincaId,
+    ocurridoEn: ocurridoEn.toISOString(), registradoEn: new Date().toISOString(),
+    payload: { ...payload, descripcion }, estado: 'en_cola', intentos: 0,
+  };
+  await almacenCola.guardar(op);
+  return op;
+}
+
+/** Consulta si los conflictos enviados por esta persona ya se resolvieron; los resueltos salen de la cola local. */
+export async function actualizarRevisiones(api: ClienteApi, usuarioId: string): Promise<{ operationId: string; decision: string; motivo: string }[]> {
+  const enRevision = (await almacenCola.listar(usuarioId)).filter((o) => o.estado === 'en_revision');
+  if (!enRevision.length) return [];
+  const r = await api.post<{ operationId: string; estado: string; resolucion: { decision: string; motivo: string } | null }[]>('/sync/estado', { operationIds: enRevision.map((o) => o.operationId) });
+  const resueltas = r.filter((x) => x.resolucion).map((x) => ({ operationId: x.operationId, ...x.resolucion! }));
+  for (const x of resueltas) await almacenCola.eliminar(x.operationId);
+  return resueltas;
 }

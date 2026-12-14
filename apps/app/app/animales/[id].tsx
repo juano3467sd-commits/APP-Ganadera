@@ -13,6 +13,7 @@ import { CebaAnimal } from '../../src/CebaAnimal';
 import { AlimentacionAnimal } from '../../src/AlimentacionAnimal';
 import { NOMBRE_ESTADO_ENFERMEDAD, nombreTipo } from '../../src/sanidad-ui';
 import { CostosAnimal } from '../../src/CostosAnimal';
+import { EditarAnimal } from '../../src/EditarAnimal';
 import { Boton, Campo, Etiqueta, Mensaje, Pantalla, Tarjeta, Texto, useEsAncho } from '../../src/ui';
 
 const NOMBRE_EVENTO: Record<string, string> = { alta: 'Ingreso', pesaje: 'Pesaje', cambio_estado: 'Cambio de estado', identificacion: 'Identificación', correccion: 'Corrección', observacion: 'Observación', ubicacion: 'Ubicación', cuarentena: 'Cuarentena', sanidad: 'Sanidad', enfermedad: 'Enfermedad', reproduccion: 'Reproducción', ceba: 'Ceba', alimentacion: 'Alimentación' };
@@ -111,6 +112,7 @@ export default function Ficha() {
               }} />
             </Tarjeta>
           )}
+          <EditarAnimal animal={a} alCambiar={cargar} />
           <CebaAnimal animalId={a.id} fincaId={a.fincaId} activo={a.estado === 'activo' && !!a.ide} alCambiar={cargar} />
           <AlimentacionAnimal animalId={a.id} fincaId={a.fincaId} activo={a.estado === 'activo'} alCambiar={cargar} />
           <CostosAnimal animalId={a.id} fincaId={a.fincaId} />
