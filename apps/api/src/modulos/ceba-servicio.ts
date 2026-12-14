@@ -185,13 +185,16 @@ export async function vistasCiclos(db: Consultor, ctx: ContextoFinca, filas: Rec
       observaciones: f.observaciones, estado: f.estado, cerradoEn: dia(f.cerrado_en), motivoCierre: f.motivo_cierre, detalleCierre: f.detalle_cierre, version: f.version,
       analisis: { ...an, ultimoPesoArrobas: an.ultimoPeso ? redondear(kgAArrobas(an.ultimoPeso.kg), 2) : null },
       frenteAlLote: frenteAlLote(an.gdp?.acumulada ?? null, promedio),
-      precioCompraCentavos: finanzas && f.precio_compra_centavos !== null ? Number(f.precio_compra_centavos) : null,
+      precioCompraCentavos: !finanzas ? null : f.precio_compra_centavos !== null ? Number(f.precio_compra_centavos) : f.costo_compra_centavos != null ? Number(f.costo_compra_centavos) : null,
       valorEstimadoCentavos: precio && an.ultimoPeso && f.estado === 'activo' ? Math.round(an.ultimoPeso.kg * precio.precioKgCentavos) : null,
     };
   });
 }
 
-export const SELECT_CICLO = `SELECT c.*, a.ide, a.sexo, a.estado AS estado_animal FROM ceba_ciclo c JOIN animal a ON a.id = c.animal_id`;
+// El precio de compra del ciclo, si no se indicó, sale de la compra del animal (§15, D-052: sin duplicar el dato).
+export const SELECT_CICLO = `SELECT c.*, a.ide, a.sexo, a.estado AS estado_animal,
+  (SELECT d.precio_centavos + d.gastos_centavos FROM compra_animal_detalle d JOIN compra_animales k ON k.id = d.compra_id WHERE d.animal_id = c.animal_id AND k.estado = 'vigente') AS costo_compra_centavos
+  FROM ceba_ciclo c JOIN animal a ON a.id = c.animal_id`;
 
 /** Ciclos activos de la finca agrupados por lote vigente, con promedios del lote. */
 export async function cebaFinca(db: Consultor, ctx: ContextoFinca) {

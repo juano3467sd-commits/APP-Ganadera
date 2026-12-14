@@ -19,7 +19,7 @@ interface Costo {
 }
 interface Resumen {
   desde: string; hasta: string; totalCentavos: number; manualCentavos: number; alimentacionCentavos: number; sanidadCentavos: number; directoCentavos: number; indirectoCentavos: number;
-  sinRepartirCentavos: number; porCategoria: { categoria: string; centavos: number }[]; porLote: { loteId: string; codigo: string; nombre: string; centavos: number }[];
+  sinRepartirCentavos: number; comprasAnimalesCentavos: number; porCategoria: { categoria: string; centavos: number }[]; porLote: { loteId: string; codigo: string; nombre: string; centavos: number }[];
   propietarios: { id: string; nombre: string; porcentaje: number; parteCentavos: number; pagadoCentavos: number; saldoCentavos: number }[] | null; limitaciones: string[];
 }
 interface Participacion {
@@ -116,6 +116,7 @@ export default function Costos() {
       <Texto>Total: <Texto negrita>{formatoMoneda(res.totalCentavos)}</Texto></Texto>
       <Texto suave>Registrados aquí {formatoMoneda(res.manualCentavos)} · alimentación {formatoMoneda(res.alimentacionCentavos)} · sanidad {formatoMoneda(res.sanidadCentavos)}</Texto>
       <Texto suave>Directos {formatoMoneda(res.directoCentavos)} · indirectos {formatoMoneda(res.indirectoCentavos)}{res.sinRepartirCentavos ? ` · sin repartir entre animales ${formatoMoneda(res.sinRepartirCentavos)}` : ''}</Texto>
+      {res.comprasAnimalesCentavos > 0 && <Texto suave>Compras de animales del período (aparte, no suman al total): {formatoMoneda(res.comprasAnimalesCentavos)}</Texto>}
       {res.porCategoria.length > 0 && <Texto negrita>Por categoría</Texto>}
       {res.porCategoria.map((c) => <Texto key={c.categoria}>{NOMBRE_CATEGORIA_COSTO[c.categoria as CategoriaCosto] ?? c.categoria}: {formatoMoneda(c.centavos)}</Texto>)}
       {res.porLote.length > 0 && <Texto negrita>Por lote</Texto>}

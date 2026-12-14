@@ -6,7 +6,7 @@ import { api } from './lib/api';
 import { puede, useSesion } from './lib/sesion';
 import { Boton, Tarjeta, Texto } from './ui';
 
-interface CostosDeAnimal { totalCentavos: number; detalle: { origen: string; fecha: string; descripcion: string; centavos: number }[] }
+interface CostosDeAnimal { adquisicion: { fecha: string; vendedor: string; precioCentavos: number; gastosCentavos: number; totalCentavos: number } | null; totalCentavos: number; detalle: { origen: string; fecha: string; descripcion: string; centavos: number }[] }
 const ORIGEN: Record<string, string> = { costo: 'Costo', alimentacion: 'Alimentación', sanidad: 'Sanidad' };
 
 export function CostosAnimal({ animalId, fincaId }: { animalId: string; fincaId: string }) {
@@ -16,9 +16,11 @@ export function CostosAnimal({ animalId, fincaId }: { animalId: string; fincaId:
   const ver = !!me && puede(me, fincaId, 'finanzas:leer');
   useEffect(() => { if (ver) api.get<CostosDeAnimal>(`/animales/${animalId}/costos`).then(setC).catch(() => setC(null)); }, [animalId, ver]);
   if (!ver || !c) return null;
+  // La compra se muestra aparte: es la inversión inicial, no un costo de operación.
   const filas = todo ? c.detalle : c.detalle.slice(0, 5);
   return (
     <Tarjeta>
+      {c.adquisicion && <Texto>Compra: <Texto negrita>{formatoMoneda(c.adquisicion.totalCentavos)}</Texto> ({fechaDDMMAAAA(c.adquisicion.fecha)}, {c.adquisicion.vendedor}{c.adquisicion.gastosCentavos ? `; incluye ${formatoMoneda(c.adquisicion.gastosCentavos)} de gastos` : ''})</Texto>}
       <Texto negrita>Costos acumulados: {formatoMoneda(c.totalCentavos)}</Texto>
       {c.detalle.length === 0 && <Texto suave>Sin costos asignados a este animal.</Texto>}
       {filas.map((d, i) => (

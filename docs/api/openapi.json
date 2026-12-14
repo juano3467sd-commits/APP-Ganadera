@@ -18636,6 +18636,10 @@
                     "sinRepartirCentavos": {
                       "type": "number"
                     },
+                    "comprasAnimalesCentavos": {
+                      "type": "number",
+                      "description": "Compras de animales del período (aparte del total)"
+                    },
                     "porCategoria": {
                       "type": "array",
                       "items": {
@@ -18735,6 +18739,7 @@
                     "directoCentavos",
                     "indirectoCentavos",
                     "sinRepartirCentavos",
+                    "comprasAnimalesCentavos",
                     "porCategoria",
                     "porLote",
                     "propietarios",
@@ -18773,6 +18778,39 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "adquisicion": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "compraId": {
+                          "type": "string"
+                        },
+                        "fecha": {
+                          "type": "string"
+                        },
+                        "vendedor": {
+                          "type": "string"
+                        },
+                        "precioCentavos": {
+                          "type": "number"
+                        },
+                        "gastosCentavos": {
+                          "type": "number"
+                        },
+                        "totalCentavos": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "compraId",
+                        "fecha",
+                        "vendedor",
+                        "precioCentavos",
+                        "gastosCentavos",
+                        "totalCentavos"
+                      ],
+                      "additionalProperties": false
+                    },
                     "totalCentavos": {
                       "type": "number"
                     },
@@ -18805,8 +18843,816 @@
                     }
                   },
                   "required": [
+                    "adquisicion",
                     "totalCentavos",
                     "detalle"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/terceros": {
+      "get": {
+        "tags": [
+          "compras"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "boolean"
+            },
+            "in": "query",
+            "name": "todos",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "tipo": {
+                        "type": "string"
+                      },
+                      "nombre": {
+                        "type": "string"
+                      },
+                      "documento": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "telefono": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "municipio": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "activo": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "tipo",
+                      "nombre",
+                      "documento",
+                      "telefono",
+                      "municipio",
+                      "activo"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "compras"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "persona",
+                      "empresa",
+                      "finca",
+                      "frigorifico",
+                      "intermediario",
+                      "otro"
+                    ]
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 160
+                  },
+                  "documento": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 30
+                  },
+                  "telefono": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 30
+                  },
+                  "municipio": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "tipo",
+                  "nombre"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "tipo": {
+                      "type": "string"
+                    },
+                    "nombre": {
+                      "type": "string"
+                    },
+                    "documento": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "telefono": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "municipio": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "activo": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "tipo",
+                    "nombre",
+                    "documento",
+                    "telefono",
+                    "municipio",
+                    "activo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/compras-animales": {
+      "post": {
+        "tags": [
+          "compras"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "operationId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "fecha": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "terceroId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "modalidad": {
+                    "type": "string",
+                    "enum": [
+                      "kg",
+                      "arroba",
+                      "total"
+                    ]
+                  },
+                  "precioUnitarioCentavos": {
+                    "description": "Por kg o por arroba según la modalidad",
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 10000000000000
+                  },
+                  "precioTotalCentavos": {
+                    "description": "Total de los animales (modalidad total)",
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 10000000000000
+                  },
+                  "transporteCentavos": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000000000000
+                  },
+                  "otrosGastosCentavos": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000000000000
+                  },
+                  "otrosGastosDetalle": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "documento": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "loteId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "animales": {
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "ide": {
+                          "nullable": true,
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 7
+                        },
+                        "idv": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "rfid": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 20
+                        },
+                        "sexo": {
+                          "type": "string",
+                          "enum": [
+                            "M",
+                            "H"
+                          ]
+                        },
+                        "castrado": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "razaId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "cruce": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "fechaNacimiento": {
+                          "nullable": true,
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "fechaNacimientoEstimada": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "pesoKg": {
+                          "nullable": true,
+                          "type": "number",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 2000
+                        }
+                      },
+                      "required": [
+                        "sexo"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "operationId",
+                  "fecha",
+                  "terceroId",
+                  "modalidad",
+                  "animales"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "animales": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "ide": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "ide"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "totalCentavos": {
+                      "type": "number"
+                    },
+                    "precioKgEfectivoCentavos": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "advertencias": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "repetida": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "animales",
+                    "totalCentavos",
+                    "precioKgEfectivoCentavos",
+                    "advertencias",
+                    "repetida"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "compras"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "desde",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "hasta",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "fecha": {
+                        "type": "string"
+                      },
+                      "vendedor": {
+                        "type": "string"
+                      },
+                      "vendedorTipo": {
+                        "type": "string"
+                      },
+                      "modalidad": {
+                        "type": "string"
+                      },
+                      "precioUnitarioCentavos": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "totalAnimalesCentavos": {
+                        "type": "number"
+                      },
+                      "transporteCentavos": {
+                        "type": "number"
+                      },
+                      "otrosGastosCentavos": {
+                        "type": "number"
+                      },
+                      "totalCentavos": {
+                        "type": "number"
+                      },
+                      "animales": {
+                        "type": "number"
+                      },
+                      "pesoTotalKg": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "documento": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "lote": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "estado": {
+                        "type": "string"
+                      },
+                      "anulacionMotivo": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "autor": {
+                        "type": "string"
+                      },
+                      "registradoEn": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "fecha",
+                      "vendedor",
+                      "vendedorTipo",
+                      "modalidad",
+                      "precioUnitarioCentavos",
+                      "totalAnimalesCentavos",
+                      "transporteCentavos",
+                      "otrosGastosCentavos",
+                      "totalCentavos",
+                      "animales",
+                      "pesoTotalKg",
+                      "documento",
+                      "lote",
+                      "estado",
+                      "anulacionMotivo",
+                      "autor",
+                      "registradoEn"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/compras-animales/{id}": {
+      "get": {
+        "tags": [
+          "compras"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "fecha": {
+                      "type": "string"
+                    },
+                    "vendedor": {
+                      "type": "string"
+                    },
+                    "vendedorTipo": {
+                      "type": "string"
+                    },
+                    "modalidad": {
+                      "type": "string"
+                    },
+                    "precioUnitarioCentavos": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "totalAnimalesCentavos": {
+                      "type": "number"
+                    },
+                    "transporteCentavos": {
+                      "type": "number"
+                    },
+                    "otrosGastosCentavos": {
+                      "type": "number"
+                    },
+                    "totalCentavos": {
+                      "type": "number"
+                    },
+                    "animales": {
+                      "type": "number"
+                    },
+                    "pesoTotalKg": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "documento": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "lote": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "estado": {
+                      "type": "string"
+                    },
+                    "anulacionMotivo": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "autor": {
+                      "type": "string"
+                    },
+                    "registradoEn": {
+                      "type": "string"
+                    },
+                    "otrosGastosDetalle": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "observaciones": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "puedeAnular": {
+                      "type": "boolean"
+                    },
+                    "detalle": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "animalId": {
+                            "type": "string"
+                          },
+                          "ide": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "idv": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "sexo": {
+                            "type": "string"
+                          },
+                          "estado": {
+                            "type": "string"
+                          },
+                          "pesoKg": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "precioCentavos": {
+                            "type": "number"
+                          },
+                          "gastosCentavos": {
+                            "type": "number"
+                          },
+                          "costoCentavos": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "animalId",
+                          "ide",
+                          "idv",
+                          "sexo",
+                          "estado",
+                          "pesoKg",
+                          "precioCentavos",
+                          "gastosCentavos",
+                          "costoCentavos"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fecha",
+                    "vendedor",
+                    "vendedorTipo",
+                    "modalidad",
+                    "precioUnitarioCentavos",
+                    "totalAnimalesCentavos",
+                    "transporteCentavos",
+                    "otrosGastosCentavos",
+                    "totalCentavos",
+                    "animales",
+                    "pesoTotalKg",
+                    "documento",
+                    "lote",
+                    "estado",
+                    "anulacionMotivo",
+                    "autor",
+                    "registradoEn",
+                    "otrosGastosDetalle",
+                    "observaciones",
+                    "puedeAnular",
+                    "detalle"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/compras-animales/{id}/anular": {
+      "post": {
+        "tags": [
+          "compras"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "animales": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "animales"
                   ],
                   "additionalProperties": false
                 }

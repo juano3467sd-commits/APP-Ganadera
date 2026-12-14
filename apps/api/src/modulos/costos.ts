@@ -181,7 +181,11 @@ async function resumen(db: Consultor, ctx: ContextoFinca, desde: string, hasta: 
   for (const c of manual) if (c.pagado_por_id) pagado.set(c.pagado_por_id, (pagado.get(c.pagado_por_id) ?? 0) + Number(c.monto_centavos));
   const propietarios = part ? saldosParticipantes(manualTotal, part.participantes, pagado).map((s) => ({ ...s, nombre: part.participantes.find((p) => p.id === s.id)!.nombre })) : null;
   if (!part) limitaciones.push('No hay participación de propietarios definida: no se calcula la parte de cada uno.');
+  // Compras de animales: inversión del período, se muestran aparte y no se suman a los costos (D-079).
+  const compras = Number((await db.query(
+    `SELECT COALESCE(sum(total_animales_centavos + transporte_centavos + otros_gastos_centavos), 0)::bigint AS c FROM compra_animales WHERE finca_id = $1 AND estado = 'vigente' AND fecha BETWEEN $2 AND $3`, [f, desde, hasta])).rows[0].c);
   return {
+    comprasAnimalesCentavos: compras,
     desde, hasta, totalCentavos: manualTotal + alimentacion + sanidad, manualCentavos: manualTotal, alimentacionCentavos: alimentacion, sanidadCentavos: sanidad,
     directoCentavos: directo, indirectoCentavos: indirecto, sinRepartirCentavos: sinRepartir,
     porCategoria: [...porCategoria].map(([categoria, centavos]) => ({ categoria, centavos })).sort((a, b) => b.centavos - a.centavos),
@@ -296,7 +300,7 @@ export function rutasCostos(app: App, { db }: Contexto) {
       tags: ['costos'], params: z.object({ id: uuid }), querystring: z.object({ desde: fecha.optional(), hasta: fecha.optional() }),
       response: { 200: z.object({
         desde: z.string(), hasta: z.string(), totalCentavos: z.number(), manualCentavos: z.number(), alimentacionCentavos: z.number(), sanidadCentavos: z.number(),
-        directoCentavos: z.number(), indirectoCentavos: z.number(), sinRepartirCentavos: z.number(),
+        directoCentavos: z.number(), indirectoCentavos: z.number(), sinRepartirCentavos: z.number(), comprasAnimalesCentavos: z.number().describe('Compras de animales del período (aparte del total)'),
         porCategoria: z.array(z.object({ categoria: z.string(), centavos: z.number() })), porLote: z.array(z.object({ loteId: z.string(), codigo: z.string(), nombre: z.string(), centavos: z.number() })),
         propietarios: z.array(z.object({ id: z.string(), nombre: z.string(), porcentaje: z.number(), parteCentavos: z.number(), pagadoCentavos: z.number(), saldoCentavos: z.number() })).nullable(),
         limitaciones: z.array(z.string()),
@@ -314,7 +318,9 @@ export function rutasCostos(app: App, { db }: Contexto) {
   app.get('/animales/:id/costos', {
     schema: {
       tags: ['costos'], params: z.object({ id: uuid }),
-      response: { 200: z.object({ totalCentavos: z.number(), detalle: z.array(z.object({ origen: z.string(), fecha: z.string(), descripcion: z.string(), centavos: z.number() })) }) },
+      response: { 200: z.object({
+        adquisicion: z.object({ compraId: z.string(), fecha: z.string(), vendedor: z.string(), precioCentavos: z.number(), gastosCentavos: z.number(), totalCentavos: z.number() }).nullable(),
+        totalCentavos: z.number(), detalle: z.array(z.object({ origen: z.string(), fecha: z.string(), descripcion: z.string(), centavos: z.number() })) }) },
     },
   }, async (req) => {
     const a = await animalDeFinca(db, req.params.id);
@@ -337,6 +343,10 @@ export function rutasCostos(app: App, { db }: Contexto) {
       return { origen: 'sanidad', fecha: dia(r.dia_aplicacion)!, descripcion: r.nombre_comercial, centavos: partes.find((p) => p.id === a.id)?.centavos ?? 0 };
     });
     const detalle = [...costos, ...alim, ...san].sort((x, y) => (x.fecha < y.fecha ? 1 : -1));
-    return { totalCentavos: detalle.reduce((s, x) => s + x.centavos, 0), detalle };
+    const k = (await db.query(
+      `SELECT c.id, c.fecha, t.nombre, d.precio_centavos, d.gastos_centavos FROM compra_animal_detalle d JOIN compra_animales c ON c.id = d.compra_id JOIN tercero t ON t.id = c.tercero_id
+        WHERE d.animal_id = $1 AND c.estado = 'vigente'`, [a.id])).rows[0];
+    const adquisicion = k ? { compraId: k.id, fecha: dia(k.fecha)!, vendedor: k.nombre, precioCentavos: Number(k.precio_centavos), gastosCentavos: Number(k.gastos_centavos), totalCentavos: Number(k.precio_centavos) + Number(k.gastos_centavos) } : null;
+    return { adquisicion, totalCentavos: detalle.reduce((s, x) => s + x.centavos, 0), detalle };
   });
 }

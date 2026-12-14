@@ -63,6 +63,8 @@ export interface EntradaAnimal {
   fechaNacimiento?: string | null; fechaNacimientoEstimada: boolean; razaId?: string | null; cruce?: string | null; castrado: boolean;
   madreId?: string | null; padreId?: string | null; padreExternoId?: string | null; origen: 'nacido' | 'comprado' | 'inventario_inicial';
   fechaIngreso: string; pesoIngresoKg?: number | null;
+  /** Compra que originó el alta (§15): queda en el historial sin precios. */
+  compraId?: string | null;
 }
 
 /** Alta de un animal con su evento de ingreso, auditoría y pesaje de ingreso (también la usa la importación, §18). */
@@ -86,7 +88,7 @@ export async function crearAnimal(tx: Tx, ctx: ContextoFinca, usuarioId: string,
   await tx.query(
     `INSERT INTO evento_animal (id, cuenta_id, finca_id, animal_id, tipo, ocurrido_en, registrado_en, datos, autor_id)
      VALUES ($1,$2,$3,$4,'alta',$5,$6,$7,$8)`,
-    [uuidv7(), ctx.cuentaId, ctx.fincaId, id, `${b.fechaIngreso}T12:00:00Z`, ahora, JSON.stringify({ origen: b.origen }), usuarioId]);
+    [uuidv7(), ctx.cuentaId, ctx.fincaId, id, `${b.fechaIngreso}T12:00:00Z`, ahora, JSON.stringify({ origen: b.origen, ...(b.compraId ? { compraId: b.compraId } : {}) }), usuarioId]);
   await auditar(tx, { cuentaId: ctx.cuentaId, fincaId: ctx.fincaId, usuarioId, modulo: 'animales', accion: 'registrar_animal', entidad: 'animal', entidadId: id, nuevos: rows[0], motivo });
   let advertencias: string[] = [];
   if (b.pesoIngresoKg && ideN) {

@@ -74,6 +74,7 @@ export default function DetalleFinca() {
           {puede(me, id, 'inventario_cantidades:leer') && <Link href={`/fincas/${id}/inventario`}><Texto negrita>Ver inventario →</Texto></Link>}
           {puede(me, id, 'animales:editar') && !finca.archivada && <Link href={`/fincas/${id}/importar`}><Texto negrita>Importar desde Excel →</Texto></Link>}
           {puede(me, id, 'finanzas:leer') && <Link href={`/fincas/${id}/costos`}><Texto negrita>Ver costos →</Texto></Link>}
+          {puede(me, id, 'compras_ventas:leer') && <Link href={`/fincas/${id}/compras`}><Texto negrita>Ver compras de animales →</Texto></Link>}
           {puede(me, id, 'reproduccion:leer') && <Link href={`/fincas/${id}/reproduccion`}><Texto negrita>Ver reproducción →</Texto></Link>}
           {puede(me, id, 'personal:leer') && <Link href={`/fincas/${id}/personal`}><Texto negrita>Ver personal y permisos →</Texto></Link>}
         </View>
