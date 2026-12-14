@@ -9,3 +9,5 @@ coverage/
 !.env.example
 *.db
 backups/
+apps/app/dist-demo/
+apps/app/dist-artefacto/

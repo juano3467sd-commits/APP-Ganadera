@@ -10,7 +10,8 @@
     "seed": "tsx scripts/seed.ts",
     "openapi": "tsx scripts/openapi.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "rendimiento": "tsx scripts/rendimiento.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",

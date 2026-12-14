@@ -5,4 +5,4 @@ http.createServer((req, res) => {
   if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) p = path.join(raiz, 'index.html');
   const ext = path.extname(p); const tipos = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json' };
   res.writeHead(200, { 'content-type': tipos[ext] ?? 'application/octet-stream' }); fs.createReadStream(p).pipe(res);
-}).listen(8081);
+}).listen(Number(process.env.PUERTO ?? 8081));
