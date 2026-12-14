@@ -59,8 +59,8 @@ export async function revisarCalidad(db: Consultor, fincaId: string, incluirFina
                             WHERE s.finca_id = $1 AND s.estado = 'vigente' GROUP BY ra.animal_id, a.ide, s.tipo, s.dia_aplicacion HAVING count(*) > 1`)) {
     add('sanitario_duplicado', 'registro_sanitario', `${r.animal_id}:${r.tipo}:${dia(r.d)}`, `${nombreAnimal(r.ide)}: ${r.n} registros de ${String(r.tipo).replace(/_/g, ' ')} el ${ddmm(dia(r.d)!)}`, 'Revise si es el mismo registro repetido.', animal(r.animal_id));
   }
-  for (const r of await q(`SELECT operation_id, tipo, ocurrido_en FROM operacion_sync WHERE finca_id = $1 AND estado = 'en_revision'`)) {
-    add('conflicto_sincronizacion', 'operacion_sync', r.operation_id, `Operación "${String(r.tipo).replace(/_/g, ' ')}" en revisión`, `Registrada el ${ddmm(dia(r.ocurrido_en)!)} sin conexión; quedó en conflicto con otro cambio.`, '/sincronizacion');
+  for (const r of await q(`SELECT o.operation_id, o.tipo, o.ocurrido_en FROM operacion_sync o WHERE o.finca_id = $1 AND o.estado = 'en_revision' AND NOT EXISTS (SELECT 1 FROM resolucion_sync r WHERE r.operation_id = o.operation_id)`)) {
+    add('conflicto_sincronizacion', 'operacion_sync', r.operation_id, `Operación "${String(r.tipo).replace(/_/g, ' ')}" en revisión`, `Registrada el ${ddmm(dia(r.ocurrido_en)!)} sin conexión; quedó en conflicto con otro cambio.`, `/fincas/${fincaId}/conflictos`);
   }
 
   // Completitud (animales activos)

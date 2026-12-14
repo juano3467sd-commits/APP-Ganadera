@@ -20,16 +20,17 @@ import { iniciarCeba } from './ceba-servicio';
 import { CebaEntrada } from './ceba';
 import { registrarConsumo } from './alimentacion-servicio';
 import { ConsumoEntrada } from './alimentacion';
+import { procesarCambioAnimal, rutasRevisionSync } from './sync-animales';
 
 const Operacion = z.object({
   operationId: z.string().uuid(),
-  tipo: z.enum(['observacion.registrar', 'pesaje.registrar', 'movimiento.solicitar', 'sanidad.registrar', 'reproduccion.registrar', 'ceba.iniciar', 'alimentacion.registrar']),
+  tipo: z.enum(['observacion.registrar', 'pesaje.registrar', 'movimiento.solicitar', 'sanidad.registrar', 'reproduccion.registrar', 'ceba.iniciar', 'alimentacion.registrar', 'animal.editar', 'animal.identidad', 'animal.estado']),
   fincaId: z.string().uuid(),
   ocurridoEn: z.string().datetime({ offset: true }).describe('Fecha real del hecho'),
   registradoEn: z.string().datetime({ offset: true }).describe('Fecha de registro en el dispositivo'),
   payload: z.record(z.string(), z.unknown()),
 });
-type Operacion = z.infer<typeof Operacion>;
+export type Operacion = z.infer<typeof Operacion>;
 
 const Resultado = z.object({
   operationId: z.string(),
@@ -40,7 +41,7 @@ const Resultado = z.object({
   advertencias: z.array(z.string()).optional(),
   repetida: z.boolean(),
 });
-type Resultado = z.infer<typeof Resultado>;
+export type Resultado = z.infer<typeof Resultado>;
 
 const PayloadObservacion = z.object({ id: z.string().uuid(), texto: z.string().trim().min(1).max(4000) });
 const PayloadPesaje = z.object({ eventoId: z.string().uuid(), animalId: z.string().uuid(), kg: z.number().positive().max(2000), metodo: z.enum(['manual', 'bascula', 'cinta']).default('manual') });
@@ -140,6 +141,12 @@ async function procesar(db: Db, usuarioId: string, dispositivo: string | undefin
         }
         return { ...r, repetida: false };
       }
+      if (op.tipo.startsWith('animal.')) {
+        // Cambios sobre la ficha hechos sin conexión: se aplican, se combinan o quedan en revisión (D-108).
+        const r = await procesarCambioAnimal(tx, ctx, usuarioId, op, dispositivo);
+        await guardar(tx, r);
+        return { ...r, repetida: false };
+      }
       exigirEscritura(ctx, 'finca', 'leer');
       const p = PayloadObservacion.parse(op.payload);
       const r: Omit<Resultado, 'repetida'> = { operationId: op.operationId, estado: 'aplicada', entidadId: p.id };
@@ -183,6 +190,8 @@ export async function rutasSync(app: App, { db }: Contexto) {
     for (const op of req.body.operaciones) resultados.push(await procesar(db, usuarioId, req.body.dispositivo, op));
     return { resultados };
   });
+
+  rutasRevisionSync(app, db);
 
   app.get('/fincas/:id/observaciones', {
     schema: {

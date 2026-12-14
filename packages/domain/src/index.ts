@@ -20,3 +20,4 @@ export * from './alertas';
 export * from './informes';
 export * from './auditoria';
 export * from './calidad';
+export * from './conflictos';
