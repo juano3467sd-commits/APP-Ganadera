@@ -6,3 +6,4 @@ export * from './ids';
 export * from './formato';
 export * from './categoria';
 export * from './potreros';
+export * from './sanidad';

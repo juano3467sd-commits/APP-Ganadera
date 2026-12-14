@@ -24,6 +24,7 @@ import { rutasSync } from './modulos/sync';
 import { rutasAnimales } from './modulos/animales';
 import { rutasPotrerosLotes } from './modulos/potreros-lotes';
 import { rutasMovimientos } from './modulos/movimientos';
+import { rutasSanidad } from './modulos/sanidad';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -118,6 +119,7 @@ export async function construirApp(deps: Dependencias): Promise<App> {
     await rutasAnimales(v1, ctx);
     await rutasPotrerosLotes(v1, ctx);
     await rutasMovimientos(v1, ctx);
+    await rutasSanidad(v1, ctx);
   }, { prefix: '/api/v1' });
 
   return app;
