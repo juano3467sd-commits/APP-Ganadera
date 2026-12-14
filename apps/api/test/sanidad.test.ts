@@ -134,6 +134,15 @@ describe('Permisos sanitarios', () => {
     expect((await api(e, 'GET', `/fincas/${f1}/productos-veterinarios`, operario.token)).body.map((p: any) => p.nombreComercial)).toContain('Oxitetraciclina LA');
     expect((await api(e, 'POST', `/fincas/${f1}/protocolos-sanitarios`, operario.token, { nombre: 'Prueba', tipo: 'vacuna' })).status).toBe(403);
   });
+  it('con varios retiros vigentes rige el que termina más tarde (una restricción por tipo)', async () => {
+    const base = { tipo: 'tratamiento', alcance: 'individual', animalIds: [a[3]], ocurridoEn: ahora() };
+    await api(e, 'POST', `/fincas/${f1}/sanidad`, dueno.token, { ...base, medicamentos: [{ nombreComercial: 'Corto', retiroCarneDias: 5 }] });
+    const largo = await api(e, 'POST', `/fincas/${f1}/sanidad`, dueno.token, { ...base, medicamentos: [{ nombreComercial: 'Largo', retiroCarneDias: 40 }] });
+    const r = (await restricciones(a[3]!)).restricciones.filter((x: any) => x.tipo === 'retiro_carne');
+    expect(r).toHaveLength(1);
+    expect(r[0].referenciaId).toBe(largo.body.id);
+    expect(r[0].hasta).toBe(largo.body.retiroCarneHasta);
+  });
   it('un registro con producto del catálogo copia sus datos y su retiro', async () => {
     const p = (await api(e, 'GET', `/fincas/${f1}/productos-veterinarios`, vet.token)).body.find((x: any) => x.nombreComercial === 'Oxitetraciclina LA');
     const r = await api(e, 'POST', `/fincas/${f1}/sanidad`, vet.token, {

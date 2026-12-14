@@ -5,13 +5,14 @@
 |---|---|
 | 0 · Análisis y planificación | ✅ Completa. Arquitectura aprobada (D-001, D-015) |
 | 1 · Base técnica y seguridad | ✅ Implementada y probada localmente. Pendiente: prueba en dispositivo móvil real |
-| 2 · Operación ganadera | ✱ En curso. Módulos 1 (animales e historial), 2 (potreros y lotes) y 3 (movimientos y cuarentena) ✅ implementados y probados. Siguiente: sanidad |
+| 2 · Operación ganadera | ✱ En curso. Módulos 1 (animales e historial), 2 (potreros y lotes), 3 (movimientos y cuarentena) y 4 (sanidad) ✅ implementados y probados. Siguiente: cría y reproducción |
 | 3–6 | ⏳ Pendientes |
 
 ## Requisitos pendientes de decisión del propietario
 
 - C8, C3, C4, C9, C13: propuestas registradas; se aplican salvo indicación contraria.
 - D-030 (movimientos directos de la dirección) y D-033 (salida de cuarentena la autoriza quien aprueba movimientos): propuestas.
+- D-037 (costos de medicamentos solo con acceso a finanzas) y D-038 (confirmar enfermedades: veterinario o dirección): propuestas.
 - D-024: un lote por potrero a la vez (propuesta; se aplica salvo indicación contraria).
 - C11: pasarela de pagos (Fase 6). C12: revisión legal Ley 1581/2012 (antes del piloto).
 
@@ -25,6 +26,7 @@
 - Pruebas unitarias de componentes de interfaz (hoy solo pruebas de navegador de extremo a extremo).
 - Los listados de animales y lotes calculan el resumen de cada animal con consultas individuales; optimizar antes de inventarios grandes (Fase 5, rendimiento).
 - Tipado de filas SQL en la API es manual; evaluar generación de tipos desde el esquema.
+- Los formularios de movimientos y sanidad necesitan conexión para cargar lotes, animales y productos; el envío sí funciona sin conexión (descarga al dispositivo en Fase 5).
 - Notificaciones por correo: solo adaptador de consola (desarrollo). Proveedor real requiere cuenta.
 
 ## Riesgos activos

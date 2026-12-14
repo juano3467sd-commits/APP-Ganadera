@@ -1,6 +1,6 @@
 # Pruebas de aceptación (§26) — estado al 14/12/2026
 
-Resultado de la última ejecución: `pnpm test` → **184 pruebas aprobadas, 0 fallidas** (79 de dominio + 105 de API contra PostgreSQL 16). Pruebas de navegador (`apps/app/e2e`) aprobadas en tamaño móvil (390×844) y computador (1366×860). Evidencias en `docs/evidencias/fase-1/` y `docs/evidencias/fase-2/` (animales: registro, pesaje en línea, pesaje sin conexión y sincronización; potreros y lotes: creación, asignación con advertencia de sobrecarga, aforo).
+Resultado de la última ejecución: `pnpm test` → **212 pruebas aprobadas, 0 fallidas** (88 de dominio + 124 de API contra PostgreSQL 16). Pruebas de navegador (`apps/app/e2e`) aprobadas en tamaño móvil (390×844) y computador (1366×860). Evidencias en `docs/evidencias/fase-1/` y `docs/evidencias/fase-2/` (animales: registro, pesaje en línea, pesaje sin conexión y sincronización; potreros y lotes: creación, asignación con advertencia de sobrecarga, aforo; movimientos: solicitud sin conexión, aprobación y ejecución; sanidad: registro de lote sin conexión, detalle, restricción en la ficha y protocolos).
 
 | # | Criterio | Estado | Dónde |
 |---|---|---|---|
@@ -9,11 +9,11 @@ Resultado de la última ejecución: `pnpm test` → **184 pruebas aprobadas, 0 f
 | 3 | Múltiples roles no obtienen permisos prohibidos | ✅ Comprobado (incluye no escalamiento de roles y no autoaprobación) | ídem |
 | 4 | Permisos correctos en cada finca | ✅ Comprobado | api/test/permisos |
 | 5 | Arete duplicado rechazado | ✅ Comprobado: IDE único por cuenta (D-005), normalizado (espacios/mayúsculas), también entre fincas; otra cuenta puede usarlo; RFID único entre activos sin revelar el dueño | api/test/animales.test.ts |
-| 6 | Tratamiento de lote → evento por animal | ⏳ Fase 2 | — |
+| 6 | Tratamiento de lote → evento por animal | ✅ Comprobado: un registro de lote (o de selección) crea un evento `sanidad` en el historial de cada animal y su retiro; también sin conexión en navegador | api/test/sanidad.test.ts, e2e/sanidad-web.mjs |
 | 7 | Venta actualiza estado, inventario, ingresos… | ⏳ Fase 3 | — |
-| 8 | Venta bloqueada por restricción sanitaria | ⏳ Fase 3 | — |
+| 8 | Venta bloqueada por restricción sanitaria | ⏳ Fase 3. Ya existe y está probada la consulta de restricciones (enfermedad activa, tratamiento pendiente, retiro vigente, cuarentena) que usará la venta | api/test/sanidad.test.ts |
 | 9 | Movimiento pendiente no cambia ubicación | ✅ Comprobado: solicitado y aprobado no cambian la ubicación; solo la ejecución. También en navegador con solicitud offline | api/test/movimientos.test.ts, e2e/movimientos-web.mjs |
-| 10 | Reintento no duplica | ✅ Comprobado para observaciones y pesajes offline (secuencial y 5 envíos simultáneos). Comprobado también para movimientos (envíos repetidos y simultáneos, en línea y por la cola offline). Se extenderá a compras y ventas | api/test/auth-cupos-sync |
+| 10 | Reintento no duplica | ✅ Comprobado para observaciones y pesajes offline (secuencial y 5 envíos simultáneos). Comprobado también para movimientos y registros sanitarios (envíos repetidos y simultáneos, en línea y por la cola offline). Se extenderá a compras y ventas | api/test/auth-cupos-sync |
 | 11 | Cambios incompatibles offline no se sobrescriben | 🟡 Parcial: control de versión optimista en fincas (409 con datos actuales). Conflictos offline por tipo en Fase 2/5 | api/test/permisos |
 | 12 | Falla de sincronización no elimina registros locales | ✅ Comprobado en navegador (red cortada → "Con error" → reintento → aplicada una vez) | apps/app/e2e/offline-web.mjs |
 | 13 | Informes = tablero | ⏳ Fase 4 | — |
@@ -39,3 +39,15 @@ Resultado de la última ejecución: `pnpm test` → **184 pruebas aprobadas, 0 f
 - División y fusión conservan la genealogía del lote y la historia de cada animal (solo se agregan eventos).
 - Muerte de un animal lo saca de su lote.
 - La base de datos impide reescribir o borrar intervalos cerrados, lotes y aforos.
+
+## Pruebas específicas — sanidad (`api/test/sanidad.test.ts`, `domain/test/sanidad.test.ts`)
+- Aceptación 6: un registro de lote crea exactamente un evento por animal del lote y ninguno en animales fuera del lote.
+- Retiro: el mayor de los medicamentos, contado desde el día de aplicación; con varios registros rige el que termina más tarde.
+- Lo aplicado no se modifica ni se borra en la base; un registro anulado no vuelve a vigente.
+- Anulación: solo el autor o la dirección, con motivo; deja un evento de corrección por animal y el retiro deja de aplicar.
+- Permisos: otra cuenta y lotes o animales de otra finca → 404; veterinario y operario no registran ni ven costos (tampoco en el historial); catálogo y protocolos solo los editan veterinario y dirección.
+- Enfermedades: el operario reporta sospechas pero no confirma; la veterinaria confirma y da por resuelta; transiciones inválidas → 409; cada paso queda en el historial.
+- Tratamiento con fecha de fin: restricción "tratamiento pendiente" hasta finalizarlo.
+- Protocolos: candidatos por sexo, edad, categoría y sistema; sin fecha de nacimiento no se presume la edad y se informa; aplicar con el protocolo actualiza la próxima fecha.
+- Producto del catálogo: se copian sus datos; cambiar el catálogo no altera la historia; producto vencido genera advertencia sin bloquear.
+- Reintento con el mismo identificador (también simultáneo) y operación `sanidad.registrar` sin conexión: un solo registro, con fecha real y de registro conservadas.

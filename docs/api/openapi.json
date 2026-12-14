@@ -2315,7 +2315,8 @@
                           "enum": [
                             "observacion.registrar",
                             "pesaje.registrar",
-                            "movimiento.solicitar"
+                            "movimiento.solicitar",
+                            "sanidad.registrar"
                           ]
                         },
                         "fincaId": {
@@ -8774,6 +8775,2664 @@
                   "required": [
                     "id",
                     "estado"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/productos-veterinarios": {
+      "get": {
+        "tags": [
+          "sanidad"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            },
+            "in": "query",
+            "name": "todos",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "nombreComercial": {
+                        "type": "string"
+                      },
+                      "principioActivo": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "presentacion": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "via": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "retiroCarneDias": {
+                        "type": "number"
+                      },
+                      "retiroLecheDias": {
+                        "type": "number"
+                      },
+                      "activo": {
+                        "type": "boolean"
+                      },
+                      "version": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "nombreComercial",
+                      "principioActivo",
+                      "presentacion",
+                      "via",
+                      "retiroCarneDias",
+                      "retiroLecheDias",
+                      "activo",
+                      "version"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "sanidad"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombreComercial": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "principioActivo": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "presentacion": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "via": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "subcutanea",
+                      "intramuscular",
+                      "intravenosa",
+                      "oral",
+                      "topica",
+                      "intramamaria",
+                      "pour_on",
+                      "otra"
+                    ]
+                  },
+                  "retiroCarneDias": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 365
+                  },
+                  "retiroLecheDias": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 365
+                  }
+                },
+                "required": [
+                  "nombreComercial"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "nombreComercial": {
+                      "type": "string"
+                    },
+                    "principioActivo": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "presentacion": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "via": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "retiroCarneDias": {
+                      "type": "number"
+                    },
+                    "retiroLecheDias": {
+                      "type": "number"
+                    },
+                    "activo": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nombreComercial",
+                    "principioActivo",
+                    "presentacion",
+                    "via",
+                    "retiroCarneDias",
+                    "retiroLecheDias",
+                    "activo",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/productos-veterinarios/{productoId}": {
+      "patch": {
+        "tags": [
+          "sanidad"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombreComercial": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "principioActivo": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "presentacion": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "via": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "subcutanea",
+                      "intramuscular",
+                      "intravenosa",
+                      "oral",
+                      "topica",
+                      "intramamaria",
+                      "pour_on",
+                      "otra"
+                    ]
+                  },
+                  "retiroCarneDias": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 365
+                  },
+                  "retiroLecheDias": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 365
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "activo": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "version"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "productoId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "nombreComercial": {
+                      "type": "string"
+                    },
+                    "principioActivo": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "presentacion": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "via": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "retiroCarneDias": {
+                      "type": "number"
+                    },
+                    "retiroLecheDias": {
+                      "type": "number"
+                    },
+                    "activo": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nombreComercial",
+                    "principioActivo",
+                    "presentacion",
+                    "via",
+                    "retiroCarneDias",
+                    "retiroLecheDias",
+                    "activo",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/sanidad": {
+      "post": {
+        "tags": [
+          "sanidad"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "operationId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "vacuna",
+                      "vitamina",
+                      "desparasitacion",
+                      "enfermedad",
+                      "tratamiento",
+                      "herida_curacion",
+                      "procedimiento",
+                      "suplementacion",
+                      "observacion_clinica"
+                    ]
+                  },
+                  "alcance": {
+                    "type": "string",
+                    "enum": [
+                      "individual",
+                      "lote",
+                      "seleccion"
+                    ]
+                  },
+                  "loteId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "animalIds": {
+                    "default": [],
+                    "maxItems": 2000,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "ocurridoEn": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "responsable": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "profesional": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "diagnostico": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "fechaFinTratamiento": {
+                    "nullable": true,
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "protocoloId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "medicamentos": {
+                    "default": [],
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "productoId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "nombreComercial": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "principioActivo": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "presentacion": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "dosis": {
+                          "description": "Dosis indicada por el profesional (texto libre: la app no prescribe)",
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "via": {
+                          "nullable": true,
+                          "type": "string",
+                          "enum": [
+                            "subcutanea",
+                            "intramuscular",
+                            "intravenosa",
+                            "oral",
+                            "topica",
+                            "intramamaria",
+                            "pour_on",
+                            "otra"
+                          ]
+                        },
+                        "loteProducto": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 60
+                        },
+                        "vencimiento": {
+                          "nullable": true,
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "retiroCarneDias": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 365
+                        },
+                        "retiroLecheDias": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 365
+                        },
+                        "costoCentavos": {
+                          "description": "Solo para quien puede consultar finanzas",
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      }
+                    }
+                  },
+                  "enfermedad": {
+                    "nullable": true,
+                    "type": "object",
+                    "properties": {
+                      "nombre": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 120
+                      },
+                      "estado": {
+                        "type": "string",
+                        "enum": [
+                          "sospechada",
+                          "confirmada"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "nombre",
+                      "estado"
+                    ]
+                  }
+                },
+                "required": [
+                  "tipo",
+                  "alcance",
+                  "ocurridoEn"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "animales": {
+                      "type": "number"
+                    },
+                    "advertencias": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "retiroCarneHasta": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "retiroLecheHasta": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "repetida": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "animales",
+                    "advertencias",
+                    "retiroCarneHasta",
+                    "retiroLecheHasta",
+                    "repetida"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "sanidad"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "vacuna",
+                "vitamina",
+                "desparasitacion",
+                "enfermedad",
+                "tratamiento",
+                "herida_curacion",
+                "procedimiento",
+                "suplementacion",
+                "observacion_clinica"
+              ]
+            },
+            "in": "query",
+            "name": "tipo",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "query",
+            "name": "loteId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "desde",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "hasta",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            },
+            "in": "query",
+            "name": "incluirAnulados",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 100,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            },
+            "in": "query",
+            "name": "limite",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "fincaId": {
+                        "type": "string"
+                      },
+                      "tipo": {
+                        "type": "string"
+                      },
+                      "alcance": {
+                        "type": "string"
+                      },
+                      "lote": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "codigo": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "codigo"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "protocolo": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nombre"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "ocurridoEn": {
+                        "type": "string"
+                      },
+                      "diaAplicacion": {
+                        "type": "string"
+                      },
+                      "registradoEn": {
+                        "type": "string"
+                      },
+                      "sincronizadoEn": {
+                        "type": "string"
+                      },
+                      "autor": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nombre"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "responsable": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "profesional": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "diagnostico": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "observaciones": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "fechaFinTratamiento": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "finalizadoEn": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "estado": {
+                        "type": "string"
+                      },
+                      "anulacionMotivo": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "number"
+                      },
+                      "advertencias": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "medicamentos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "nombreComercial": {
+                              "type": "string"
+                            },
+                            "principioActivo": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "presentacion": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "dosis": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "via": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "loteProducto": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "vencimiento": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "retiroCarneDias": {
+                              "type": "number"
+                            },
+                            "retiroLecheDias": {
+                              "type": "number"
+                            },
+                            "costoCentavos": {
+                              "nullable": true,
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "nombreComercial",
+                            "principioActivo",
+                            "presentacion",
+                            "dosis",
+                            "via",
+                            "loteProducto",
+                            "vencimiento",
+                            "retiroCarneDias",
+                            "retiroLecheDias"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "retiroCarneHasta": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "retiroLecheHasta": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "animales": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "ide": {
+                              "nullable": true,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "ide"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "totalAnimales": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "fincaId",
+                      "tipo",
+                      "alcance",
+                      "lote",
+                      "protocolo",
+                      "ocurridoEn",
+                      "diaAplicacion",
+                      "registradoEn",
+                      "sincronizadoEn",
+                      "autor",
+                      "responsable",
+                      "profesional",
+                      "diagnostico",
+                      "observaciones",
+                      "fechaFinTratamiento",
+                      "finalizadoEn",
+                      "estado",
+                      "anulacionMotivo",
+                      "version",
+                      "advertencias",
+                      "medicamentos",
+                      "retiroCarneHasta",
+                      "retiroLecheHasta",
+                      "animales",
+                      "totalAnimales"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sanidad/{id}": {
+      "get": {
+        "tags": [
+          "sanidad"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "fincaId": {
+                      "type": "string"
+                    },
+                    "tipo": {
+                      "type": "string"
+                    },
+                    "alcance": {
+                      "type": "string"
+                    },
+                    "lote": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "codigo": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "codigo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "protocolo": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "nombre": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "nombre"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "ocurridoEn": {
+                      "type": "string"
+                    },
+                    "diaAplicacion": {
+                      "type": "string"
+                    },
+                    "registradoEn": {
+                      "type": "string"
+                    },
+                    "sincronizadoEn": {
+                      "type": "string"
+                    },
+                    "autor": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "nombre": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "nombre"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "responsable": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "profesional": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "diagnostico": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "observaciones": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "fechaFinTratamiento": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "finalizadoEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "estado": {
+                      "type": "string"
+                    },
+                    "anulacionMotivo": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "number"
+                    },
+                    "advertencias": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "medicamentos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "nombreComercial": {
+                            "type": "string"
+                          },
+                          "principioActivo": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "presentacion": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "dosis": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "via": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "loteProducto": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "vencimiento": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "retiroCarneDias": {
+                            "type": "number"
+                          },
+                          "retiroLecheDias": {
+                            "type": "number"
+                          },
+                          "costoCentavos": {
+                            "nullable": true,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "nombreComercial",
+                          "principioActivo",
+                          "presentacion",
+                          "dosis",
+                          "via",
+                          "loteProducto",
+                          "vencimiento",
+                          "retiroCarneDias",
+                          "retiroLecheDias"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "retiroCarneHasta": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "retiroLecheHasta": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "animales": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "ide": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "ide"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "totalAnimales": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fincaId",
+                    "tipo",
+                    "alcance",
+                    "lote",
+                    "protocolo",
+                    "ocurridoEn",
+                    "diaAplicacion",
+                    "registradoEn",
+                    "sincronizadoEn",
+                    "autor",
+                    "responsable",
+                    "profesional",
+                    "diagnostico",
+                    "observaciones",
+                    "fechaFinTratamiento",
+                    "finalizadoEn",
+                    "estado",
+                    "anulacionMotivo",
+                    "version",
+                    "advertencias",
+                    "medicamentos",
+                    "retiroCarneHasta",
+                    "retiroLecheHasta",
+                    "animales",
+                    "totalAnimales"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sanidad/{id}/anular": {
+      "post": {
+        "tags": [
+          "sanidad"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "motivo": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "version",
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "estado": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "estado"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sanidad/{id}/finalizar": {
+      "post": {
+        "tags": [
+          "sanidad"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "finalizadoEn": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  }
+                },
+                "required": [
+                  "version"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "finalizadoEn": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "finalizadoEn"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/animales/{id}/sanidad": {
+      "get": {
+        "tags": [
+          "sanidad"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "registros": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "fincaId": {
+                            "type": "string"
+                          },
+                          "tipo": {
+                            "type": "string"
+                          },
+                          "alcance": {
+                            "type": "string"
+                          },
+                          "lote": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "codigo": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "codigo"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "protocolo": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "nombre": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "nombre"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "ocurridoEn": {
+                            "type": "string"
+                          },
+                          "diaAplicacion": {
+                            "type": "string"
+                          },
+                          "registradoEn": {
+                            "type": "string"
+                          },
+                          "sincronizadoEn": {
+                            "type": "string"
+                          },
+                          "autor": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "nombre": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "nombre"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "responsable": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "profesional": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "diagnostico": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "observaciones": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "fechaFinTratamiento": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "finalizadoEn": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "estado": {
+                            "type": "string"
+                          },
+                          "anulacionMotivo": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "number"
+                          },
+                          "advertencias": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "medicamentos": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "nombreComercial": {
+                                  "type": "string"
+                                },
+                                "principioActivo": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "presentacion": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "dosis": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "via": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "loteProducto": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "vencimiento": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "retiroCarneDias": {
+                                  "type": "number"
+                                },
+                                "retiroLecheDias": {
+                                  "type": "number"
+                                },
+                                "costoCentavos": {
+                                  "nullable": true,
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "nombreComercial",
+                                "principioActivo",
+                                "presentacion",
+                                "dosis",
+                                "via",
+                                "loteProducto",
+                                "vencimiento",
+                                "retiroCarneDias",
+                                "retiroLecheDias"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "retiroCarneHasta": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "retiroLecheHasta": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "animales": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "ide": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "ide"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "totalAnimales": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "fincaId",
+                          "tipo",
+                          "alcance",
+                          "lote",
+                          "protocolo",
+                          "ocurridoEn",
+                          "diaAplicacion",
+                          "registradoEn",
+                          "sincronizadoEn",
+                          "autor",
+                          "responsable",
+                          "profesional",
+                          "diagnostico",
+                          "observaciones",
+                          "fechaFinTratamiento",
+                          "finalizadoEn",
+                          "estado",
+                          "anulacionMotivo",
+                          "version",
+                          "advertencias",
+                          "medicamentos",
+                          "retiroCarneHasta",
+                          "retiroLecheHasta",
+                          "animales",
+                          "totalAnimales"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "enfermedades": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "animalId": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "estado": {
+                            "type": "string"
+                          },
+                          "detectadaEn": {
+                            "type": "string"
+                          },
+                          "confirmadaEn": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "cerradaEn": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "observaciones": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "registroId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "animalId",
+                          "nombre",
+                          "estado",
+                          "detectadaEn",
+                          "confirmadaEn",
+                          "cerradaEn",
+                          "observaciones",
+                          "registroId",
+                          "version"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "registros",
+                    "enfermedades"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/animales/{id}/restricciones": {
+      "get": {
+        "tags": [
+          "sanidad"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "hoy": {
+                      "type": "string"
+                    },
+                    "restringido": {
+                      "type": "boolean"
+                    },
+                    "restricciones": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "tipo": {
+                            "type": "string"
+                          },
+                          "mensaje": {
+                            "type": "string"
+                          },
+                          "hasta": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "referenciaId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "tipo",
+                          "mensaje",
+                          "hasta",
+                          "referenciaId"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "hoy",
+                    "restringido",
+                    "restricciones"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/animales/{id}/enfermedades": {
+      "post": {
+        "tags": [
+          "sanidad"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "estado": {
+                    "default": "sospechada",
+                    "type": "string",
+                    "enum": [
+                      "sospechada",
+                      "confirmada"
+                    ]
+                  },
+                  "detectadaEn": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "nombre",
+                  "detectadaEn"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/enfermedades/{id}": {
+      "patch": {
+        "tags": [
+          "sanidad"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "confirmada",
+                      "descartada",
+                      "resuelta"
+                    ]
+                  },
+                  "fecha": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "version",
+                  "estado",
+                  "fecha"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "animalId": {
+                      "type": "string"
+                    },
+                    "nombre": {
+                      "type": "string"
+                    },
+                    "estado": {
+                      "type": "string"
+                    },
+                    "detectadaEn": {
+                      "type": "string"
+                    },
+                    "confirmadaEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "cerradaEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "observaciones": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "registroId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "animalId",
+                    "nombre",
+                    "estado",
+                    "detectadaEn",
+                    "confirmadaEn",
+                    "cerradaEn",
+                    "observaciones",
+                    "registroId",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/protocolos-sanitarios": {
+      "get": {
+        "tags": [
+          "sanidad"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            },
+            "in": "query",
+            "name": "todos",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "fincaId": {
+                        "type": "string"
+                      },
+                      "nombre": {
+                        "type": "string"
+                      },
+                      "tipo": {
+                        "type": "string"
+                      },
+                      "criterios": {
+                        "type": "object",
+                        "additionalProperties": {}
+                      },
+                      "productos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": {}
+                        }
+                      },
+                      "frecuenciaDias": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "indicaciones": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "activo": {
+                        "type": "boolean"
+                      },
+                      "version": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "fincaId",
+                      "nombre",
+                      "tipo",
+                      "criterios",
+                      "productos",
+                      "frecuenciaDias",
+                      "indicaciones",
+                      "activo",
+                      "version"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "sanidad"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 120
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "vacuna",
+                      "vitamina",
+                      "desparasitacion",
+                      "enfermedad",
+                      "tratamiento",
+                      "herida_curacion",
+                      "procedimiento",
+                      "suplementacion",
+                      "observacion_clinica"
+                    ]
+                  },
+                  "criterios": {
+                    "default": {},
+                    "type": "object",
+                    "properties": {
+                      "sexo": {
+                        "nullable": true,
+                        "type": "string",
+                        "enum": [
+                          "M",
+                          "H"
+                        ]
+                      },
+                      "categorias": {
+                        "nullable": true,
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 40
+                        }
+                      },
+                      "edadMinMeses": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 400
+                      },
+                      "edadMaxMeses": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 400
+                      },
+                      "sistemas": {
+                        "nullable": true,
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "cria",
+                            "levante",
+                            "ceba",
+                            "mixto",
+                            "otro"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "productos": {
+                    "default": [],
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "productoId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "nombreComercial": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "principioActivo": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "presentacion": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "dosis": {
+                          "description": "Dosis indicada por el profesional (texto libre: la app no prescribe)",
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "via": {
+                          "nullable": true,
+                          "type": "string",
+                          "enum": [
+                            "subcutanea",
+                            "intramuscular",
+                            "intravenosa",
+                            "oral",
+                            "topica",
+                            "intramamaria",
+                            "pour_on",
+                            "otra"
+                          ]
+                        },
+                        "retiroCarneDias": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 365
+                        },
+                        "retiroLecheDias": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 365
+                        }
+                      }
+                    }
+                  },
+                  "frecuenciaDias": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3650
+                  },
+                  "indicaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "nombre",
+                  "tipo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "fincaId": {
+                      "type": "string"
+                    },
+                    "nombre": {
+                      "type": "string"
+                    },
+                    "tipo": {
+                      "type": "string"
+                    },
+                    "criterios": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    },
+                    "productos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": {}
+                      }
+                    },
+                    "frecuenciaDias": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "indicaciones": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "activo": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fincaId",
+                    "nombre",
+                    "tipo",
+                    "criterios",
+                    "productos",
+                    "frecuenciaDias",
+                    "indicaciones",
+                    "activo",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/protocolos-sanitarios/{id}": {
+      "patch": {
+        "tags": [
+          "sanidad"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 120
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "vacuna",
+                      "vitamina",
+                      "desparasitacion",
+                      "enfermedad",
+                      "tratamiento",
+                      "herida_curacion",
+                      "procedimiento",
+                      "suplementacion",
+                      "observacion_clinica"
+                    ]
+                  },
+                  "criterios": {
+                    "default": {},
+                    "type": "object",
+                    "properties": {
+                      "sexo": {
+                        "nullable": true,
+                        "type": "string",
+                        "enum": [
+                          "M",
+                          "H"
+                        ]
+                      },
+                      "categorias": {
+                        "nullable": true,
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 40
+                        }
+                      },
+                      "edadMinMeses": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 400
+                      },
+                      "edadMaxMeses": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 400
+                      },
+                      "sistemas": {
+                        "nullable": true,
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "cria",
+                            "levante",
+                            "ceba",
+                            "mixto",
+                            "otro"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "productos": {
+                    "default": [],
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "productoId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "nombreComercial": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "principioActivo": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "presentacion": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "dosis": {
+                          "description": "Dosis indicada por el profesional (texto libre: la app no prescribe)",
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "via": {
+                          "nullable": true,
+                          "type": "string",
+                          "enum": [
+                            "subcutanea",
+                            "intramuscular",
+                            "intravenosa",
+                            "oral",
+                            "topica",
+                            "intramamaria",
+                            "pour_on",
+                            "otra"
+                          ]
+                        },
+                        "retiroCarneDias": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 365
+                        },
+                        "retiroLecheDias": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 365
+                        }
+                      }
+                    }
+                  },
+                  "frecuenciaDias": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3650
+                  },
+                  "indicaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "activo": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "version"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "fincaId": {
+                      "type": "string"
+                    },
+                    "nombre": {
+                      "type": "string"
+                    },
+                    "tipo": {
+                      "type": "string"
+                    },
+                    "criterios": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    },
+                    "productos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": {}
+                      }
+                    },
+                    "frecuenciaDias": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "indicaciones": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "activo": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fincaId",
+                    "nombre",
+                    "tipo",
+                    "criterios",
+                    "productos",
+                    "frecuenciaDias",
+                    "indicaciones",
+                    "activo",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/protocolos-sanitarios/{id}/candidatos": {
+      "get": {
+        "tags": [
+          "sanidad"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "query",
+            "name": "loteId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "hoy": {
+                      "type": "string"
+                    },
+                    "excluidos": {
+                      "type": "number"
+                    },
+                    "sinFechaNacimiento": {
+                      "type": "number"
+                    },
+                    "animales": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "ide": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "categoria": {
+                            "type": "string"
+                          },
+                          "loteCodigo": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "ultimaAplicacion": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "proximaFecha": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "pendiente": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "ide",
+                          "categoria",
+                          "loteCodigo",
+                          "ultimaAplicacion",
+                          "proximaFecha",
+                          "pendiente"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "hoy",
+                    "excluidos",
+                    "sinFechaNacimiento",
+                    "animales"
                   ],
                   "additionalProperties": false
                 }

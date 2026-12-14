@@ -79,3 +79,14 @@ export async function encolarSolicitudMovimiento(usuarioId: string, fincaId: str
   await almacenCola.guardar(op);
   return op;
 }
+
+/** Registro sanitario offline (§19): conserva la fecha real de aplicación; el servidor genera un evento por animal al sincronizar. */
+export async function encolarSanidad(usuarioId: string, fincaId: string, datos: Record<string, unknown>, descripcion: string, ocurridoEn = new Date()): Promise<OperacionLocal> {
+  const op: OperacionLocal = {
+    operationId: uuidv7(), usuarioId, tipo: 'sanidad.registrar', fincaId,
+    ocurridoEn: ocurridoEn.toISOString(), registradoEn: new Date().toISOString(),
+    payload: { id: uuidv7(), ...datos, descripcion }, estado: 'en_cola', intentos: 0,
+  };
+  await almacenCola.guardar(op);
+  return op;
+}

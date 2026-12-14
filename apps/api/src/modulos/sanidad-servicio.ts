@@ -193,14 +193,17 @@ export async function restriccionesAnimal(db: Consultor, animalId: string): Prom
        FROM registro_animal ra JOIN registro_sanitario rs ON rs.id = ra.registro_id
       WHERE ra.animal_id = $1 AND rs.estado = 'vigente' ORDER BY rs.ocurrido_en`, [animalId])).rows;
   const d = (v: Date | null) => (v ? v.toISOString().slice(0, 10) : null);
+  // Retiros: rige el que termina más tarde (una sola restricción por tipo, con el registro que la origina).
+  const retiro: Record<'retiro_carne' | 'retiro_leche', { hasta: string; id: string } | null> = { retiro_carne: null, retiro_leche: null };
   for (const x of regs) {
     const fin = d(x.fecha_fin_tratamiento);
     if (fin && !x.finalizado_en && fin >= hoy) r.push({ tipo: 'tratamiento_pendiente', mensaje: `Tratamiento en curso hasta el ${fechaDDMMAAAA(fin)}.`, hasta: fin, referenciaId: x.id });
-    const c = d(x.retiro_carne_hasta);
-    if (retiroVigente(c, hoy)) r.push({ tipo: 'retiro_carne', mensaje: `Retiro de carne vigente hasta el ${fechaDDMMAAAA(c!)}.`, hasta: c, referenciaId: x.id });
-    const l = d(x.retiro_leche_hasta);
-    if (retiroVigente(l, hoy)) r.push({ tipo: 'retiro_leche', mensaje: `Retiro de leche vigente hasta el ${fechaDDMMAAAA(l!)}.`, hasta: l, referenciaId: x.id });
+    for (const [k, v] of [['retiro_carne', d(x.retiro_carne_hasta)], ['retiro_leche', d(x.retiro_leche_hasta)]] as const) {
+      if (retiroVigente(v, hoy) && (!retiro[k] || v! > retiro[k]!.hasta)) retiro[k] = { hasta: v!, id: x.id };
+    }
   }
+  if (retiro.retiro_carne) r.push({ tipo: 'retiro_carne', mensaje: `Retiro de carne vigente hasta el ${fechaDDMMAAAA(retiro.retiro_carne.hasta)}.`, hasta: retiro.retiro_carne.hasta, referenciaId: retiro.retiro_carne.id });
+  if (retiro.retiro_leche) r.push({ tipo: 'retiro_leche', mensaje: `Retiro de leche vigente hasta el ${fechaDDMMAAAA(retiro.retiro_leche.hasta)}.`, hasta: retiro.retiro_leche.hasta, referenciaId: retiro.retiro_leche.id });
   for (const c of (await db.query("SELECT id, motivo FROM cuarentena WHERE animal_id = $1 AND estado = 'activa'", [animalId])).rows) {
     r.push({ tipo: 'cuarentena', mensaje: `En cuarentena: ${c.motivo}.`, hasta: null, referenciaId: c.id });
   }

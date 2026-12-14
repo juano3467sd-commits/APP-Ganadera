@@ -68,6 +68,7 @@ export default function DetalleFinca() {
           {puede(me, id, 'potreros_lotes:leer') && <Link href={`/fincas/${id}/lotes`}><Texto negrita>Ver lotes →</Texto></Link>}
           {puede(me, id, 'potreros_lotes:leer') && <Link href={`/fincas/${id}/potreros`}><Texto negrita>Ver potreros →</Texto></Link>}
           {puede(me, id, 'movimientos:leer') && <Link href={`/fincas/${id}/movimientos`}><Texto negrita>Ver movimientos →</Texto></Link>}
+          {puede(me, id, 'sanidad:leer') && <Link href={`/fincas/${id}/sanidad`}><Texto negrita>Ver sanidad →</Texto></Link>}
           {puede(me, id, 'personal:leer') && <Link href={`/fincas/${id}/personal`}><Texto negrita>Ver personal y permisos →</Texto></Link>}
         </View>
         <View style={{ flex: ancho ? 1 : undefined, width: '100%', gap: 12 }}>

@@ -7,9 +7,18 @@ import { puede, useSesion } from '../../src/lib/sesion';
 import { encolarPesaje, sincronizar } from '../../src/lib/cola';
 import type { FichaAnimal } from '../../src/lib/tipos';
 import { CuarentenaAnimal } from '../../src/CuarentenaAnimal';
+import { SanidadAnimal } from '../../src/SanidadAnimal';
+import { NOMBRE_ESTADO_ENFERMEDAD, nombreTipo } from '../../src/sanidad-ui';
 import { Boton, Campo, Etiqueta, Mensaje, Pantalla, Tarjeta, Texto, useEsAncho } from '../../src/ui';
 
-const NOMBRE_EVENTO: Record<string, string> = { alta: 'Ingreso', pesaje: 'Pesaje', cambio_estado: 'Cambio de estado', identificacion: 'Identificación', correccion: 'Corrección', observacion: 'Observación', ubicacion: 'Ubicación', cuarentena: 'Cuarentena' };
+const NOMBRE_EVENTO: Record<string, string> = { alta: 'Ingreso', pesaje: 'Pesaje', cambio_estado: 'Cambio de estado', identificacion: 'Identificación', correccion: 'Corrección', observacion: 'Observación', ubicacion: 'Ubicación', cuarentena: 'Cuarentena', sanidad: 'Sanidad', enfermedad: 'Enfermedad' };
+
+function detalleSanidad(d: Record<string, any>): string {
+  if (d.enfermedadId) return `${d.nombre} · ${(NOMBRE_ESTADO_ENFERMEDAD[d.estado] ?? d.estado).toLowerCase()}`;
+  const meds = Array.isArray(d.medicamentos) ? d.medicamentos.map((m: { nombre: string }) => m.nombre).join(', ') : '';
+  const grupo = d.alcance === 'lote' ? ` (lote ${d.loteCodigo}, ${d.animalesEnRegistro} animales)` : d.alcance === 'seleccion' ? ` (grupo de ${d.animalesEnRegistro})` : '';
+  return `${nombreTipo(d.tipoSanitario)}${meds ? `: ${meds}` : ''}${grupo}`;
+}
 
 function detalleUbicacion(d: Record<string, unknown>): string {
   switch (d.accion) {
@@ -78,6 +87,7 @@ export default function Ficha() {
               }} />
             </Tarjeta>
           )}
+          <SanidadAnimal animalId={a.id} fincaId={a.fincaId} activo={a.estado === 'activo' && !!a.ide} alCambiar={cargar} />
           <CuarentenaAnimal animalId={a.id} fincaId={a.fincaId} activo={a.estado === 'activo' && !!a.ide} alCambiar={cargar} />
           {puedePesar && (
             <Tarjeta>
@@ -99,7 +109,7 @@ export default function Ficha() {
             <Texto negrita>Historial</Texto>
             {a.historial.map((h) => (
               <View key={h.id} style={{ borderTopWidth: 1, borderTopColor: '#eee', paddingTop: 8, marginTop: 8, opacity: h.corregido ? 0.5 : 1 }}>
-                <Texto>{NOMBRE_EVENTO[h.tipo] ?? h.tipo}{h.kg !== null ? `: ${formatoNumero(h.kg, 1)} kg` : ''}{h.datos?.anulado ? ': anulado' : ''}{h.tipo === 'ubicacion' || h.tipo === 'cuarentena' ? `: ${detalleUbicacion(h.datos)}` : ''}{h.corregido ? ' (corregido)' : ''}</Texto>
+                <Texto>{NOMBRE_EVENTO[h.tipo] ?? h.tipo}{h.kg !== null ? `: ${formatoNumero(h.kg, 1)} kg` : ''}{h.datos?.anulado ? ': anulado' : ''}{h.tipo === 'ubicacion' || h.tipo === 'cuarentena' ? `: ${detalleUbicacion(h.datos)}` : ''}{h.tipo === 'sanidad' || h.tipo === 'enfermedad' ? `: ${detalleSanidad(h.datos)}` : ''}{h.corregido ? ' (corregido)' : ''}</Texto>
                 <Texto suave>{fechaDDMMAAAA(h.ocurridoEn)}{h.motivo ? ` · ${h.motivo}` : ''}</Texto>
                 {Array.isArray(h.datos?.advertencias) && (h.datos.advertencias as string[]).map((w) => <Texto key={w} suave>⚠ {w}</Texto>)}
                 {h.kg !== null && !h.corregido && puede(me, a.fincaId, 'pesajes:editar') && (

@@ -62,3 +62,35 @@ export interface Cuarentena {
   salidaPrevista: string | null; estado: 'activa' | 'cerrada'; salidaEn: string | null; salidaObservaciones: string | null; version: number;
   seguimiento: { id: string; fecha: string; nota: string }[];
 }
+
+// ------------------------------------------------------------ Sanidad (§11)
+export interface MedicamentoSanitario {
+  nombreComercial: string; principioActivo: string | null; presentacion: string | null; dosis: string | null; via: string | null;
+  loteProducto: string | null; vencimiento: string | null; retiroCarneDias: number; retiroLecheDias: number; costoCentavos?: number | null;
+}
+export interface RegistroSanitario {
+  id: string; fincaId: string; tipo: string; alcance: 'individual' | 'lote' | 'seleccion'; lote: { id: string; codigo: string } | null;
+  protocolo: { id: string; nombre: string } | null; ocurridoEn: string; diaAplicacion: string; registradoEn: string; sincronizadoEn: string;
+  autor: Persona; responsable: string | null; profesional: string | null; diagnostico: string | null; observaciones: string | null;
+  fechaFinTratamiento: string | null; finalizadoEn: string | null; estado: 'vigente' | 'anulado'; anulacionMotivo: string | null; version: number;
+  advertencias: string[]; medicamentos: MedicamentoSanitario[]; retiroCarneHasta: string | null; retiroLecheHasta: string | null;
+  animales: { id: string; ide: string | null }[]; totalAnimales: number;
+}
+export interface ProductoVeterinario {
+  id: string; nombreComercial: string; principioActivo: string | null; presentacion: string | null; via: string | null;
+  retiroCarneDias: number; retiroLecheDias: number; activo: boolean; version: number;
+}
+export interface ProtocoloSanitario {
+  id: string; fincaId: string; nombre: string; tipo: string; activo: boolean; version: number; frecuenciaDias: number | null; indicaciones: string | null;
+  criterios: { sexo?: 'M' | 'H' | null; categorias?: string[] | null; edadMinMeses?: number | null; edadMaxMeses?: number | null; sistemas?: string[] | null };
+  productos: Partial<MedicamentoSanitario>[];
+}
+export interface Enfermedad {
+  id: string; animalId: string; nombre: string; estado: 'sospechada' | 'confirmada' | 'descartada' | 'resuelta'; detectadaEn: string;
+  confirmadaEn: string | null; cerradaEn: string | null; observaciones: string | null; registroId: string | null; version: number;
+}
+export interface Restricciones { hoy: string; restringido: boolean; restricciones: { tipo: string; mensaje: string; hasta: string | null; referenciaId: string }[] }
+export interface Candidatos {
+  hoy: string; excluidos: number; sinFechaNacimiento: number;
+  animales: { id: string; ide: string | null; categoria: string; loteCodigo: string | null; ultimaAplicacion: string | null; proximaFecha: string | null; pendiente: boolean }[];
+}
