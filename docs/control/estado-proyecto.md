@@ -10,7 +10,6 @@
 
 ## Requisitos pendientes de decisión del propietario
 - C1 / D-005: unicidad del arete por cuenta (propuesta) en lugar de global.
-- C14: longitud del IDE (número de chip): §8.1 dice 4–7 caracteres, un chip ISO tiene 15 dígitos.
 
 - C8, C3, C4, C9, C13: propuestas registradas; se aplican salvo indicación contraria.
 - C11: pasarela de pagos (Fase 6). C12: revisión legal Ley 1581/2012 (antes del piloto).
