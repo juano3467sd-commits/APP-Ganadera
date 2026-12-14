@@ -9,6 +9,7 @@ import { enTransaccion } from '../db/pool';
 import { auditar } from '../comun/auditoria';
 import { conflicto, invalido, noEncontrado } from '../comun/errores';
 import { contextoFinca, exigir, exigirEscritura } from '../comun/acceso';
+import { exigirSinPendientes, movimientoDirecto } from './movimientos-servicio';
 import {
   animalesDeLote, asignarPotrero, cargaDeLote, cerrarLote, crearLote, exigirFechaValida, kgPorUgg, loteEnFinca, num,
   potreroEnFinca, resumenPotrero, retirarDeLote, sacarDePotrero, ubicarEnLote, ultimosPesos,
@@ -20,6 +21,7 @@ const fechaHora = z.string().datetime({ offset: true });
 const codigo = z.string().trim().min(1).max(20);
 const nombre = z.string().trim().min(1).max(80);
 const sistema = z.enum(['cria', 'levante', 'ceba', 'mixto', 'otro']);
+export const MotivoTipo = z.enum(['rotacion', 'separacion_desempeno', 'cuarentena', 'parto', 'preparto', 'destete', 'sanitario', 'reproductivo', 'alimentario', 'salida_temporal', 'entrada_temporal', 'transferencia', 'manejo', 'otro']);
 
 const CapacidadSalida = z.object({
   maximo: z.number(), unidad: z.enum(['ugg', 'animales']), actual: z.number().nullable(), porcentaje: z.number().nullable(), excede: z.boolean(), limitacion: z.string().nullable(),
@@ -398,40 +400,47 @@ export async function rutasPotrerosLotes(app: App, { db }: Contexto) {
     });
 
   app.post('/lotes/:id/animales', {
-    schema: { tags: ['lotes'], params: z.object({ id: uuid }), body: z.object({ animalIds: z.array(uuid).min(1).max(1000), ocurridoEn: fechaHora, motivo: z.string().trim().max(500).nullish() }), response: { 200: z.object({ loteId: z.string(), animales: z.number() }) } },
+    schema: { tags: ['lotes'], params: z.object({ id: uuid }), body: z.object({ animalIds: z.array(uuid).min(1).max(1000), ocurridoEn: fechaHora, motivoTipo: MotivoTipo.default('manejo'), motivo: z.string().trim().max(500).nullish() }), response: { 200: z.object({ loteId: z.string(), animales: z.number(), movimientoId: z.string() }) } },
   }, async (req) => {
     const { usuarioId } = usuarioDe(req);
-    return conLote(req.params.id, usuarioId, (tx, ctx) => ubicarEnLote(tx, ctx, usuarioId, { loteId: req.params.id, ...req.body }));
+    return conLote(req.params.id, usuarioId, async (tx, ctx) => {
+      const r = await movimientoDirecto(tx, ctx, usuarioId, { tipo: 'cambio_lote', animalIds: req.body.animalIds, loteDestinoId: req.params.id, motivoTipo: req.body.motivoTipo, motivo: req.body.motivo, ocurridoEn: req.body.ocurridoEn });
+      return { loteId: req.params.id, animales: new Set(req.body.animalIds).size, movimientoId: r.movimientoId };
+    });
   });
 
   app.post('/lotes/:id/retirar', {
-    schema: { tags: ['lotes'], params: z.object({ id: uuid }), body: z.object({ animalIds: z.array(uuid).min(1).max(1000), ocurridoEn: fechaHora, motivo: z.string().trim().min(3).max(500) }), response: { 200: z.object({ loteId: z.string(), animales: z.number() }) } },
+    schema: { tags: ['lotes'], params: z.object({ id: uuid }), body: z.object({ animalIds: z.array(uuid).min(1).max(1000), ocurridoEn: fechaHora, motivo: z.string().trim().min(3).max(500) }), response: { 200: z.object({ loteId: z.string(), animales: z.number(), movimientoId: z.string() }) } },
   }, async (req) => {
     const { usuarioId } = usuarioDe(req);
-    return conLote(req.params.id, usuarioId, (tx, ctx) => retirarDeLote(tx, ctx, usuarioId, { loteId: req.params.id, ...req.body }));
+    return conLote(req.params.id, usuarioId, async (tx, ctx) => {
+      const r = await movimientoDirecto(tx, ctx, usuarioId, { tipo: 'retiro_lote', loteOrigenId: req.params.id, animalIds: req.body.animalIds, motivoTipo: 'otro', motivo: req.body.motivo, ocurridoEn: req.body.ocurridoEn });
+      return { loteId: req.params.id, animales: new Set(req.body.animalIds).size, movimientoId: r.movimientoId };
+    });
   });
 
   app.post('/lotes/:id/potrero', {
     schema: {
       tags: ['lotes'], params: z.object({ id: uuid }),
-      body: z.object({ potreroId: uuid, ocurridoEn: fechaHora, confirmarAdvertencias: z.boolean().default(false), motivo: z.string().trim().max(500).nullish() }),
-      response: { 200: z.object({ ocupacionId: z.string(), advertencias: z.array(z.string()), capacidad: CapacidadSalida }) },
+      body: z.object({ potreroId: uuid, ocurridoEn: fechaHora, confirmarAdvertencias: z.boolean().default(false), motivoTipo: MotivoTipo.default('rotacion'), motivo: z.string().trim().max(500).nullish() }),
+      response: { 200: z.object({ movimientoId: z.string(), ocupacionId: z.string(), advertencias: z.array(z.string()), capacidad: CapacidadSalida }) },
     },
   }, async (req) => {
     const { usuarioId } = usuarioDe(req);
-    return conLote(req.params.id, usuarioId, (tx, ctx) => asignarPotrero(tx, ctx, usuarioId, { loteId: req.params.id, ...req.body }));
+    return conLote(req.params.id, usuarioId, async (tx, ctx) => {
+      const r = await movimientoDirecto(tx, ctx, usuarioId, { tipo: 'cambio_potrero', loteOrigenId: req.params.id, potreroDestinoId: req.body.potreroId, motivoTipo: req.body.motivoTipo, motivo: req.body.motivo, ocurridoEn: req.body.ocurridoEn, confirmarAdvertencias: req.body.confirmarAdvertencias });
+      return r as typeof r & { ocupacionId: string; capacidad: null };
+    });
   });
 
   app.post('/lotes/:id/salida-potrero', {
-    schema: { tags: ['lotes'], params: z.object({ id: uuid }), body: z.object({ ocurridoEn: fechaHora, motivo: z.string().trim().max(500).nullish() }), response: { 200: z.object({ potreroId: z.string() }) } },
+    schema: { tags: ['lotes'], params: z.object({ id: uuid }), body: z.object({ ocurridoEn: fechaHora, motivoTipo: MotivoTipo.default('rotacion'), motivo: z.string().trim().max(500).nullish() }), response: { 200: z.object({ potreroId: z.string(), movimientoId: z.string() }) } },
   }, async (req) => {
     const { usuarioId } = usuarioDe(req);
     return conLote(req.params.id, usuarioId, async (tx, ctx) => {
-      exigirFechaValida(req.body.ocurridoEn);
-      await loteEnFinca(tx, req.params.id, true);
-      const potreroId = await sacarDePotrero(tx, ctx, usuarioId, { loteId: req.params.id, ...req.body });
-      if (!potreroId) throw conflicto('lote_sin_potrero', 'El lote no está en ningún potrero.');
-      return { potreroId };
+      const potrero = (await tx.query('SELECT potrero_id FROM ocupacion_potrero WHERE lote_id = $1 AND salida IS NULL', [req.params.id])).rows[0];
+      const r = await movimientoDirecto(tx, ctx, usuarioId, { tipo: 'salida_potrero', loteOrigenId: req.params.id, motivoTipo: req.body.motivoTipo, motivo: req.body.motivo, ocurridoEn: req.body.ocurridoEn });
+      return { potreroId: potrero.potrero_id as string, movimientoId: r.movimientoId };
     });
   });
 
@@ -470,6 +479,7 @@ export async function rutasPotrerosLotes(app: App, { db }: Contexto) {
         if (vistos.has(a)) throw invalido('animal_repetido', 'Un animal no puede ir a dos lotes nuevos.');
         vistos.add(a);
       }
+      await exigirSinPendientes(tx, [...vistos]);
       const codigos = b.nuevos.map((n) => n.codigo.toUpperCase());
       if (new Set(codigos).size !== codigos.length) throw invalido('codigo_duplicado', 'Los lotes nuevos deben tener códigos distintos.');
       const nuevos = [];
@@ -512,6 +522,7 @@ export async function rutasPotrerosLotes(app: App, { db }: Contexto) {
       const lotes = (await tx.query('SELECT * FROM lote WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE', [origenIds])).rows;
       if (lotes.length !== origenIds.length || lotes.some((l) => l.finca_id !== ctx.fincaId)) throw noEncontrado('Algún lote no existe en esta finca.');
       if (lotes.some((l) => l.estado !== 'activo')) throw conflicto('lote_cerrado', 'Solo se fusionan lotes activos.');
+      for (const l of lotes) if (l.id !== b.destinoId) await exigirSinPendientes(tx, await animalesDeLote(tx, l.id));
       const destino = b.destinoId ? lotes.find((l) => l.id === b.destinoId)! : await crearLote(tx, ctx, usuarioId, b.nuevo!);
       const absorbidos = lotes.filter((l) => l.id !== destino.id);
       let total = 0;

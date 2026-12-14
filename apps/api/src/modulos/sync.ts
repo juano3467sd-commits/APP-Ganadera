@@ -10,10 +10,12 @@ import { auditar } from '../comun/auditoria';
 import { ErrorApp } from '../comun/errores';
 import { contextoFinca, exigirEscritura } from '../comun/acceso';
 import { registrarPesaje } from './animales-servicio';
+import { crearMovimiento } from './movimientos-servicio';
+import { SolicitudMovimiento } from './movimientos';
 
 const Operacion = z.object({
   operationId: z.string().uuid(),
-  tipo: z.enum(['observacion.registrar', 'pesaje.registrar']),
+  tipo: z.enum(['observacion.registrar', 'pesaje.registrar', 'movimiento.solicitar']),
   fincaId: z.string().uuid(),
   ocurridoEn: z.string().datetime({ offset: true }).describe('Fecha real del hecho'),
   registradoEn: z.string().datetime({ offset: true }).describe('Fecha de registro en el dispositivo'),
@@ -66,6 +68,18 @@ async function procesar(db: Db, usuarioId: string, dispositivo: string | undefin
         const res = await registrarPesaje(tx, ctx, usuarioId, { ...p, ocurridoEn: op.ocurridoEn, registradoEn: op.registradoEn, dispositivo, operationId: op.operationId });
         if (res.advertencias.length) {
           r.advertencias = res.advertencias;
+          await tx.query('UPDATE operacion_sync SET resultado = $2 WHERE operation_id = $1', [op.operationId, JSON.stringify(r)]);
+        }
+        return { ...r, repetida: false };
+      }
+      if (op.tipo === 'movimiento.solicitar') {
+        // Solicitud offline (§19): queda en estado "solicitado"; la ubicación oficial no cambia hasta aprobar y ejecutar.
+        const p = SolicitudMovimiento.omit({ operationId: true }).extend({ id: z.string().uuid() }).parse(op.payload);
+        const r: Omit<Resultado, 'repetida'> = { operationId: op.operationId, estado: 'aplicada', entidadId: p.id };
+        await guardar(tx, r);
+        const c = await crearMovimiento(tx, ctx, usuarioId, { ...p, operationId: op.operationId, registradoEn: op.registradoEn }, 'solicitud');
+        if (c.advertencias.length) {
+          r.advertencias = c.advertencias;
           await tx.query('UPDATE operacion_sync SET resultado = $2 WHERE operation_id = $1', [op.operationId, JSON.stringify(r)]);
         }
         return { ...r, repetida: false };
