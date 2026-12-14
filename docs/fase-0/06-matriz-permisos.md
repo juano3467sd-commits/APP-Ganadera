@@ -17,6 +17,7 @@ Leyenda: **L** leer · **E** crear/editar · **A** aprobar · **X** ejecutar · 
 | Reproducción | L E | L | L E | L E | L E | L E‡ | L† |
 | Ceba (productivo) | L E | L | L E | L E | L | L | L† |
 | Alimentación: registro de consumo (§12; D-055) | L E | L | L E | L E | L E | L E‡ | — |
+| Importación de animales y pesajes desde Excel/CSV (§18; D-062); L = consultar la bitácora | L E | L E | L E | L E | L | L | — |
 | Potreros y lotes | L E | L | L E | L E | L | L | L† |
 | Movimientos | L E A X | L | L E A X | L E A X | L E (solicitar) | L E (solicitar) X§ | — |
 | Mortalidad | L E A | L | L E A | L E | L E | L E (reportar) | — |

@@ -1,6 +1,6 @@
 # Pruebas de aceptación (§26) — estado al 14/12/2026
 
-Resultado de la última ejecución: `pnpm test` → **286 pruebas aprobadas, 0 fallidas** (121 de dominio + 165 de API contra PostgreSQL 16). Pruebas de navegador (`apps/app/e2e`) aprobadas en tamaño móvil (390×844) y computador (1366×860). Evidencias en `docs/evidencias/fase-1/` y `docs/evidencias/fase-2/` (animales: registro, pesaje en línea, pesaje sin conexión y sincronización; potreros y lotes: creación, asignación con advertencia de sobrecarga, aforo; movimientos: solicitud sin conexión, aprobación y ejecución; sanidad: registro de lote sin conexión, detalle, restricción en la ficha y protocolos; cría: servicio sin conexión, parto con cría creada, agenda e indicadores; ceba: inicio por lote, clases y promedio, precio de mercado, inicio sin conexión y operario sin información financiera; alimentación: protocolo, asignación, consumo de lote, plan frente a real con costo y GDP, consumo sin conexión y operario sin costos).
+Resultado de la última ejecución: `pnpm test` → **307 pruebas aprobadas, 0 fallidas** (131 de dominio + 176 de API contra PostgreSQL 16). Pruebas de navegador (`apps/app/e2e`) aprobadas en tamaño móvil (390×844) y computador (1366×860). Evidencias en `docs/evidencias/fase-1/` y `docs/evidencias/fase-2/` (animales: registro, pesaje en línea, pesaje sin conexión y sincronización; potreros y lotes: creación, asignación con advertencia de sobrecarga, aforo; movimientos: solicitud sin conexión, aprobación y ejecución; sanidad: registro de lote sin conexión, detalle, restricción en la ficha y protocolos; cría: servicio sin conexión, parto con cría creada, agenda e indicadores; ceba: inicio por lote, clases y promedio, precio de mercado, inicio sin conexión y operario sin información financiera; alimentación: protocolo, asignación, consumo de lote, plan frente a real con costo y GDP, consumo sin conexión y operario sin costos; importación: plantilla, archivo con error sin cambios, conflicto con decisión, animales y pesajes importados, bitácora y operario sin permiso).
 
 | # | Criterio | Estado | Dónde |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Resultado de la última ejecución: `pnpm test` → **286 pruebas aprobadas, 0 f
 | 13 | Informes = tablero | ⏳ Fase 4 | — |
 | 14 | Revocación impide acceso posterior | ✅ Comprobado (rol revocado, persona bloqueada, sesión cerrada, contraseña restablecida) | api/test |
 | 15 | Respaldos restaurables | ✅ Comprobado (cifrado, checksum, base nueva, conteos idénticos) | api/test/respaldo.test.ts |
-| 16 | Importación inválida sin cambios parciales | ⏳ Fase 2 | — |
+| 16 | Importación inválida sin cambios parciales | ✅ Comprobado: una fila con error o un conflicto sin decisión rechaza toda la importación sin escribir nada (también en navegador); la vista previa nunca escribe; la rechazada queda en la bitácora | api/test/importacion, e2e/importacion-web.mjs |
 | 17 | Corrección conserva evidencia | ✅ Comprobado: auditoría solo-inserción; historial de animales inmutable; corregir un pesaje crea un evento nuevo con motivo y conserva el original; corrección de identidad con valores anteriores | api/test/permisos, api/test/animales |
 | 18 | Precisión kg, arrobas, GDP, costos | ✅ Comprobado en dominio y en la API (300 → 345 kg en 90 días = 0,5 kg/día; 345 kg = 27,6 @). Costos y márgenes en Fase 3 | domain/test, api/test/animales |
 | 19 | Funciona en entornos y dispositivos definidos | 🟡 Parcial: web en Chrome (móvil y computador). **Pendiente**: Android/iOS reales o emulador (no disponibles en este entorno) | — |
@@ -80,3 +80,13 @@ Resultado de la última ejecución: `pnpm test` → **286 pruebas aprobadas, 0 f
 - Costo congelado y repartido por animal; advertencia sin bloqueo cuando se supera lo planificado; anulación por autor o dirección; en la base no se reescribe ni se borra.
 - Reintento con el mismo identificador y operación `alimentacion.registrar` sin conexión con la fecha real: un solo registro.
 - Navegador (`e2e/alimentacion-web.mjs`): catálogo con costo, protocolo, asignación al lote, consumo del lote y plan frente a real en el computador; consumo por animal sin conexión y ficha del animal en el celular; operario sin costos ni gestión de protocolos.
+
+## Pruebas específicas — importación (`api/test/importacion.test.ts`, `domain/test/importacion.test.ts`)
+- Encabezados sin importar tildes ni orden; faltantes → plantilla inválida; columnas desconocidas informadas; formato no soportado rechazado.
+- Fechas DD/MM/AAAA, ISO y celdas de Excel; fechas imposibles rechazadas; números con coma decimal; separadores de miles rechazados.
+- Vista previa sin escritura; errores por fila (todos los de cada fila); repetidos en el archivo; lote o raza inexistentes; IDE de otra finca; RFID ya usado.
+- Todo o nada: con errores o sin decisión no se importa nada y queda la bitácora "rechazada".
+- Conflicto de IDE: actualizar (sin tocar historial, con auditoría y motivo) u omitir; pesaje del mismo día: registrar u omitir.
+- Excel real (.xlsx) con raza, peso de ingreso (pesaje) y lote (movimiento al lote); comprado sin IDE.
+- Permisos: veterinario y operario no importan (403); otra cuenta → 404. Repetir con el mismo identificador no duplica. Bitácora solo inserción en la base.
+- Navegador (`e2e/importacion-web.mjs`): plantilla descargada, archivo con error, conflicto decidido, importación de animales y pesajes, bitácora en el celular y operario sin permiso.

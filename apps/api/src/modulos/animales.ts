@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { uuidv7 } from '@ganadera/domain';
 import type { App, Contexto } from '../app';
+import type { Tx } from '../db/pool';
+import type { ContextoFinca } from '../comun/acceso';
 import { usuarioDe } from '../app';
 import { enTransaccion } from '../db/pool';
 import { auditar } from '../comun/auditoria';
@@ -53,6 +55,46 @@ async function validarGenealogia(tx: Parameters<Parameters<typeof enTransaccion>
     const p = (await tx.query('SELECT 1 FROM reproductor_externo WHERE id = $1 AND cuenta_id = $2', [g.padreExternoId, cuentaId])).rows[0];
     if (!p) throw invalido('padre_invalido', 'El toro o semen externo no existe en la cuenta.');
   }
+}
+
+
+export interface EntradaAnimal {
+  id?: string; ide?: string | null; idv?: string | null; rfid?: string | null; nombre?: string | null; sexo: 'M' | 'H';
+  fechaNacimiento?: string | null; fechaNacimientoEstimada: boolean; razaId?: string | null; cruce?: string | null; castrado: boolean;
+  madreId?: string | null; padreId?: string | null; padreExternoId?: string | null; origen: 'nacido' | 'comprado' | 'inventario_inicial';
+  fechaIngreso: string; pesoIngresoKg?: number | null;
+}
+
+/** Alta de un animal con su evento de ingreso, auditoría y pesaje de ingreso (también la usa la importación, §18). */
+export async function crearAnimal(tx: Tx, ctx: ContextoFinca, usuarioId: string, b: EntradaAnimal, motivo?: string) {
+  exigirEscritura(ctx, 'animales');
+  if (!b.ide && b.origen !== 'comprado') throw invalido('ide_obligatorio', 'El IDE es obligatorio. Solo los animales comprados pueden registrarse sin IDE temporalmente.');
+  if (b.sexo === 'H' && b.castrado) throw invalido('castrado_invalido', 'Solo los machos pueden marcarse como castrados.');
+  if (b.fechaNacimiento && b.fechaNacimiento > b.fechaIngreso) throw invalido('cronologia_invalida', 'La fecha de nacimiento no puede ser posterior al ingreso.');
+  if (b.fechaIngreso > new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)) throw invalido('fecha_futura', 'La fecha de ingreso no puede estar en el futuro.');
+  const ideN = b.ide ? await validarIdeDisponible(tx, ctx.cuentaId, b.ide) : null;
+  const rfid = b.rfid ? await validarRfidDisponible(tx, b.rfid) : null;
+  await validarGenealogia(tx, ctx.cuentaId, b);
+  const id = b.id ?? uuidv7();
+  const { rows } = await tx.query(
+    `INSERT INTO animal (id, cuenta_id, finca_id, ide, ide_normalizado, idv, rfid, nombre, sexo, fecha_nacimiento, fecha_nacimiento_estimada,
+       raza_id, cruce, castrado, madre_id, padre_id, padre_externo_id, origen, fecha_ingreso, creado_por)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20) RETURNING *`,
+    [id, ctx.cuentaId, ctx.fincaId, ideN, ideN, b.idv ?? null, rfid, b.nombre ?? null, b.sexo, b.fechaNacimiento ?? null, b.fechaNacimientoEstimada,
+      b.razaId ?? null, b.cruce ?? null, b.castrado, b.madreId ?? null, b.padreId ?? null, b.padreExternoId ?? null, b.origen, b.fechaIngreso, usuarioId]);
+  const ahora = new Date().toISOString();
+  await tx.query(
+    `INSERT INTO evento_animal (id, cuenta_id, finca_id, animal_id, tipo, ocurrido_en, registrado_en, datos, autor_id)
+     VALUES ($1,$2,$3,$4,'alta',$5,$6,$7,$8)`,
+    [uuidv7(), ctx.cuentaId, ctx.fincaId, id, `${b.fechaIngreso}T12:00:00Z`, ahora, JSON.stringify({ origen: b.origen }), usuarioId]);
+  await auditar(tx, { cuentaId: ctx.cuentaId, fincaId: ctx.fincaId, usuarioId, modulo: 'animales', accion: 'registrar_animal', entidad: 'animal', entidadId: id, nuevos: rows[0], motivo });
+  let advertencias: string[] = [];
+  if (b.pesoIngresoKg && ideN) {
+    advertencias = (await registrarPesaje(tx, ctx, usuarioId, { eventoId: uuidv7(), animalId: id, kg: b.pesoIngresoKg, metodo: 'manual', ocurridoEn: `${b.fechaIngreso}T12:00:00Z`, registradoEn: ahora })).advertencias;
+  } else if (b.pesoIngresoKg) {
+    advertencias = ['El peso de ingreso no se registró: complete primero el IDE del animal.'];
+  }
+  return { fila: rows[0], advertencias };
 }
 
 export async function rutasAnimales(app: App, { db }: Contexto) {
@@ -154,34 +196,8 @@ export async function rutasAnimales(app: App, { db }: Contexto) {
     const b = req.body;
     const r = await enTransaccion(db, async (tx) => {
       const ctx = await contextoFinca(tx, usuarioId, req.params.id);
-      exigirEscritura(ctx, 'animales');
-      if (!b.ide && b.origen !== 'comprado') throw invalido('ide_obligatorio', 'El IDE es obligatorio. Solo los animales comprados pueden registrarse sin IDE temporalmente.');
-      if (b.sexo === 'H' && b.castrado) throw invalido('castrado_invalido', 'Solo los machos pueden marcarse como castrados.');
-      if (b.fechaNacimiento && b.fechaNacimiento > b.fechaIngreso) throw invalido('cronologia_invalida', 'La fecha de nacimiento no puede ser posterior al ingreso.');
-      if (b.fechaIngreso > new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)) throw invalido('fecha_futura', 'La fecha de ingreso no puede estar en el futuro.');
-      const ideN = b.ide ? await validarIdeDisponible(tx, ctx.cuentaId, b.ide) : null;
-      const rfid = b.rfid ? await validarRfidDisponible(tx, b.rfid) : null;
-      await validarGenealogia(tx, ctx.cuentaId, b);
-      const id = b.id ?? uuidv7();
-      const { rows } = await tx.query(
-        `INSERT INTO animal (id, cuenta_id, finca_id, ide, ide_normalizado, idv, rfid, nombre, sexo, fecha_nacimiento, fecha_nacimiento_estimada,
-           raza_id, cruce, castrado, madre_id, padre_id, padre_externo_id, origen, fecha_ingreso, creado_por)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20) RETURNING *`,
-        [id, ctx.cuentaId, ctx.fincaId, ideN, ideN, b.idv ?? null, rfid, b.nombre ?? null, b.sexo, b.fechaNacimiento ?? null, b.fechaNacimientoEstimada,
-          b.razaId ?? null, b.cruce ?? null, b.castrado, b.madreId ?? null, b.padreId ?? null, b.padreExternoId ?? null, b.origen, b.fechaIngreso, usuarioId]);
-      const ahora = new Date().toISOString();
-      await tx.query(
-        `INSERT INTO evento_animal (id, cuenta_id, finca_id, animal_id, tipo, ocurrido_en, registrado_en, datos, autor_id)
-         VALUES ($1,$2,$3,$4,'alta',$5,$6,$7,$8)`,
-        [uuidv7(), ctx.cuentaId, ctx.fincaId, id, `${b.fechaIngreso}T12:00:00Z`, ahora, JSON.stringify({ origen: b.origen }), usuarioId]);
-      await auditar(tx, { cuentaId: ctx.cuentaId, fincaId: ctx.fincaId, usuarioId, modulo: 'animales', accion: 'registrar_animal', entidad: 'animal', entidadId: id, nuevos: rows[0] });
-      let advertencias: string[] = [];
-      if (b.pesoIngresoKg && ideN) {
-        advertencias = (await registrarPesaje(tx, ctx, usuarioId, { eventoId: uuidv7(), animalId: id, kg: b.pesoIngresoKg, metodo: 'manual', ocurridoEn: `${b.fechaIngreso}T12:00:00Z`, registradoEn: ahora })).advertencias;
-      } else if (b.pesoIngresoKg) {
-        advertencias = ['El peso de ingreso no se registró: complete primero el IDE del animal.'];
-      }
-      return { fila: rows[0], advertencias, cfg: await configCuenta(tx, ctx.cuentaId) };
+      const { fila, advertencias } = await crearAnimal(tx, ctx, usuarioId, b);
+      return { fila, advertencias, cfg: await configCuenta(tx, ctx.cuentaId) };
     });
     const resumen = await resumenAnimal(db, r.fila, r.cfg);
     return reply.status(201).send({ ...animal(r.fila, resumen), advertencias: r.advertencias });

@@ -5,8 +5,9 @@
 |---|---|
 | 0 · Análisis y planificación | ✅ Completa. Arquitectura aprobada (D-001, D-015) |
 | 1 · Base técnica y seguridad | ✅ Implementada y probada localmente. Pendiente: prueba en dispositivo móvil real |
-| 2 · Operación ganadera | ✱ Casi completa. Los siete módulos operativos ✅ implementados y probados: animales e historial, potreros y lotes, movimientos y cuarentena, sanidad, cría y reproducción, ceba, alimentación y suplementación. Falta: importación desde Excel (aceptación 16). Después: Fase 3 |
-| 3–6 | ⏳ Pendientes |
+| 2 · Operación ganadera | ✅ Completa y probada localmente: animales e historial, potreros y lotes, movimientos y cuarentena, sanidad, cría y reproducción, ceba, alimentación y suplementación, e importación desde Excel o CSV. Pendiente: prueba en un celular real |
+| 3 · Control económico | ⏳ Siguiente: costos, inventarios, compras, ventas, ingresos, márgenes, costo de oportunidad |
+| 4–6 | ⏳ Pendientes |
 
 ## Requisitos pendientes de decisión del propietario
 
@@ -16,6 +17,7 @@
 - D-043 (gestación 283 días y destete a 8 meses) y D-045 (el operario registra el parto y crea la cría): propuestas.
 - D-051 (la venta se registra en el módulo de ventas y cierra el ciclo de ceba): propuesta.
 - D-055 (el operario registra consumo de alimento) y D-059 (costo de alimento congelado, solo finanzas): propuestas.
+- D-062 (importan solo propietario, copropietario, gerente y administrador): propuesta.
 - D-024: un lote por potrero a la vez (propuesta; se aplica salvo indicación contraria).
 - C11: pasarela de pagos (Fase 6). C12: revisión legal Ley 1581/2012 (antes del piloto).
 

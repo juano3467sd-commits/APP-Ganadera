@@ -30,4 +30,4 @@
    - Prueba en un celular real.
 7. **Decisiones:** D-055 a D-061. Quedan como propuesta D-055 (recurso `alimentacion` con escritura para el operario) y D-059 (costo de referencia congelado, solo finanzas).
 8. **Costos de infraestructura:** sin cambios. US$0 en desarrollo local (D-015).
-9. **Siguiente:** con este módulo quedan los siete módulos operativos de la Fase 2. Falta la importación desde Excel con validación previa (aceptación 16) para cerrar la fase; después, Fase 3 (costos, inventarios, compras, ventas e ingresos).
+9. **Siguiente:** con este módulo quedan los siete módulos operativos de la Fase 2. Falta la importación desde Excel (aceptación 16) para cerrar la fase; después, Fase 3 (costos, inventarios, compras, ventas e ingresos).

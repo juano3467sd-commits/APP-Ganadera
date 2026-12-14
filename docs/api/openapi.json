@@ -16629,6 +16629,439 @@
           }
         }
       }
+    },
+    "/api/v1/importaciones/plantilla/{tipo}": {
+      "get": {
+        "tags": [
+          "importacion"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "animales",
+                "pesajes"
+              ]
+            },
+            "in": "path",
+            "name": "tipo",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "nombre": {
+                      "type": "string"
+                    },
+                    "base64": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "nombre",
+                    "base64"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/importaciones/vista-previa": {
+      "post": {
+        "tags": [
+          "importacion"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "animales",
+                      "pesajes"
+                    ]
+                  },
+                  "archivo": {
+                    "type": "object",
+                    "properties": {
+                      "nombre": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "base64": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 10000000
+                      }
+                    },
+                    "required": [
+                      "nombre",
+                      "base64"
+                    ]
+                  }
+                },
+                "required": [
+                  "tipo",
+                  "archivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tipo": {
+                      "type": "string",
+                      "enum": [
+                        "animales",
+                        "pesajes"
+                      ]
+                    },
+                    "archivo": {
+                      "type": "string"
+                    },
+                    "filas": {
+                      "type": "number"
+                    },
+                    "nuevos": {
+                      "type": "number"
+                    },
+                    "conflictos": {
+                      "type": "number"
+                    },
+                    "conErrores": {
+                      "type": "number"
+                    },
+                    "columnasIgnoradas": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "detalle": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "fila": {
+                            "type": "number"
+                          },
+                          "ide": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "estado": {
+                            "type": "string",
+                            "enum": [
+                              "nuevo",
+                              "conflicto",
+                              "error"
+                            ]
+                          },
+                          "errores": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "advertencias": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "existente": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "descripcion": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "descripcion"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "fila",
+                          "ide",
+                          "estado",
+                          "errores",
+                          "advertencias",
+                          "existente"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "tipo",
+                    "archivo",
+                    "filas",
+                    "nuevos",
+                    "conflictos",
+                    "conErrores",
+                    "columnasIgnoradas",
+                    "detalle"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/importaciones": {
+      "post": {
+        "tags": [
+          "importacion"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "operationId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "animales",
+                      "pesajes"
+                    ]
+                  },
+                  "archivo": {
+                    "type": "object",
+                    "properties": {
+                      "nombre": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "base64": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 10000000
+                      }
+                    },
+                    "required": [
+                      "nombre",
+                      "base64"
+                    ]
+                  },
+                  "decisiones": {
+                    "default": [],
+                    "maxItems": 5000,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "fila": {
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 9007199254740991
+                        },
+                        "accion": {
+                          "type": "string",
+                          "enum": [
+                            "actualizar",
+                            "omitir",
+                            "registrar"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "fila",
+                        "accion"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "operationId",
+                  "tipo",
+                  "archivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "creados": {
+                      "type": "number"
+                    },
+                    "actualizados": {
+                      "type": "number"
+                    },
+                    "omitidos": {
+                      "type": "number"
+                    },
+                    "repetida": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "creados",
+                    "actualizados",
+                    "omitidos",
+                    "repetida"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "importacion"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "tipo": {
+                        "type": "string"
+                      },
+                      "archivo": {
+                        "type": "string"
+                      },
+                      "resultado": {
+                        "type": "string"
+                      },
+                      "filas": {
+                        "type": "number"
+                      },
+                      "creados": {
+                        "type": "number"
+                      },
+                      "actualizados": {
+                        "type": "number"
+                      },
+                      "omitidos": {
+                        "type": "number"
+                      },
+                      "errores": {
+                        "type": "number"
+                      },
+                      "usuario": {
+                        "type": "string"
+                      },
+                      "creadoEn": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "tipo",
+                      "archivo",
+                      "resultado",
+                      "filas",
+                      "creados",
+                      "actualizados",
+                      "omitidos",
+                      "errores",
+                      "usuario",
+                      "creadoEn"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "security": [
