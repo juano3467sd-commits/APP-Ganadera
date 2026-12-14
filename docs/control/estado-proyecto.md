@@ -7,7 +7,8 @@
 | 1 · Base técnica y seguridad | ✅ Implementada y probada localmente. Pendiente: prueba en dispositivo móvil real |
 | 2 · Operación ganadera | ✅ Completa y probada localmente: animales e historial, potreros y lotes, movimientos y cuarentena, sanidad, cría y reproducción, ceba, alimentación y suplementación, e importación desde Excel o CSV. Pendiente: prueba en un celular real |
 | 3 · Control económico | ✅ Completa. Inventario de insumos, costos con participación de propietarios, compras y ventas de animales, ingresos adicionales, rentabilidad por lote y sistema y costo de oportunidad, implementados y probados. Siguiente: Fase 4 (tablero, alertas, tareas, informes y exportaciones) |
-| 4–6 | ⏳ Pendientes |
+| 4 · Gestión gerencial | ✅ Completa y probada localmente: tablero, alertas, tareas, informes y exportaciones (Excel, CSV, PDF), auditoría ampliada y calidad de datos. Pendiente: envío programado de informes y correo real (requieren proveedor) |
+| 5–6 | ⏳ Pendientes. Siguiente: Fase 5 (sincronización y validación integral) |
 
 ## Requisitos pendientes de decisión del propietario
 
@@ -23,6 +24,7 @@
 - D-078 (la compra no pasa por aprobación previa; anularla sí) y D-079 (gastos de compra repartidos según el precio; compras como inversión aparte): propuestas.
 - D-082 (venta programada y confirmada; sin corrección de ventas confirmadas por ahora), D-083 (política sanitaria de ventas: retiro a frigorífico bloquea siempre; lo demás con autorización excepcional) y D-084 (margen congelado al confirmar): propuestas.
 - D-086 (ingresos adicionales), D-087 (fórmula del resultado del período; las compras son inversión), D-088 (rentabilidad por lote y sistema) y D-089 (costo de oportunidad con tasa definida por la finca, informativo): propuestas.
+- D-090 a D-107 (tablero, alertas, tareas, informes, auditoría y calidad de datos): propuestas; se aplican salvo indicación contraria.
 - D-024: un lote por potrero a la vez (propuesta; se aplica salvo indicación contraria).
 - C11: pasarela de pagos (Fase 6). C12: revisión legal Ley 1581/2012 (antes del piloto).
 
@@ -31,6 +33,7 @@
 - El bloqueo por inactividad pide contraseña; biometría y PIN pendientes (Fase 5).
 - La descarga incremental (`sync/pull`) aún no existe: en Fase 1 la configuración estructural requiere conexión (aprobado §19); se implementa con los módulos operativos en Fase 2.
 - La aplicación no está desplegada en internet.
+- Alertas y aviso de calidad de 14 días se evalúan al consultar (sin servidor de tareas, D-015); el envío programado de informes está pendiente.
 
 ## Deuda técnica
 - Pruebas unitarias de componentes de interfaz (hoy solo pruebas de navegador de extremo a extremo).

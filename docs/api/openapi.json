@@ -2191,6 +2191,79 @@
         "parameters": [
           {
             "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "desde",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "hasta",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "query",
+            "name": "usuarioId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "in": "query",
+            "name": "modulo",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "in": "query",
+            "name": "accion",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "in": "query",
+            "name": "entidad",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "in": "query",
+            "name": "entidadId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "texto",
+            "required": false
+          },
+          {
+            "schema": {
               "default": 100,
               "type": "integer",
               "minimum": 1,
@@ -2241,7 +2314,18 @@
                         "nullable": true,
                         "type": "string"
                       },
+                      "usuario": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "dispositivo": {
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "modulo": {
+                        "type": "string"
+                      },
+                      "moduloNombre": {
                         "type": "string"
                       },
                       "accion": {
@@ -2259,22 +2343,239 @@
                       "motivo": {
                         "nullable": true,
                         "type": "string"
+                      },
+                      "solicitante": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "aprobador": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "ejecutor": {
+                        "nullable": true,
+                        "type": "string"
                       }
                     },
                     "required": [
                       "id",
                       "ocurridoEn",
                       "usuarioId",
+                      "usuario",
+                      "dispositivo",
                       "modulo",
+                      "moduloNombre",
                       "accion",
                       "entidad",
                       "entidadId",
                       "valoresAnteriores",
                       "valoresNuevos",
-                      "motivo"
+                      "motivo",
+                      "solicitante",
+                      "aprobador",
+                      "ejecutor"
                     ],
                     "additionalProperties": false
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/auditoria/opciones": {
+      "get": {
+        "tags": [
+          "auditoria"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "modulos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "valor": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "valor",
+                          "nombre"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "acciones": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "personas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nombre"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "puedeExportar": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "modulos",
+                    "acciones",
+                    "personas",
+                    "puedeExportar"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/auditoria/exportar": {
+      "post": {
+        "tags": [
+          "auditoria"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "desde": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "hasta": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "usuarioId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "modulo": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "accion": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "entidad": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "entidadId": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "texto": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "formato": {
+                    "type": "string",
+                    "enum": [
+                      "xlsx",
+                      "csv",
+                      "pdf"
+                    ]
+                  }
+                },
+                "required": [
+                  "formato"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "nombre": {
+                      "type": "string"
+                    },
+                    "tipoMime": {
+                      "type": "string"
+                    },
+                    "base64": {
+                      "type": "string"
+                    },
+                    "filas": {
+                      "type": "number"
+                    },
+                    "truncado": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "nombre",
+                    "tipoMime",
+                    "base64",
+                    "filas",
+                    "truncado"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
@@ -21564,6 +21865,2279 @@
                     "capitalCentavos",
                     "ciclos",
                     "limitaciones"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tablero": {
+      "get": {
+        "tags": [
+          "tablero"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "fincas",
+            "required": false,
+            "description": "Identificadores separados por coma; vacío = todas las autorizadas"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "desde",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "hasta",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": "si",
+              "type": "string",
+              "enum": [
+                "si",
+                "no"
+              ]
+            },
+            "in": "query",
+            "name": "comparar",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "desde": {
+                      "type": "string"
+                    },
+                    "hasta": {
+                      "type": "string"
+                    },
+                    "anterior": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "desde": {
+                          "type": "string"
+                        },
+                        "hasta": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "desde",
+                        "hasta"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "fincas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nombre"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "secciones": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "seccion": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "fincas": {
+                            "type": "number"
+                          },
+                          "indicadores": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "clave": {
+                                  "type": "string"
+                                },
+                                "seccion": {
+                                  "type": "string"
+                                },
+                                "titulo": {
+                                  "type": "string"
+                                },
+                                "unidad": {
+                                  "type": "string"
+                                },
+                                "tipo": {
+                                  "type": "string"
+                                },
+                                "valor": {
+                                  "nullable": true,
+                                  "type": "number"
+                                },
+                                "n": {
+                                  "type": "number"
+                                },
+                                "fincas": {
+                                  "type": "number"
+                                },
+                                "limitacion": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "formula": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "ruta": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "anterior": {
+                                  "nullable": true,
+                                  "type": "number"
+                                },
+                                "variacion": {
+                                  "nullable": true,
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "clave",
+                                "seccion",
+                                "titulo",
+                                "unidad",
+                                "tipo",
+                                "valor",
+                                "n",
+                                "fincas",
+                                "limitacion",
+                                "formula",
+                                "ruta",
+                                "anterior",
+                                "variacion"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "seccion",
+                          "nombre",
+                          "fincas",
+                          "indicadores"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "desde",
+                    "hasta",
+                    "anterior",
+                    "fincas",
+                    "secciones"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tablero/preferencias": {
+      "get": {
+        "tags": [
+          "tablero"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "secciones": {
+                      "description": "Secciones visibles, en orden",
+                      "maxItems": 11,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "tareas",
+                          "alertas",
+                          "inventario",
+                          "reproduccion",
+                          "ceba",
+                          "sanidad",
+                          "alimentacion",
+                          "movimientos",
+                          "insumos",
+                          "finanzas",
+                          "calidad"
+                        ]
+                      }
+                    },
+                    "ocultos": {
+                      "description": "Claves de indicadores ocultos",
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 60
+                      }
+                    },
+                    "filtros": {
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "nombre": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60
+                          },
+                          "fincas": {
+                            "maxItems": 200,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            }
+                          },
+                          "periodo": {
+                            "type": "string",
+                            "enum": [
+                              "mes_actual",
+                              "mes_anterior",
+                              "anio_actual",
+                              "ultimos_30",
+                              "ultimos_90"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "nombre",
+                          "fincas",
+                          "periodo"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "filtroPredeterminado": {
+                      "nullable": true,
+                      "type": "string",
+                      "maxLength": 60
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "tablero"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "secciones": {
+                    "description": "Secciones visibles, en orden",
+                    "maxItems": 11,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "tareas",
+                        "alertas",
+                        "inventario",
+                        "reproduccion",
+                        "ceba",
+                        "sanidad",
+                        "alimentacion",
+                        "movimientos",
+                        "insumos",
+                        "finanzas",
+                        "calidad"
+                      ]
+                    }
+                  },
+                  "ocultos": {
+                    "description": "Claves de indicadores ocultos",
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 60
+                    }
+                  },
+                  "filtros": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "nombre": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60
+                        },
+                        "fincas": {
+                          "maxItems": 200,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          }
+                        },
+                        "periodo": {
+                          "type": "string",
+                          "enum": [
+                            "mes_actual",
+                            "mes_anterior",
+                            "anio_actual",
+                            "ultimos_30",
+                            "ultimos_90"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "nombre",
+                        "fincas",
+                        "periodo"
+                      ]
+                    }
+                  },
+                  "filtroPredeterminado": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 60
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "secciones": {
+                      "description": "Secciones visibles, en orden",
+                      "maxItems": 11,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "tareas",
+                          "alertas",
+                          "inventario",
+                          "reproduccion",
+                          "ceba",
+                          "sanidad",
+                          "alimentacion",
+                          "movimientos",
+                          "insumos",
+                          "finanzas",
+                          "calidad"
+                        ]
+                      }
+                    },
+                    "ocultos": {
+                      "description": "Claves de indicadores ocultos",
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 60
+                      }
+                    },
+                    "filtros": {
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "nombre": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60
+                          },
+                          "fincas": {
+                            "maxItems": 200,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            }
+                          },
+                          "periodo": {
+                            "type": "string",
+                            "enum": [
+                              "mes_actual",
+                              "mes_anterior",
+                              "anio_actual",
+                              "ultimos_30",
+                              "ultimos_90"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "nombre",
+                          "fincas",
+                          "periodo"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "filtroPredeterminado": {
+                      "nullable": true,
+                      "type": "string",
+                      "maxLength": 60
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/alertas": {
+      "get": {
+        "tags": [
+          "alertas"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": "abiertas",
+              "type": "string",
+              "enum": [
+                "abiertas",
+                "cerradas"
+              ]
+            },
+            "in": "query",
+            "name": "estado",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "reproduccion",
+                "ceba",
+                "sanidad",
+                "alimentacion",
+                "potreros",
+                "movimientos",
+                "finanzas_inventarios",
+                "tareas",
+                "cambios_sensibles",
+                "calidad_datos"
+              ]
+            },
+            "in": "query",
+            "name": "categoria",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "fincaId": {
+                        "type": "string"
+                      },
+                      "tipo": {
+                        "type": "string"
+                      },
+                      "categoria": {
+                        "type": "string"
+                      },
+                      "prioridad": {
+                        "type": "string"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "detalle": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "ruta": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "animalId": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "loteId": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "destinatario": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "estado": {
+                        "type": "string"
+                      },
+                      "creadaEn": {
+                        "type": "string"
+                      },
+                      "vistaPor": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "atendidaPor": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "cerradaPor": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "cerradaEn": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "cierreMotivo": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "cierreAutomatico": {
+                        "type": "boolean"
+                      },
+                      "puedeGestionar": {
+                        "type": "boolean"
+                      },
+                      "tareaAbierta": {
+                        "nullable": true,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "fincaId",
+                      "tipo",
+                      "categoria",
+                      "prioridad",
+                      "titulo",
+                      "detalle",
+                      "ruta",
+                      "animalId",
+                      "loteId",
+                      "destinatario",
+                      "estado",
+                      "creadaEn",
+                      "vistaPor",
+                      "atendidaPor",
+                      "cerradaPor",
+                      "cerradaEn",
+                      "cierreMotivo",
+                      "cierreAutomatico",
+                      "puedeGestionar",
+                      "tareaAbierta"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/alertas/evaluar": {
+      "post": {
+        "tags": [
+          "alertas"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "creadas": {
+                      "type": "number"
+                    },
+                    "cerradas": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "creadas",
+                    "cerradas"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alertas/{id}/estado": {
+      "post": {
+        "tags": [
+          "alertas"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "vista",
+                      "en_proceso",
+                      "resuelta",
+                      "descartada"
+                    ]
+                  },
+                  "motivo": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "estado"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "fincaId": {
+                      "type": "string"
+                    },
+                    "tipo": {
+                      "type": "string"
+                    },
+                    "categoria": {
+                      "type": "string"
+                    },
+                    "prioridad": {
+                      "type": "string"
+                    },
+                    "titulo": {
+                      "type": "string"
+                    },
+                    "detalle": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "ruta": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "animalId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "loteId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "destinatario": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "estado": {
+                      "type": "string"
+                    },
+                    "creadaEn": {
+                      "type": "string"
+                    },
+                    "vistaPor": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "atendidaPor": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "cerradaPor": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "cerradaEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "cierreMotivo": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "cierreAutomatico": {
+                      "type": "boolean"
+                    },
+                    "puedeGestionar": {
+                      "type": "boolean"
+                    },
+                    "tareaAbierta": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fincaId",
+                    "tipo",
+                    "categoria",
+                    "prioridad",
+                    "titulo",
+                    "detalle",
+                    "ruta",
+                    "animalId",
+                    "loteId",
+                    "destinatario",
+                    "estado",
+                    "creadaEn",
+                    "vistaPor",
+                    "atendidaPor",
+                    "cerradaPor",
+                    "cerradaEn",
+                    "cierreMotivo",
+                    "cierreAutomatico",
+                    "puedeGestionar",
+                    "tareaAbierta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/alertas/configuracion": {
+      "get": {
+        "tags": [
+          "alertas"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string"
+                      },
+                      "nombre": {
+                        "type": "string"
+                      },
+                      "categoria": {
+                        "type": "string"
+                      },
+                      "prioridad": {
+                        "type": "string"
+                      },
+                      "obligatoria": {
+                        "type": "boolean"
+                      },
+                      "activa": {
+                        "type": "boolean"
+                      },
+                      "anticipacionDias": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "anticipacionTexto": {
+                        "nullable": true,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "nombre",
+                      "categoria",
+                      "prioridad",
+                      "obligatoria",
+                      "activa",
+                      "anticipacionDias",
+                      "anticipacionTexto"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/alertas/configuracion/{tipo}": {
+      "put": {
+        "tags": [
+          "alertas"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "activa": {
+                    "type": "boolean"
+                  },
+                  "anticipacionDias": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "activa"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "in": "path",
+            "name": "tipo",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/tareas": {
+      "get": {
+        "tags": [
+          "tareas"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": "abiertas",
+              "type": "string",
+              "enum": [
+                "abiertas",
+                "cerradas"
+              ]
+            },
+            "in": "query",
+            "name": "estado",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "fincaId": {
+                        "type": "string"
+                      },
+                      "titulo": {
+                        "type": "string"
+                      },
+                      "descripcion": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "categoria": {
+                        "type": "string"
+                      },
+                      "prioridad": {
+                        "type": "string"
+                      },
+                      "responsableId": {
+                        "type": "string"
+                      },
+                      "responsable": {
+                        "type": "string"
+                      },
+                      "fechaLimite": {
+                        "type": "string"
+                      },
+                      "vencida": {
+                        "type": "boolean"
+                      },
+                      "alertaId": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "animalId": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "loteId": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "estado": {
+                        "type": "string"
+                      },
+                      "creadaPor": {
+                        "type": "string"
+                      },
+                      "creadaEn": {
+                        "type": "string"
+                      },
+                      "cerradaPor": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "cerradaEn": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "notaCierre": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "puedeCambiar": {
+                        "type": "boolean"
+                      },
+                      "puedeDescartar": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "fincaId",
+                      "titulo",
+                      "descripcion",
+                      "categoria",
+                      "prioridad",
+                      "responsableId",
+                      "responsable",
+                      "fechaLimite",
+                      "vencida",
+                      "alertaId",
+                      "animalId",
+                      "loteId",
+                      "estado",
+                      "creadaPor",
+                      "creadaEn",
+                      "cerradaPor",
+                      "cerradaEn",
+                      "notaCierre",
+                      "puedeCambiar",
+                      "puedeDescartar"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "tareas"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "operationId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "titulo": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200
+                  },
+                  "descripcion": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "prioridad": {
+                    "default": "importante",
+                    "type": "string",
+                    "enum": [
+                      "critica",
+                      "importante",
+                      "informativa"
+                    ]
+                  },
+                  "categoria": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "reproduccion",
+                      "ceba",
+                      "sanidad",
+                      "alimentacion",
+                      "potreros",
+                      "movimientos",
+                      "finanzas_inventarios",
+                      "tareas",
+                      "cambios_sensibles",
+                      "calidad_datos"
+                    ]
+                  },
+                  "responsableId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "fechaLimite": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "alertaId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "animalId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "loteId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "operationId",
+                  "titulo",
+                  "responsableId",
+                  "fechaLimite"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "repetida": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "repetida"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/tareas/responsables": {
+      "get": {
+        "tags": [
+          "tareas"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "nombre": {
+                        "type": "string"
+                      },
+                      "roles": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "nombre",
+                      "roles"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tareas/{id}/estado": {
+      "post": {
+        "tags": [
+          "tareas"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "en_proceso",
+                      "resuelta",
+                      "descartada"
+                    ]
+                  },
+                  "nota": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "estado"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "fincaId": {
+                      "type": "string"
+                    },
+                    "titulo": {
+                      "type": "string"
+                    },
+                    "descripcion": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "categoria": {
+                      "type": "string"
+                    },
+                    "prioridad": {
+                      "type": "string"
+                    },
+                    "responsableId": {
+                      "type": "string"
+                    },
+                    "responsable": {
+                      "type": "string"
+                    },
+                    "fechaLimite": {
+                      "type": "string"
+                    },
+                    "vencida": {
+                      "type": "boolean"
+                    },
+                    "alertaId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "animalId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "loteId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "estado": {
+                      "type": "string"
+                    },
+                    "creadaPor": {
+                      "type": "string"
+                    },
+                    "creadaEn": {
+                      "type": "string"
+                    },
+                    "cerradaPor": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "cerradaEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "notaCierre": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "puedeCambiar": {
+                      "type": "boolean"
+                    },
+                    "puedeDescartar": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fincaId",
+                    "titulo",
+                    "descripcion",
+                    "categoria",
+                    "prioridad",
+                    "responsableId",
+                    "responsable",
+                    "fechaLimite",
+                    "vencida",
+                    "alertaId",
+                    "animalId",
+                    "loteId",
+                    "estado",
+                    "creadaPor",
+                    "creadaEn",
+                    "cerradaPor",
+                    "cerradaEn",
+                    "notaCierre",
+                    "puedeCambiar",
+                    "puedeDescartar"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/informes/tipos": {
+      "get": {
+        "tags": [
+          "informes"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string"
+                      },
+                      "nombre": {
+                        "type": "string"
+                      },
+                      "clase": {
+                        "type": "string"
+                      },
+                      "descripcion": {
+                        "type": "string"
+                      },
+                      "usaPeriodo": {
+                        "type": "boolean"
+                      },
+                      "fincas": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "nombre",
+                      "clase",
+                      "descripcion",
+                      "usaPeriodo",
+                      "fincas"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/informes": {
+      "post": {
+        "tags": [
+          "informes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tipo": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "fincas": {
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "desde": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "hasta": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "formato": {
+                    "type": "string",
+                    "enum": [
+                      "xlsx",
+                      "csv",
+                      "pdf"
+                    ]
+                  }
+                },
+                "required": [
+                  "tipo",
+                  "formato"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "tipo": {
+                      "type": "string"
+                    },
+                    "nombre": {
+                      "type": "string"
+                    },
+                    "fincas": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "desde": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "hasta": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "formato": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "number"
+                    },
+                    "nombreArchivo": {
+                      "type": "string"
+                    },
+                    "tamanoBytes": {
+                      "type": "number"
+                    },
+                    "generadoEn": {
+                      "type": "string"
+                    },
+                    "disponible": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "tipo",
+                    "nombre",
+                    "fincas",
+                    "desde",
+                    "hasta",
+                    "formato",
+                    "version",
+                    "nombreArchivo",
+                    "tamanoBytes",
+                    "generadoEn",
+                    "disponible"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "informes"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "tipo": {
+                        "type": "string"
+                      },
+                      "nombre": {
+                        "type": "string"
+                      },
+                      "fincas": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "desde": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "hasta": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "formato": {
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "number"
+                      },
+                      "nombreArchivo": {
+                        "type": "string"
+                      },
+                      "tamanoBytes": {
+                        "type": "number"
+                      },
+                      "generadoEn": {
+                        "type": "string"
+                      },
+                      "disponible": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "tipo",
+                      "nombre",
+                      "fincas",
+                      "desde",
+                      "hasta",
+                      "formato",
+                      "version",
+                      "nombreArchivo",
+                      "tamanoBytes",
+                      "generadoEn",
+                      "disponible"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/informes/{id}/archivo": {
+      "get": {
+        "tags": [
+          "informes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "nombre": {
+                      "type": "string"
+                    },
+                    "tipoMime": {
+                      "type": "string"
+                    },
+                    "base64": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "nombre",
+                    "tipoMime",
+                    "base64"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/informes/{id}/destinatarios": {
+      "get": {
+        "tags": [
+          "informes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "nombre": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "nombre"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/informes/{id}/enviar": {
+      "post": {
+        "tags": [
+          "informes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "destinatarios": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  }
+                },
+                "required": [
+                  "destinatarios"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enviados": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "enviados"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/calidad": {
+      "get": {
+        "tags": [
+          "calidad"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "indicador": {
+                      "type": "object",
+                      "properties": {
+                        "puntaje": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "nivel": {
+                          "type": "string"
+                        },
+                        "limitadoPorCriticos": {
+                          "type": "boolean"
+                        },
+                        "formula": {
+                          "type": "string"
+                        },
+                        "dimensiones": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "dimension": {
+                                "type": "string"
+                              },
+                              "evaluados": {
+                                "type": "number"
+                              },
+                              "afectados": {
+                                "type": "number"
+                              },
+                              "puntaje": {
+                                "nullable": true,
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "dimension",
+                              "evaluados",
+                              "afectados",
+                              "puntaje"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "conteos": {
+                          "type": "object",
+                          "properties": {
+                            "critica": {
+                              "type": "number"
+                            },
+                            "advertencia": {
+                              "type": "number"
+                            },
+                            "incompleto": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "critica",
+                            "advertencia",
+                            "incompleto"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "puntaje",
+                        "nivel",
+                        "limitadoPorCriticos",
+                        "formula",
+                        "dimensiones",
+                        "conteos"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "hallazgos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "tipo": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "dimension": {
+                            "type": "string"
+                          },
+                          "severidad": {
+                            "type": "string"
+                          },
+                          "entidad": {
+                            "type": "string"
+                          },
+                          "entidadId": {
+                            "type": "string"
+                          },
+                          "titulo": {
+                            "type": "string"
+                          },
+                          "detalle": {
+                            "type": "string"
+                          },
+                          "comoCorregir": {
+                            "type": "string"
+                          },
+                          "ruta": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "tipo",
+                          "nombre",
+                          "dimension",
+                          "severidad",
+                          "entidad",
+                          "entidadId",
+                          "titulo",
+                          "detalle",
+                          "comoCorregir",
+                          "ruta"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "umbrales": {
+                      "type": "object",
+                      "properties": {
+                        "pesoMinKg": {
+                          "type": "number"
+                        },
+                        "pesoMaxKg": {
+                          "type": "number"
+                        },
+                        "gdpMinKgDia": {
+                          "type": "number"
+                        },
+                        "gdpMaxKgDia": {
+                          "type": "number"
+                        },
+                        "edadMaxAnios": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "pesoMinKg",
+                        "pesoMaxKg",
+                        "gdpMinKgDia",
+                        "gdpMaxKgDia",
+                        "edadMaxAnios"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "puedeConfigurar": {
+                      "type": "boolean"
+                    },
+                    "evolucion": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dia": {
+                            "type": "string"
+                          },
+                          "puntaje": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "conteos": {
+                            "type": "object",
+                            "properties": {
+                              "critica": {
+                                "type": "number"
+                              },
+                              "advertencia": {
+                                "type": "number"
+                              },
+                              "incompleto": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "critica",
+                              "advertencia",
+                              "incompleto"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "dia",
+                          "puntaje",
+                          "conteos"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "avisos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "creadoEn": {
+                            "type": "string"
+                          },
+                          "destinatarios": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "creadoEn",
+                          "destinatarios"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "informes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "generadoEn": {
+                            "type": "string"
+                          },
+                          "formato": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "number"
+                          },
+                          "usuario": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "generadoEn",
+                          "formato",
+                          "version",
+                          "usuario"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "indicador",
+                    "hallazgos",
+                    "umbrales",
+                    "puedeConfigurar",
+                    "evolucion",
+                    "avisos",
+                    "informes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/calidad/umbrales": {
+      "put": {
+        "tags": [
+          "calidad"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pesoMinKg": {
+                    "type": "number"
+                  },
+                  "pesoMaxKg": {
+                    "type": "number"
+                  },
+                  "gdpMinKgDia": {
+                    "type": "number"
+                  },
+                  "gdpMaxKgDia": {
+                    "type": "number"
+                  },
+                  "edadMaxAnios": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "pesoMinKg",
+                  "pesoMaxKg",
+                  "gdpMinKgDia",
+                  "gdpMaxKgDia",
+                  "edadMaxAnios"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pesoMinKg": {
+                      "type": "number"
+                    },
+                    "pesoMaxKg": {
+                      "type": "number"
+                    },
+                    "gdpMinKgDia": {
+                      "type": "number"
+                    },
+                    "gdpMaxKgDia": {
+                      "type": "number"
+                    },
+                    "edadMaxAnios": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "pesoMinKg",
+                    "pesoMaxKg",
+                    "gdpMinKgDia",
+                    "gdpMaxKgDia",
+                    "edadMaxAnios"
                   ],
                   "additionalProperties": false
                 }
