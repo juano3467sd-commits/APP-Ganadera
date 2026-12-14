@@ -12,3 +12,4 @@ export * from './ceba';
 export * from './alimentacion';
 export * from './importacion';
 export * from './inventario';
+export * from './costos';

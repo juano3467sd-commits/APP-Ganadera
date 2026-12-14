@@ -17927,6 +17927,894 @@
           }
         }
       }
+    },
+    "/api/v1/fincas/{id}/participacion": {
+      "get": {
+        "tags": [
+          "costos"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "vigente": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "metodo": {
+                          "type": "string"
+                        },
+                        "vigenteDesde": {
+                          "type": "string"
+                        },
+                        "participantes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "nombre": {
+                                "type": "string"
+                              },
+                              "porcentaje": {
+                                "type": "number"
+                              },
+                              "montoCentavos": {
+                                "nullable": true,
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "nombre",
+                              "porcentaje",
+                              "montoCentavos"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "metodo",
+                        "vigenteDesde",
+                        "participantes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "historial": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "vigenteDesde": {
+                            "type": "string"
+                          },
+                          "metodo": {
+                            "type": "string"
+                          },
+                          "motivo": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "autor": {
+                            "type": "string"
+                          },
+                          "participantes": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "vigenteDesde",
+                          "metodo",
+                          "motivo",
+                          "autor",
+                          "participantes"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "vigente",
+                    "historial"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "costos"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "vigenteDesde": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "motivo": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "participantes": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "nombre": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "usuarioId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "porcentaje": {
+                          "nullable": true,
+                          "type": "number",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 100
+                        },
+                        "montoCentavos": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 100000000000000
+                        }
+                      },
+                      "required": [
+                        "nombre"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "vigenteDesde",
+                  "participantes"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "porcentajes": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "porcentajes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/costos": {
+      "post": {
+        "tags": [
+          "costos"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "operationId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "fecha": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "categoria": {
+                    "type": "string",
+                    "enum": [
+                      "mano_obra",
+                      "alimento",
+                      "medicamento",
+                      "vacuna",
+                      "suplemento",
+                      "insumo",
+                      "transporte",
+                      "servicios",
+                      "arrendamiento",
+                      "mantenimiento",
+                      "administracion",
+                      "impuestos",
+                      "otro"
+                    ]
+                  },
+                  "clase": {
+                    "type": "string",
+                    "enum": [
+                      "directo",
+                      "indirecto"
+                    ]
+                  },
+                  "descripcion": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 300
+                  },
+                  "montoCentavos": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 10000000000000
+                  },
+                  "proveedor": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "documento": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "destino": {
+                    "type": "string",
+                    "enum": [
+                      "animal",
+                      "lote",
+                      "potrero",
+                      "finca",
+                      "sistema",
+                      "actividad",
+                      "empresa"
+                    ]
+                  },
+                  "animalId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "loteId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "potreroId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "sistema": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "cria",
+                      "levante",
+                      "ceba",
+                      "mixto",
+                      "otro"
+                    ]
+                  },
+                  "actividad": {
+                    "nullable": true,
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "metodoDistribucion": {
+                    "default": "ninguno",
+                    "type": "string",
+                    "enum": [
+                      "ninguno",
+                      "animales",
+                      "peso",
+                      "manual"
+                    ]
+                  },
+                  "repartoLotes": {
+                    "nullable": true,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "loteId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "porcentaje": {
+                          "type": "number",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 100
+                        }
+                      },
+                      "required": [
+                        "loteId",
+                        "porcentaje"
+                      ]
+                    }
+                  },
+                  "pagadoPorId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "operationId",
+                  "fecha",
+                  "categoria",
+                  "clase",
+                  "descripcion",
+                  "montoCentavos",
+                  "destino"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "animalesRepartidos": {
+                      "type": "number"
+                    },
+                    "advertencias": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "repetida": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "animalesRepartidos",
+                    "advertencias",
+                    "repetida"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "costos"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "desde",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "hasta",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "fecha": {
+                        "type": "string"
+                      },
+                      "categoria": {
+                        "type": "string"
+                      },
+                      "clase": {
+                        "type": "string"
+                      },
+                      "descripcion": {
+                        "type": "string"
+                      },
+                      "montoCentavos": {
+                        "type": "number"
+                      },
+                      "proveedor": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "documento": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "destino": {
+                        "type": "string"
+                      },
+                      "destinoTexto": {
+                        "type": "string"
+                      },
+                      "metodoDistribucion": {
+                        "type": "string"
+                      },
+                      "animalesRepartidos": {
+                        "type": "number"
+                      },
+                      "pagadoPor": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "estado": {
+                        "type": "string"
+                      },
+                      "anulacionMotivo": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "autor": {
+                        "type": "string"
+                      },
+                      "registradoEn": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "fecha",
+                      "categoria",
+                      "clase",
+                      "descripcion",
+                      "montoCentavos",
+                      "proveedor",
+                      "documento",
+                      "destino",
+                      "destinoTexto",
+                      "metodoDistribucion",
+                      "animalesRepartidos",
+                      "pagadoPor",
+                      "estado",
+                      "anulacionMotivo",
+                      "autor",
+                      "registradoEn"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/costos/{id}/anular": {
+      "post": {
+        "tags": [
+          "costos"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/costos/resumen": {
+      "get": {
+        "tags": [
+          "costos"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "desde",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "hasta",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "desde": {
+                      "type": "string"
+                    },
+                    "hasta": {
+                      "type": "string"
+                    },
+                    "totalCentavos": {
+                      "type": "number"
+                    },
+                    "manualCentavos": {
+                      "type": "number"
+                    },
+                    "alimentacionCentavos": {
+                      "type": "number"
+                    },
+                    "sanidadCentavos": {
+                      "type": "number"
+                    },
+                    "directoCentavos": {
+                      "type": "number"
+                    },
+                    "indirectoCentavos": {
+                      "type": "number"
+                    },
+                    "sinRepartirCentavos": {
+                      "type": "number"
+                    },
+                    "porCategoria": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "categoria": {
+                            "type": "string"
+                          },
+                          "centavos": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "categoria",
+                          "centavos"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "porLote": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "loteId": {
+                            "type": "string"
+                          },
+                          "codigo": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "centavos": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "loteId",
+                          "codigo",
+                          "nombre",
+                          "centavos"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "propietarios": {
+                      "nullable": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "porcentaje": {
+                            "type": "number"
+                          },
+                          "parteCentavos": {
+                            "type": "number"
+                          },
+                          "pagadoCentavos": {
+                            "type": "number"
+                          },
+                          "saldoCentavos": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nombre",
+                          "porcentaje",
+                          "parteCentavos",
+                          "pagadoCentavos",
+                          "saldoCentavos"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "limitaciones": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "desde",
+                    "hasta",
+                    "totalCentavos",
+                    "manualCentavos",
+                    "alimentacionCentavos",
+                    "sanidadCentavos",
+                    "directoCentavos",
+                    "indirectoCentavos",
+                    "sinRepartirCentavos",
+                    "porCategoria",
+                    "porLote",
+                    "propietarios",
+                    "limitaciones"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/animales/{id}/costos": {
+      "get": {
+        "tags": [
+          "costos"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "totalCentavos": {
+                      "type": "number"
+                    },
+                    "detalle": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "origen": {
+                            "type": "string"
+                          },
+                          "fecha": {
+                            "type": "string"
+                          },
+                          "descripcion": {
+                            "type": "string"
+                          },
+                          "centavos": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "origen",
+                          "fecha",
+                          "descripcion",
+                          "centavos"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "totalCentavos",
+                    "detalle"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "security": [

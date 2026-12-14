@@ -2,7 +2,7 @@
 
 Aplicación para administrar ganadería bovina (cría y ceba): multiempresa, multifinca, con permisos por finca validados en el servidor y funcionamiento sin conexión en el campo.
 
-**Estado:** Fases 0 y 1 completas; Fase 2 completa (animales, potreros y lotes, movimientos, sanidad, cría, ceba, alimentación e importación desde Excel); Fase 3 en curso (inventario de insumos listo; sigue costos). Probado localmente. **No está publicada en internet.** Ver [estado del proyecto](docs/control/estado-proyecto.md).
+**Estado:** Fases 0 y 1 completas; Fase 2 completa (animales, potreros y lotes, movimientos, sanidad, cría, ceba, alimentación e importación desde Excel); Fase 3 en curso (inventario de insumos y costos listos; siguen compras de animales). Probado localmente. **No está publicada en internet.** Ver [estado del proyecto](docs/control/estado-proyecto.md).
 
 ## Estructura
 
