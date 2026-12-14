@@ -98,6 +98,9 @@ export function rolesAsignables(rolesActor: readonly Rol[], esTitular: boolean):
   if (esTitular || rolesActor.includes('propietario')) {
     return new Set<Rol>(['propietario', 'copropietario', 'gerente', 'administrador', 'veterinario', 'operario', 'invitado']);
   }
+  if (rolesActor.includes('copropietario')) {
+    return new Set<Rol>(['copropietario', 'gerente', 'administrador', 'veterinario', 'operario', 'invitado']);
+  }
   if (rolesActor.includes('gerente')) return new Set<Rol>(['administrador', 'veterinario', 'operario', 'invitado']);
   if (rolesActor.includes('administrador')) return new Set<Rol>(['veterinario', 'operario', 'invitado']);
   return new Set();

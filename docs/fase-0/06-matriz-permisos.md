@@ -31,7 +31,7 @@ Leyenda: **L** leer · **E** crear/editar · **A** aprobar · **X** ejecutar · 
 | Auditoría | L, exportar | — | L | L, exportar (si autorizado) | — | — | — |
 | Planes y suscripción | L E (solo titular principal) | — | L | — | — | — | — |
 
-\* Rol pendiente de confirmar (C6). † Invitado: solo lo que se le conceda explícitamente. ‡ Operario registra actividades asignadas; no edita protocolos. § Operario ejecuta un movimiento solo si ya está aprobado y asignado.
+\* Copropietario (D-007, aprobado 14/12/2026): "es propietario en esa parte". Tiene los mismos permisos que el propietario en las fincas asignadas, salvo archivar fincas, asignar el rol propietario y actuar sobre el titular principal. Su participación porcentual se registra en la Fase 3. La columna de abajo conserva la propuesta inicial solo como referencia histórica: la fuente de verdad es `packages/domain/src/permisos.ts`. † Invitado: solo lo que se le conceda explícitamente. ‡ Operario registra actividades asignadas; no edita protocolos. § Operario ejecuta un movimiento solo si ya está aprobado y asignado.
 
 ## Reglas de combinación de roles (C13 — propuesta)
 1. Los permisos efectivos de una persona en una finca son la **unión** de los permisos de sus roles en **esa** finca (nunca de otra finca).
