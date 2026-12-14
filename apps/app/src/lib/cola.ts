@@ -111,3 +111,14 @@ export async function encolarCeba(usuarioId: string, fincaId: string, animalId: 
   await almacenCola.guardar(op);
   return op;
 }
+
+/** Consumo de alimento offline (§19): lote, selección o animal, con la fecha real del suministro. */
+export async function encolarAlimentacion(usuarioId: string, fincaId: string, datos: Record<string, unknown>, descripcion: string, ocurridoEn = new Date()): Promise<OperacionLocal> {
+  const op: OperacionLocal = {
+    operationId: uuidv7(), usuarioId, tipo: 'alimentacion.registrar', fincaId,
+    ocurridoEn: ocurridoEn.toISOString(), registradoEn: new Date().toISOString(),
+    payload: { id: uuidv7(), ...datos, descripcion }, estado: 'en_cola', intentos: 0,
+  };
+  await almacenCola.guardar(op);
+  return op;
+}

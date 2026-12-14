@@ -1,11 +1,11 @@
 # Pruebas de aceptación (§26) — estado al 14/12/2026
 
-Resultado de la última ejecución: `pnpm test` → **267 pruebas aprobadas, 0 fallidas** (114 de dominio + 153 de API contra PostgreSQL 16). Pruebas de navegador (`apps/app/e2e`) aprobadas en tamaño móvil (390×844) y computador (1366×860). Evidencias en `docs/evidencias/fase-1/` y `docs/evidencias/fase-2/` (animales: registro, pesaje en línea, pesaje sin conexión y sincronización; potreros y lotes: creación, asignación con advertencia de sobrecarga, aforo; movimientos: solicitud sin conexión, aprobación y ejecución; sanidad: registro de lote sin conexión, detalle, restricción en la ficha y protocolos; cría: servicio sin conexión, parto con cría creada, agenda e indicadores; ceba: inicio por lote, clases y promedio, precio de mercado, inicio sin conexión y operario sin información financiera).
+Resultado de la última ejecución: `pnpm test` → **286 pruebas aprobadas, 0 fallidas** (121 de dominio + 165 de API contra PostgreSQL 16). Pruebas de navegador (`apps/app/e2e`) aprobadas en tamaño móvil (390×844) y computador (1366×860). Evidencias en `docs/evidencias/fase-1/` y `docs/evidencias/fase-2/` (animales: registro, pesaje en línea, pesaje sin conexión y sincronización; potreros y lotes: creación, asignación con advertencia de sobrecarga, aforo; movimientos: solicitud sin conexión, aprobación y ejecución; sanidad: registro de lote sin conexión, detalle, restricción en la ficha y protocolos; cría: servicio sin conexión, parto con cría creada, agenda e indicadores; ceba: inicio por lote, clases y promedio, precio de mercado, inicio sin conexión y operario sin información financiera; alimentación: protocolo, asignación, consumo de lote, plan frente a real con costo y GDP, consumo sin conexión y operario sin costos).
 
 | # | Criterio | Estado | Dónde |
 |---|---|---|---|
 | 1 | Sin autorización no se consultan datos de otra finca | ✅ Comprobado | api/test/permisos.test.ts |
-| 2 | Veterinario y operario sin información financiera | ✅ Comprobado (matriz y `/me`; costos de sanidad; precios de compra y de mercado y valor estimado de ceba, también en navegador). Se repetirá en cada endpoint financiero (Fase 3) | domain/test/permisos, api/test/permisos, api/test/sanidad, api/test/ceba, e2e/ceba-web.mjs |
+| 2 | Veterinario y operario sin información financiera | ✅ Comprobado (matriz y `/me`; costos de sanidad; precios de compra y de mercado y valor estimado de ceba, también en navegador). Se repetirá en cada endpoint financiero (Fase 3) | domain/test/permisos, api/test/permisos, api/test/sanidad, api/test/ceba, e2e/ceba-web.mjs, api/test/alimentacion, e2e/alimentacion-web.mjs |
 | 3 | Múltiples roles no obtienen permisos prohibidos | ✅ Comprobado (incluye no escalamiento de roles y no autoaprobación) | ídem |
 | 4 | Permisos correctos en cada finca | ✅ Comprobado | api/test/permisos |
 | 5 | Arete duplicado rechazado | ✅ Comprobado: IDE único por cuenta (D-005), normalizado (espacios/mayúsculas), también entre fincas; otra cuenta puede usarlo; RFID único entre activos sin revelar el dueño | api/test/animales.test.ts |
@@ -71,3 +71,12 @@ Resultado de la última ejecución: `pnpm test` → **267 pruebas aprobadas, 0 f
 - Permisos: veterinario y operario consultan, no inician ni ajustan; otra cuenta → 404; precio de compra, precio de mercado y valor estimado solo con acceso a finanzas; el historial del animal no lleva precios.
 - Un ciclo activo por animal; ajustes con versión (versión vieja → 409) y auditoría; la venta se remite al módulo de ventas; ciclo cerrado inmutable; en la base no se reescribe el ingreso ni se borra nada.
 - Reintento con el mismo identificador (también simultáneo) y operación `ceba.iniciar` sin conexión: un solo ciclo y un solo pesaje.
+
+## Pruebas específicas — alimentación (`api/test/alimentacion.test.ts`, `domain/test/alimentacion.test.ts`)
+- Plan diario según frecuencia; "a voluntad" sin plan; días-animal con cambios de protocolo (la asignación cerrada cuenta hasta el día anterior).
+- Real solo con consumo de animales asignados en esa fecha y de alimentos del protocolo; sin consumo se informa la falta de datos; GDP del período solo con dos pesajes; reparto sin pérdida.
+- Permisos: el operario registra consumo pero no crea alimentos, protocolos ni asignaciones; el veterinario crea alimentos sin costo y protocolos; costos solo con acceso a finanzas; otra cuenta → 404.
+- Cambio de protocolo conserva anterior, nuevo, fecha, motivo y responsable; no se archiva un protocolo en uso; repetir la asignación no duplica.
+- Costo congelado y repartido por animal; advertencia sin bloqueo cuando se supera lo planificado; anulación por autor o dirección; en la base no se reescribe ni se borra.
+- Reintento con el mismo identificador y operación `alimentacion.registrar` sin conexión con la fecha real: un solo registro.
+- Navegador (`e2e/alimentacion-web.mjs`): catálogo con costo, protocolo, asignación al lote, consumo del lote y plan frente a real en el computador; consumo por animal sin conexión y ficha del animal en el celular; operario sin costos ni gestión de protocolos.

@@ -34,7 +34,7 @@ export default function Sincronizacion() {
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Texto negrita>{o.tipo === 'pesaje.registrar' ? `Pesaje: ${String(o.payload.kg)} kg` : o.tipo === 'movimiento.solicitar' ? `Solicitud de movimiento: ${String(o.payload.descripcion ?? '')}`
               : o.tipo === 'sanidad.registrar' ? `Sanidad: ${String(o.payload.descripcion ?? '')}`
-              : o.tipo === 'reproduccion.registrar' ? `Reproducción: ${String(o.payload.descripcion ?? '')}` : o.tipo === 'ceba.iniciar' ? `Ceba: ${String(o.payload.descripcion ?? '')}` : String(o.payload.texto ?? o.tipo)}</Texto>
+              : o.tipo === 'reproduccion.registrar' ? `Reproducción: ${String(o.payload.descripcion ?? '')}` : o.tipo === 'ceba.iniciar' ? `Ceba: ${String(o.payload.descripcion ?? '')}`: o.tipo === 'alimentacion.registrar' ? `Alimentación: ${String(o.payload.descripcion ?? '')}` : String(o.payload.texto ?? o.tipo)}</Texto>
             <Etiqueta>{NOMBRE[o.estado]}</Etiqueta>
           </View>
           <Texto suave>Registrado {fechaDDMMAAAA(o.registradoEn)} · intentos {o.intentos}</Texto>

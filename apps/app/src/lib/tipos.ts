@@ -146,3 +146,23 @@ export interface CebaFinca {
   clases: ClaseGdp[]; hoy: string; precioMercado: PrecioMercado | null; verFinanzas: boolean;
   lotes: { lote: { id: string; codigo: string; nombre: string } | null; resumen: ResumenLoteCeba; animales: CicloCeba[] }[];
 }
+
+// ---------- Alimentación y suplementación (§12) ----------
+export interface Alimento { id: string; nombre: string; tipo: string; unidad: string; costoUnitarioCentavos: number | null; activo: boolean; version: number }
+export interface FilaPlanReal { alimentoId: string; planificado: number | null; real: number; diferencia: number | null; porcentaje: number | null; costoRealCentavos: number | null; limitacion: string | null }
+export interface ProtocoloAlimentario {
+  id: string; nombre: string; sistema: string | null; categorias: string[]; pesoMinKg: number | null; pesoMaxKg: number | null;
+  objetivo: string | null; duracionDias: number | null; condicionesCambio: string | null; observaciones: string | null; activo: boolean; creadoEn: string;
+  items: { numero: number; alimentoId: string; alimento: string; unidad: string; cantidad: number; frecuencia: string; metodo: string; observaciones: string | null }[];
+  animalesVigentes: { id: string; ide: string | null }[];
+  comparacion: { desde: string; hasta: string; diasAnimal: number; filas: FilaPlanReal[]; gdp: { valor: number | null; n: number; total: number; limitacion: string | null } };
+}
+export interface RegistroAlimentacion {
+  id: string; dia: string; ocurridoEn: string; alcance: string; lote: string | null; alimento: string; unidad: string; cantidadTotal: number;
+  animales: number; protocolo: string | null; costoCentavos: number | null; observaciones: string | null; estado: string; anulacionMotivo: string | null; autor: string; autorId: string;
+}
+export interface FichaAlimentacion {
+  actual: { protocoloId: string; protocolo: string; desde: string; motivo: string; autor: string } | null;
+  historial: { protocolo: string; desde: string; hasta: string | null; motivo: string; autor: string }[];
+  consumo30: { alimento: string; unidad: string; cantidad: number; registros: number; costoCentavos: number | null }[];
+}

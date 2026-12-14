@@ -2318,7 +2318,8 @@
                             "movimiento.solicitar",
                             "sanidad.registrar",
                             "reproduccion.registrar",
-                            "ceba.iniciar"
+                            "ceba.iniciar",
+                            "alimentacion.registrar"
                           ]
                         },
                         "fincaId": {
@@ -15181,6 +15182,1445 @@
                   "required": [
                     "bajaMax",
                     "mediaMax"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/alimentos": {
+      "get": {
+        "tags": [
+          "alimentacion"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            },
+            "in": "query",
+            "name": "todos",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "nombre": {
+                        "type": "string"
+                      },
+                      "tipo": {
+                        "type": "string"
+                      },
+                      "unidad": {
+                        "type": "string"
+                      },
+                      "costoUnitarioCentavos": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "activo": {
+                        "type": "boolean"
+                      },
+                      "version": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "nombre",
+                      "tipo",
+                      "unidad",
+                      "costoUnitarioCentavos",
+                      "activo",
+                      "version"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "alimentacion"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "pasto",
+                      "concentrado",
+                      "ensilaje",
+                      "heno",
+                      "sal_mineral",
+                      "suplemento",
+                      "subproducto",
+                      "otro"
+                    ]
+                  },
+                  "unidad": {
+                    "type": "string",
+                    "enum": [
+                      "kg",
+                      "g",
+                      "l"
+                    ]
+                  },
+                  "costoUnitarioCentavos": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000000000
+                  }
+                },
+                "required": [
+                  "nombre",
+                  "tipo",
+                  "unidad"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "nombre": {
+                      "type": "string"
+                    },
+                    "tipo": {
+                      "type": "string"
+                    },
+                    "unidad": {
+                      "type": "string"
+                    },
+                    "costoUnitarioCentavos": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "activo": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nombre",
+                    "tipo",
+                    "unidad",
+                    "costoUnitarioCentavos",
+                    "activo",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/alimentos/{alimentoId}": {
+      "patch": {
+        "tags": [
+          "alimentacion"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "activo": {
+                    "type": "boolean"
+                  },
+                  "costoUnitarioCentavos": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000000000
+                  }
+                },
+                "required": [
+                  "version"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "alimentoId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "nombre": {
+                      "type": "string"
+                    },
+                    "tipo": {
+                      "type": "string"
+                    },
+                    "unidad": {
+                      "type": "string"
+                    },
+                    "costoUnitarioCentavos": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "activo": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nombre",
+                    "tipo",
+                    "unidad",
+                    "costoUnitarioCentavos",
+                    "activo",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/protocolos-alimentarios": {
+      "get": {
+        "tags": [
+          "alimentacion"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "desde",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "hasta",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            },
+            "in": "query",
+            "name": "todos",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "desde": {
+                      "type": "string"
+                    },
+                    "hasta": {
+                      "type": "string"
+                    },
+                    "protocolos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "sistema": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "categorias": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "pesoMinKg": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "pesoMaxKg": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "objetivo": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "duracionDias": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "condicionesCambio": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "observaciones": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "activo": {
+                            "type": "boolean"
+                          },
+                          "creadoEn": {
+                            "type": "string"
+                          },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "numero": {
+                                  "type": "number"
+                                },
+                                "alimentoId": {
+                                  "type": "string"
+                                },
+                                "alimento": {
+                                  "type": "string"
+                                },
+                                "unidad": {
+                                  "type": "string"
+                                },
+                                "cantidad": {
+                                  "type": "number"
+                                },
+                                "frecuencia": {
+                                  "type": "string"
+                                },
+                                "metodo": {
+                                  "type": "string"
+                                },
+                                "observaciones": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "numero",
+                                "alimentoId",
+                                "alimento",
+                                "unidad",
+                                "cantidad",
+                                "frecuencia",
+                                "metodo",
+                                "observaciones"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "animalesVigentes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "ide": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "ide"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "comparacion": {
+                            "type": "object",
+                            "properties": {
+                              "desde": {
+                                "type": "string"
+                              },
+                              "hasta": {
+                                "type": "string"
+                              },
+                              "diasAnimal": {
+                                "type": "number"
+                              },
+                              "filas": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "alimentoId": {
+                                      "type": "string"
+                                    },
+                                    "planificado": {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    "real": {
+                                      "type": "number"
+                                    },
+                                    "diferencia": {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    "porcentaje": {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    "costoRealCentavos": {
+                                      "nullable": true,
+                                      "type": "number"
+                                    },
+                                    "limitacion": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "alimentoId",
+                                    "planificado",
+                                    "real",
+                                    "diferencia",
+                                    "porcentaje",
+                                    "costoRealCentavos",
+                                    "limitacion"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "gdp": {
+                                "type": "object",
+                                "properties": {
+                                  "valor": {
+                                    "nullable": true,
+                                    "type": "number"
+                                  },
+                                  "n": {
+                                    "type": "number"
+                                  },
+                                  "total": {
+                                    "type": "number"
+                                  },
+                                  "limitacion": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "valor",
+                                  "n",
+                                  "total",
+                                  "limitacion"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "desde",
+                              "hasta",
+                              "diasAnimal",
+                              "filas",
+                              "gdp"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nombre",
+                          "sistema",
+                          "categorias",
+                          "pesoMinKg",
+                          "pesoMaxKg",
+                          "objetivo",
+                          "duracionDias",
+                          "condicionesCambio",
+                          "observaciones",
+                          "activo",
+                          "creadoEn",
+                          "items",
+                          "animalesVigentes",
+                          "comparacion"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "desde",
+                    "hasta",
+                    "protocolos"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "alimentacion"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "sistema": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "cria",
+                      "levante",
+                      "ceba",
+                      "mixto",
+                      "otro"
+                    ]
+                  },
+                  "categorias": {
+                    "nullable": true,
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 40
+                    }
+                  },
+                  "pesoMinKg": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 1300
+                  },
+                  "pesoMaxKg": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 1300
+                  },
+                  "objetivo": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "duracionDias": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 730
+                  },
+                  "condicionesCambio": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "items": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "alimentoId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "cantidad": {
+                          "type": "number",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 10000
+                        },
+                        "frecuencia": {
+                          "type": "string",
+                          "enum": [
+                            "diaria",
+                            "dos_diarias",
+                            "interdiaria",
+                            "semanal",
+                            "a_voluntad"
+                          ]
+                        },
+                        "metodo": {
+                          "type": "string",
+                          "enum": [
+                            "comedero",
+                            "saladero",
+                            "racion_mezclada",
+                            "pastoreo",
+                            "otro"
+                          ]
+                        },
+                        "observaciones": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 500
+                        }
+                      },
+                      "required": [
+                        "alimentoId",
+                        "cantidad",
+                        "frecuencia",
+                        "metodo"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "nombre",
+                  "items"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/protocolos-alimentarios/{id}/archivar": {
+      "post": {
+        "tags": [
+          "alimentacion"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/protocolos-alimentarios/{id}/asignar": {
+      "post": {
+        "tags": [
+          "alimentacion"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "alcance": {
+                    "type": "string",
+                    "enum": [
+                      "individual",
+                      "lote",
+                      "seleccion"
+                    ]
+                  },
+                  "animalIds": {
+                    "nullable": true,
+                    "maxItems": 2000,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "loteId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "desde": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "motivo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "alcance",
+                  "desde",
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "asignados": {
+                      "type": "number"
+                    },
+                    "omitidos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "ide": {
+                            "type": "string"
+                          },
+                          "motivo": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "ide",
+                          "motivo"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "asignados",
+                    "omitidos"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/animales/{id}/alimentacion/finalizar": {
+      "post": {
+        "tags": [
+          "alimentacion"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fecha": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "motivo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "fecha",
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/alimentacion": {
+      "post": {
+        "tags": [
+          "alimentacion"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "operationId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "alcance": {
+                    "type": "string",
+                    "enum": [
+                      "individual",
+                      "lote",
+                      "seleccion"
+                    ]
+                  },
+                  "animalIds": {
+                    "nullable": true,
+                    "maxItems": 2000,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "loteId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "alimentoId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "protocoloId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "cantidadTotal": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 10000000
+                  },
+                  "cantidadPorAnimal": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 100000
+                  },
+                  "ocurridoEn": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "alcance",
+                  "alimentoId",
+                  "ocurridoEn"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "animales": {
+                      "type": "number"
+                    },
+                    "cantidadTotal": {
+                      "type": "number"
+                    },
+                    "unidad": {
+                      "type": "string"
+                    },
+                    "advertencias": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "repetida": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "animales",
+                    "cantidadTotal",
+                    "unidad",
+                    "advertencias",
+                    "repetida"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "alimentacion"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "desde",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "hasta",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "dia": {
+                        "type": "string"
+                      },
+                      "ocurridoEn": {
+                        "type": "string"
+                      },
+                      "alcance": {
+                        "type": "string"
+                      },
+                      "lote": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "alimento": {
+                        "type": "string"
+                      },
+                      "unidad": {
+                        "type": "string"
+                      },
+                      "cantidadTotal": {
+                        "type": "number"
+                      },
+                      "animales": {
+                        "type": "number"
+                      },
+                      "protocolo": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "costoCentavos": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "observaciones": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "estado": {
+                        "type": "string"
+                      },
+                      "anulacionMotivo": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "autor": {
+                        "type": "string"
+                      },
+                      "autorId": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "dia",
+                      "ocurridoEn",
+                      "alcance",
+                      "lote",
+                      "alimento",
+                      "unidad",
+                      "cantidadTotal",
+                      "animales",
+                      "protocolo",
+                      "costoCentavos",
+                      "observaciones",
+                      "estado",
+                      "anulacionMotivo",
+                      "autor",
+                      "autorId"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alimentacion/{id}/anular": {
+      "post": {
+        "tags": [
+          "alimentacion"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/animales/{id}/alimentacion": {
+      "get": {
+        "tags": [
+          "alimentacion"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "actual": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "protocoloId": {
+                          "type": "string"
+                        },
+                        "protocolo": {
+                          "type": "string"
+                        },
+                        "desde": {
+                          "type": "string"
+                        },
+                        "motivo": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "protocoloId",
+                        "protocolo",
+                        "desde",
+                        "motivo",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "historial": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "protocolo": {
+                            "type": "string"
+                          },
+                          "desde": {
+                            "type": "string"
+                          },
+                          "hasta": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "motivo": {
+                            "type": "string"
+                          },
+                          "autor": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "protocolo",
+                          "desde",
+                          "hasta",
+                          "motivo",
+                          "autor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "consumo30": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "alimento": {
+                            "type": "string"
+                          },
+                          "unidad": {
+                            "type": "string"
+                          },
+                          "cantidad": {
+                            "type": "number"
+                          },
+                          "registros": {
+                            "type": "number"
+                          },
+                          "costoCentavos": {
+                            "nullable": true,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "alimento",
+                          "unidad",
+                          "cantidad",
+                          "registros",
+                          "costoCentavos"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "actual",
+                    "historial",
+                    "consumo30"
                   ],
                   "additionalProperties": false
                 }

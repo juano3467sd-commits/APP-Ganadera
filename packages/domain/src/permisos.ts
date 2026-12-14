@@ -31,6 +31,7 @@ export const RECURSOS = [
   'protocolos',
   'reproduccion',
   'ceba',
+  'alimentacion',
   'potreros_lotes',
   'movimientos',
   'mortalidad',
@@ -73,6 +74,8 @@ export const MATRIZ: Record<Recurso, Fila> = {
   protocolos: { propietario: [L, E], copropietario: [L, E], gerente: [L, E], administrador: [L, E], veterinario: [L, E], operario: [L] },
   reproduccion: { propietario: [L, E], copropietario: [L, E], gerente: [L, E], administrador: [L, E], veterinario: [L, E], operario: [L, E] },
   ceba: { propietario: [L, E], copropietario: [L, E], gerente: [L, E], administrador: [L, E], veterinario: [L], operario: [L] },
+  // Registro de alimentación y consumo (§12). Los protocolos alimentarios se editan con `protocolos`.
+  alimentacion: { propietario: [L, E], copropietario: [L, E], gerente: [L, E], administrador: [L, E], veterinario: [L, E], operario: [L, E] },
   potreros_lotes: { propietario: [L, E], copropietario: [L, E], gerente: [L, E], administrador: [L, E], veterinario: [L], operario: [L] },
   movimientos: { propietario: [L, E, A, X], copropietario: [L, E, A, X], gerente: [L, E, A, X], administrador: [L, E, A, X], veterinario: [L, E], operario: [L, E, X] },
   mortalidad: { propietario: [L, E, A], copropietario: [L, E, A], gerente: [L, E, A], administrador: [L, E], veterinario: [L, E], operario: [L, E] },
