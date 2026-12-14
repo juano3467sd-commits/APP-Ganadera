@@ -12,5 +12,36 @@ export interface EventoHistorial {
 }
 export interface FichaAnimal extends Animal {
   madre: { id: string; ide: string | null } | null; padre: { id: string; ide: string | null } | null;
-  padreExterno: { id: string; nombre: string; tipo: string } | null; historial: EventoHistorial[];
+  padreExterno: { id: string; nombre: string; tipo: string } | null; ubicacion: Ubicacion | null; historial: EventoHistorial[];
+}
+
+export interface Ubicacion { loteId: string; loteCodigo: string; loteNombre: string; desde: string; potreroId: string | null; potreroCodigo: string | null; potreroNombre: string | null }
+export interface Carga { animales: number; animalesConPeso: number; ugg: number | null; uggParcial: boolean }
+export interface Capacidad { maximo: number; unidad: 'ugg' | 'animales'; actual: number | null; porcentaje: number | null; excede: boolean; limitacion: string | null }
+export interface Rotacion { situacion: 'ocupado' | 'descanso' | 'disponible' | 'mantenimiento' | 'inactivo'; salidaSugerida: string | null; disponibleDesde: string | null; diasEnSituacion: number | null; vencida: boolean; explicacion: string }
+export interface Potrero {
+  id: string; fincaId: string; codigo: string; nombre: string; areaHa: number | null; tipoPasto: string | null;
+  metodoCapacidad: 'ugg_ha' | 'ha_animal' | 'animales' | null; capacidadValor: number | null; diasOcupacion: number | null; diasDescanso: number | null;
+  estado: 'activo' | 'mantenimiento' | 'inactivo'; observaciones: string | null; version: number;
+  loteActual: { id: string; codigo: string; nombre: string; entrada: string } | null;
+  carga: Carga; capacidad: Capacidad | null; capacidadLimitacion: string | null; rotacion: Rotacion;
+  ultimoAforo: { id: string; fecha: string; resultados: ResultadoAforo } | null;
+}
+export interface ResultadoAforo { forrajeVerdeKgM2: number; materiaSecaKgHa: number; ofertaKgMs: number; consumoUggKgMsDia: number; uggDia: number; capacidadUgg: number | null; duracionDias: number | null; advertencias: string[]; uggLote?: number | null; uggLoteParcial?: boolean | null }
+export interface DetallePotrero extends Potrero {
+  ocupaciones: { id: string; loteId: string; loteCodigo: string; entrada: string; salida: string | null; dias: number; animalesEntrada: number; descansoPrevioDias: number | null }[];
+  mantenimientos: { id: string; tipo: string; descripcion: string | null; fechaProgramada: string; fechaRealizada: string | null; responsable: string | null; estado: string; observaciones: string | null; version: number }[];
+  aforos: { id: string; fecha: string; muestrasKg: number[]; areaMarcoM2: number; porcentajeMs: number; porcentajeUtilizacion: number; resultados: ResultadoAforo; observaciones: string | null }[];
+}
+export interface Lote {
+  id: string; fincaId: string; codigo: string; nombre: string; sistema: string; estado: 'activo' | 'cerrado';
+  cerradoEn: string | null; cerradoMotivo: string | null; observaciones: string | null; version: number;
+  potrero: { id: string; codigo: string; nombre: string; entrada: string } | null; carga: Carga; pesoPromedioKg: number | null;
+}
+export interface RelacionLote { loteId: string; codigo: string; tipo: string; ocurridoEn: string }
+export interface DetalleLote extends Lote {
+  animales: { id: string; ide: string | null; idv: string | null; sexo: string; desde: string; ultimoPesoKg: number | null; gdpAcumulada: number | null }[];
+  indicadores: { machos: number; hembras: number; conPeso: number; conGdp: number; gdpPromedio: number | null; gdpLimitacion: string | null };
+  origenes: RelacionLote[]; derivados: RelacionLote[];
+  ocupaciones: { potreroId: string; potreroCodigo: string; entrada: string; salida: string | null }[];
 }

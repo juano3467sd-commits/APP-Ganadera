@@ -4,6 +4,7 @@
  * ni ejecuta movimientos (§7.1, principio 9).
  */
 import { diasEntre, redondear, type ResultadoCalculo } from './ganaderia';
+import { fechaDDMMAAAA } from './formato';
 
 /**
  * Unidad de Gran Ganado (UGG): animal de 450 kg de peso vivo. Es la referencia más usada en Colombia,
@@ -240,7 +241,7 @@ export function sugerirRotacion(e: EntradaRotacion): SugerenciaRotacion {
     const dias = diasEntre(e.ultimaSalida, e.hoy);
     const desde = sumarDias(e.ultimaSalida, e.diasDescanso);
     if (desde > e.hoy) {
-      return { situacion: 'descanso', salidaSugerida: null, disponibleDesde: desde, diasEnSituacion: dias, vencida: false, explicacion: `En descanso: completa ${e.diasDescanso} días el ${desde}.` };
+      return { situacion: 'descanso', salidaSugerida: null, disponibleDesde: desde, diasEnSituacion: dias, vencida: false, explicacion: `En descanso: completa ${e.diasDescanso} días el ${fechaDDMMAAAA(desde)}.` };
     }
     return { situacion: 'disponible', salidaSugerida: null, disponibleDesde: desde, diasEnSituacion: dias, vencida: false, explicacion: `Completó ${e.diasDescanso} días de descanso.` };
   }

@@ -3,7 +3,7 @@
  * desde la ejecución de movimientos aprobados: así la ubicación oficial cambia por un solo camino.
  */
 import {
-  calcularCarga, evaluarCapacidad, sugerirRotacion, uuidv7, type EvaluacionCapacidad, type MetodoCapacidad,
+  calcularCarga, evaluarCapacidad, fechaDDMMAAAA, formatoNumero, sugerirRotacion, uuidv7, type EvaluacionCapacidad, type MetodoCapacidad,
 } from '@ganadera/domain';
 import type { Consultor, Tx } from '../db/pool';
 import { auditar } from '../comun/auditoria';
@@ -97,7 +97,7 @@ export async function ubicarEnLote(tx: Tx, ctx: ContextoFinca, usuarioId: string
     const v = vigentes.get(a.id);
     if (v && v.lote_id === lote.id) throw conflicto('ya_en_lote', `El animal ${a.ide} ya está en el lote ${lote.codigo}.`);
     if (v && Date.parse(p.ocurridoEn) < v.desde.getTime()) {
-      throw invalido('cronologia_invalida', `El animal ${a.ide} entró al lote ${v.lote_codigo} el ${dia(v.desde)}: la nueva fecha no puede ser anterior.`);
+      throw invalido('cronologia_invalida', `El animal ${a.ide} entró al lote ${v.lote_codigo} el ${fechaDDMMAAAA(dia(v.desde))}: la nueva fecha no puede ser anterior.`);
     }
     if (dia(p.ocurridoEn) < dia(a.fecha_ingreso)) throw invalido('cronologia_invalida', `La fecha es anterior al ingreso del animal ${a.ide}.`);
   }
@@ -169,7 +169,7 @@ export async function crearLote(tx: Tx, ctx: ContextoFinca, usuarioId: string, b
 export async function sacarDePotrero(tx: Tx, ctx: ContextoFinca, usuarioId: string, p: { loteId: string; ocurridoEn: string; motivo?: string | null; eventos?: boolean }) {
   const o = await ocupacionVigenteDeLote(tx, p.loteId);
   if (!o) return null;
-  if (Date.parse(p.ocurridoEn) < o.entrada.getTime()) throw invalido('cronologia_invalida', `El lote entró al potrero ${o.potrero_codigo} el ${dia(o.entrada)}: la salida no puede ser anterior.`);
+  if (Date.parse(p.ocurridoEn) < o.entrada.getTime()) throw invalido('cronologia_invalida', `El lote entró al potrero ${o.potrero_codigo} el ${fechaDDMMAAAA(dia(o.entrada))}: la salida no puede ser anterior.`);
   await tx.query('UPDATE ocupacion_potrero SET salida = $2, cerrado_por = $3 WHERE id = $1', [o.id, p.ocurridoEn, usuarioId]);
   if (p.eventos !== false) {
     for (const id of await animalesDeLote(tx, p.loteId)) {
@@ -204,7 +204,7 @@ export async function asignarPotrero(tx: Tx, ctx: ContextoFinca, usuarioId: stri
   let capacidad: EvaluacionCapacidad | null = null;
   if (cap.ok) {
     capacidad = cap.valor;
-    if (cap.valor.excede) advertencias.push(`El lote supera la capacidad del potrero (${cap.valor.actual} de ${cap.valor.maximo} ${cap.valor.unidad === 'ugg' ? 'UGG' : 'animales'}).`);
+    if (cap.valor.excede) advertencias.push(`El lote supera la capacidad del potrero (${formatoNumero(cap.valor.actual ?? 0)} de ${formatoNumero(cap.valor.maximo)} ${cap.valor.unidad === 'ugg' ? 'UGG' : 'animales'}).`);
     if (cap.valor.limitacion) advertencias.push(cap.valor.limitacion);
   } else {
     advertencias.push(`No se pudo validar la capacidad: ${cap.limitacion}`);
@@ -212,7 +212,7 @@ export async function asignarPotrero(tx: Tx, ctx: ContextoFinca, usuarioId: stri
   if (potrero.estado === 'mantenimiento') advertencias.push(`El potrero ${potrero.codigo} está en mantenimiento.`);
   const ultSalida = (await tx.query<{ salida: Date }>('SELECT max(salida) AS salida FROM ocupacion_potrero WHERE potrero_id = $1', [potrero.id])).rows[0]?.salida ?? null;
   const rot = sugerirRotacion({ estado: potrero.estado, entradaActual: null, ultimaSalida: ultSalida ? dia(ultSalida) : null, diasOcupacion: potrero.dias_ocupacion, diasDescanso: potrero.dias_descanso, duracionAforo: null, hoy: dia(p.ocurridoEn) });
-  if (rot.situacion === 'descanso') advertencias.push(`El potrero no ha completado el descanso (disponible desde el ${rot.disponibleDesde}).`);
+  if (rot.situacion === 'descanso') advertencias.push(`El potrero no ha completado el descanso (disponible desde el ${fechaDDMMAAAA(rot.disponibleDesde!)}).`);
   if (ultSalida && Date.parse(p.ocurridoEn) < ultSalida.getTime()) throw invalido('cronologia_invalida', 'La entrada es anterior a la última salida registrada en ese potrero.');
 
   // Las advertencias que comprometen el potrero (sobrecarga, mantenimiento, descanso) exigen confirmación.

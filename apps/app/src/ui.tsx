@@ -60,6 +60,43 @@ export function Etiqueta({ children }: { children: ReactNode }) {
   return <Text style={s.chip}>{children}</Text>;
 }
 
+/** Selector de una opción entre varias (chips grandes, aptos para el dedo). */
+export function Opciones<T extends string>({ etiqueta, opciones, valor, onCambio }: { etiqueta?: string; opciones: readonly { valor: T; texto: string }[]; valor: T | null; onCambio: (v: T) => void }) {
+  return (
+    <View style={{ marginBottom: 12 }}>
+      {etiqueta ? <Text style={s.etiqueta}>{etiqueta}</Text> : null}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }} accessibilityRole="radiogroup">
+        {opciones.map((o) => (
+          <Pressable key={o.valor} onPress={() => onCambio(o.valor)} accessibilityRole="radio" accessibilityState={{ selected: valor === o.valor }}
+            style={[s.opcion, valor === o.valor && s.opcionActiva]}>
+            <Text style={{ color: valor === o.valor ? colores.primarioTexto : colores.primario, fontWeight: '600' }}>{o.texto}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** Casilla de selección para listas (p. ej. animales de un lote). */
+export function Casilla({ marcada, onCambio, children }: { marcada: boolean; onCambio: (v: boolean) => void; children: ReactNode }) {
+  return (
+    <Pressable onPress={() => onCambio(!marcada)} accessibilityRole="checkbox" accessibilityState={{ checked: marcada }} style={s.casillaFila}>
+      <View style={[s.casilla, marcada && s.casillaMarcada]}>{marcada ? <Text style={{ color: '#fff', fontWeight: '700' }}>✓</Text> : null}</View>
+      <View style={{ flex: 1 }}>{children}</View>
+    </Pressable>
+  );
+}
+
+/** Barra de uso (capacidad): verde hasta 100 %, ámbar al exceder. */
+export function Barra({ porcentaje }: { porcentaje: number }) {
+  const p = Math.max(0, Math.min(100, porcentaje));
+  return (
+    <View style={s.barra} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(porcentaje) }}>
+      <View style={{ width: `${p}%`, height: '100%', borderRadius: 4, backgroundColor: porcentaje > 100 ? colores.aviso : colores.primario }} />
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
   pantalla: { padding: 16, paddingBottom: 48, gap: 12 },
   pantallaAncha: { paddingHorizontal: 48, maxWidth: 1200, width: '100%', alignSelf: 'center' },
@@ -75,5 +112,11 @@ const s = StyleSheet.create({
   botonPeligro: { backgroundColor: colores.error },
   botonTexto: { fontSize: 16, fontWeight: '700' },
   mensaje: { borderWidth: 1, borderRadius: 8, padding: 10, fontSize: 14 },
+  opcion: { borderWidth: 1.5, borderColor: colores.primario, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, minHeight: 40, justifyContent: 'center' },
+  opcionActiva: { backgroundColor: colores.primario },
+  casillaFila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#eee', minHeight: 48 },
+  casilla: { width: 26, height: 26, borderRadius: 6, borderWidth: 2, borderColor: colores.primario, alignItems: 'center', justifyContent: 'center' },
+  casillaMarcada: { backgroundColor: colores.primario },
+  barra: { height: 8, backgroundColor: '#E6E9E4', borderRadius: 4, overflow: 'hidden', marginVertical: 6 },
   chip: { backgroundColor: '#E3EFE5', color: colores.primario, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, fontSize: 12, fontWeight: '600', overflow: 'hidden', marginRight: 6, marginBottom: 4 },
 });

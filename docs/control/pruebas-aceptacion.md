@@ -1,6 +1,6 @@
 # Pruebas de aceptación (§26) — estado al 14/12/2026
 
-Resultado de la última ejecución: `pnpm test` → **117 pruebas aprobadas, 0 fallidas** (56 de dominio + 61 de API contra PostgreSQL 16). Pruebas de navegador (`apps/app/e2e`) aprobadas en tamaño móvil (390×844) y computador (1366×860). Evidencias en `docs/evidencias/fase-1/` y `docs/evidencias/fase-2/` (animales: registro, pesaje en línea, pesaje sin conexión y sincronización).
+Resultado de la última ejecución: `pnpm test` → **165 pruebas aprobadas, 0 fallidas** (76 de dominio + 89 de API contra PostgreSQL 16). Pruebas de navegador (`apps/app/e2e`) aprobadas en tamaño móvil (390×844) y computador (1366×860). Evidencias en `docs/evidencias/fase-1/` y `docs/evidencias/fase-2/` (animales: registro, pesaje en línea, pesaje sin conexión y sincronización; potreros y lotes: creación, asignación con advertencia de sobrecarga, aforo).
 
 | # | Criterio | Estado | Dónde |
 |---|---|---|---|
@@ -26,5 +26,16 @@ Resultado de la última ejecución: `pnpm test` → **117 pruebas aprobadas, 0 f
 | 20 | Cambios de suscripción no eliminan registros ni usuarios | 🟡 Parcial: cupos, bloqueo y revocación conservan historia. Planes pagos en Fase 6 | api/test/auth-cupos-sync |
 | 21 | Migraciones preservan datos | ✅ Comprobado (repetición, preservación, detección de cambios, reversión ante error) | api/test/migraciones |
 | 22 | Interfaz móvil y computador con diseños propios | ✅ Comprobado en web (diseño adaptativo). Pendiente dispositivo físico | docs/evidencias/fase-1 |
-| 23 | Indicadores incompletos señalados | ✅ Base en dominio (GDP sin datos suficientes informa la limitación). Indicadores en Fase 4 | domain/test/ganaderia |
+| 23 | Indicadores incompletos señalados | ✅ GDP sin datos suficientes informa la limitación; UGG, peso y GDP promedio de lote y carga de potrero se marcan como parciales cuando faltan pesajes. Indicadores del tablero en Fase 4 | domain/test/ganaderia, domain/test/potreros, api/test/potreros-lotes |
 | 24 | Funciones críticas con pruebas de permisos, errores y recuperación | ✅ Para lo implementado en Fase 1 | — |
+
+## Pruebas específicas — potreros y lotes (`api/test/potreros-lotes.test.ts`, `domain/test/potreros.test.ts`)
+- Permisos: operario y veterinario consultan potreros y lotes pero no los modifican (403); otra cuenta recibe 404.
+- Operación inválida sobre varios animales no deja cambios parciales.
+- Traslado entre lotes cierra la pertenencia anterior; fechas anteriores a la entrada se rechazan.
+- Capacidad: sobrecarga, mantenimiento o descanso incompleto exigen confirmación y quedan auditados; potrero ocupado o inactivo se rechaza.
+- Rotación sugerida (vencida, descanso, disponible) sin ejecutar movimientos.
+- Aforo con mínimo 3 muestras y resultado marcado como estimación.
+- División y fusión conservan la genealogía del lote y la historia de cada animal (solo se agregan eventos).
+- Muerte de un animal lo saca de su lote.
+- La base de datos impide reescribir o borrar intervalos cerrados, lotes y aforos.

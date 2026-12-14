@@ -5,12 +5,13 @@
 |---|---|
 | 0 · Análisis y planificación | ✅ Completa. Arquitectura aprobada (D-001, D-015) |
 | 1 · Base técnica y seguridad | ✅ Implementada y probada localmente. Pendiente: prueba en dispositivo móvil real |
-| 2 · Operación ganadera | ✱ En curso. Módulo 1 (animales e historial) ✅ implementado y probado. Siguiente: potreros y lotes |
+| 2 · Operación ganadera | ✱ En curso. Módulo 1 (animales e historial) ✅ y módulo 2 (potreros y lotes) ✅ implementados y probados. Siguiente: movimientos |
 | 3–6 | ⏳ Pendientes |
 
 ## Requisitos pendientes de decisión del propietario
 
 - C8, C3, C4, C9, C13: propuestas registradas; se aplican salvo indicación contraria.
+- D-024: un lote por potrero a la vez (propuesta; se aplica salvo indicación contraria).
 - C11: pasarela de pagos (Fase 6). C12: revisión legal Ley 1581/2012 (antes del piloto).
 
 ## Problemas conocidos
@@ -21,6 +22,7 @@
 
 ## Deuda técnica
 - Pruebas unitarias de componentes de interfaz (hoy solo pruebas de navegador de extremo a extremo).
+- Los listados de animales y lotes calculan el resumen de cada animal con consultas individuales; optimizar antes de inventarios grandes (Fase 5, rendimiento).
 - Tipado de filas SQL en la API es manual; evaluar generación de tipos desde el esquema.
 - Notificaciones por correo: solo adaptador de consola (desarrollo). Proveedor real requiere cuenta.
 

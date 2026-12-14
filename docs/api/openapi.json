@@ -3470,6 +3470,46 @@
                       ],
                       "additionalProperties": false
                     },
+                    "ubicacion": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "loteId": {
+                          "type": "string"
+                        },
+                        "loteCodigo": {
+                          "type": "string"
+                        },
+                        "loteNombre": {
+                          "type": "string"
+                        },
+                        "desde": {
+                          "type": "string"
+                        },
+                        "potreroId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "potreroCodigo": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "potreroNombre": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "loteId",
+                        "loteCodigo",
+                        "loteNombre",
+                        "desde",
+                        "potreroId",
+                        "potreroCodigo",
+                        "potreroNombre"
+                      ],
+                      "additionalProperties": false
+                    },
                     "historial": {
                       "type": "array",
                       "items": {
@@ -3556,6 +3596,7 @@
                     "madre",
                     "padre",
                     "padreExterno",
+                    "ubicacion",
                     "historial"
                   ],
                   "additionalProperties": false
@@ -4095,6 +4136,3014 @@
                     "ideLongMax",
                     "mesesTernero",
                     "mesesLevante"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/potreros": {
+      "get": {
+        "tags": [
+          "potreros"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            },
+            "in": "query",
+            "name": "incluirInactivos",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "fincaId": {
+                        "type": "string"
+                      },
+                      "codigo": {
+                        "type": "string"
+                      },
+                      "nombre": {
+                        "type": "string"
+                      },
+                      "areaHa": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "tipoPasto": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "metodoCapacidad": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "capacidadValor": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "diasOcupacion": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "diasDescanso": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "estado": {
+                        "type": "string"
+                      },
+                      "observaciones": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "number"
+                      },
+                      "loteActual": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "codigo": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "entrada": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "codigo",
+                          "nombre",
+                          "entrada"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "carga": {
+                        "type": "object",
+                        "properties": {
+                          "animales": {
+                            "type": "number"
+                          },
+                          "animalesConPeso": {
+                            "type": "number"
+                          },
+                          "ugg": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "uggParcial": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "animales",
+                          "animalesConPeso",
+                          "ugg",
+                          "uggParcial"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "capacidad": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "maximo": {
+                            "type": "number"
+                          },
+                          "unidad": {
+                            "type": "string",
+                            "enum": [
+                              "ugg",
+                              "animales"
+                            ]
+                          },
+                          "actual": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "porcentaje": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "excede": {
+                            "type": "boolean"
+                          },
+                          "limitacion": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "maximo",
+                          "unidad",
+                          "actual",
+                          "porcentaje",
+                          "excede",
+                          "limitacion"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "capacidadLimitacion": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "rotacion": {
+                        "type": "object",
+                        "properties": {
+                          "situacion": {
+                            "type": "string"
+                          },
+                          "salidaSugerida": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "disponibleDesde": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "diasEnSituacion": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "vencida": {
+                            "type": "boolean"
+                          },
+                          "explicacion": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "situacion",
+                          "salidaSugerida",
+                          "disponibleDesde",
+                          "diasEnSituacion",
+                          "vencida",
+                          "explicacion"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "ultimoAforo": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "fecha": {
+                            "type": "string"
+                          },
+                          "resultados": {}
+                        },
+                        "required": [
+                          "id",
+                          "fecha",
+                          "resultados"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "fincaId",
+                      "codigo",
+                      "nombre",
+                      "areaHa",
+                      "tipoPasto",
+                      "metodoCapacidad",
+                      "capacidadValor",
+                      "diasOcupacion",
+                      "diasDescanso",
+                      "estado",
+                      "observaciones",
+                      "version",
+                      "loteActual",
+                      "carga",
+                      "capacidad",
+                      "capacidadLimitacion",
+                      "rotacion",
+                      "ultimoAforo"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "potreros"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "codigo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "areaHa": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 100000
+                  },
+                  "tipoPasto": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "metodoCapacidad": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "ugg_ha",
+                      "ha_animal",
+                      "animales"
+                    ]
+                  },
+                  "capacidadValor": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 100000
+                  },
+                  "diasOcupacion": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365
+                  },
+                  "diasDescanso": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "codigo",
+                  "nombre"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "fincaId": {
+                      "type": "string"
+                    },
+                    "codigo": {
+                      "type": "string"
+                    },
+                    "nombre": {
+                      "type": "string"
+                    },
+                    "areaHa": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "tipoPasto": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "metodoCapacidad": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "capacidadValor": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "diasOcupacion": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "diasDescanso": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "estado": {
+                      "type": "string"
+                    },
+                    "observaciones": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "number"
+                    },
+                    "loteActual": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "codigo": {
+                          "type": "string"
+                        },
+                        "nombre": {
+                          "type": "string"
+                        },
+                        "entrada": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "codigo",
+                        "nombre",
+                        "entrada"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "carga": {
+                      "type": "object",
+                      "properties": {
+                        "animales": {
+                          "type": "number"
+                        },
+                        "animalesConPeso": {
+                          "type": "number"
+                        },
+                        "ugg": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "uggParcial": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "animales",
+                        "animalesConPeso",
+                        "ugg",
+                        "uggParcial"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "capacidad": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "maximo": {
+                          "type": "number"
+                        },
+                        "unidad": {
+                          "type": "string",
+                          "enum": [
+                            "ugg",
+                            "animales"
+                          ]
+                        },
+                        "actual": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "porcentaje": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "excede": {
+                          "type": "boolean"
+                        },
+                        "limitacion": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "maximo",
+                        "unidad",
+                        "actual",
+                        "porcentaje",
+                        "excede",
+                        "limitacion"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "capacidadLimitacion": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "rotacion": {
+                      "type": "object",
+                      "properties": {
+                        "situacion": {
+                          "type": "string"
+                        },
+                        "salidaSugerida": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "disponibleDesde": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "diasEnSituacion": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "vencida": {
+                          "type": "boolean"
+                        },
+                        "explicacion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "situacion",
+                        "salidaSugerida",
+                        "disponibleDesde",
+                        "diasEnSituacion",
+                        "vencida",
+                        "explicacion"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "ultimoAforo": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "fecha": {
+                          "type": "string"
+                        },
+                        "resultados": {}
+                      },
+                      "required": [
+                        "id",
+                        "fecha",
+                        "resultados"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fincaId",
+                    "codigo",
+                    "nombre",
+                    "areaHa",
+                    "tipoPasto",
+                    "metodoCapacidad",
+                    "capacidadValor",
+                    "diasOcupacion",
+                    "diasDescanso",
+                    "estado",
+                    "observaciones",
+                    "version",
+                    "loteActual",
+                    "carga",
+                    "capacidad",
+                    "capacidadLimitacion",
+                    "rotacion",
+                    "ultimoAforo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/potreros/{id}": {
+      "patch": {
+        "tags": [
+          "potreros"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "codigo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "areaHa": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 100000
+                  },
+                  "tipoPasto": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "metodoCapacidad": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "ugg_ha",
+                      "ha_animal",
+                      "animales"
+                    ]
+                  },
+                  "capacidadValor": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 100000
+                  },
+                  "diasOcupacion": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365
+                  },
+                  "diasDescanso": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "activo",
+                      "mantenimiento",
+                      "inactivo"
+                    ]
+                  }
+                },
+                "required": [
+                  "version"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "fincaId": {
+                      "type": "string"
+                    },
+                    "codigo": {
+                      "type": "string"
+                    },
+                    "nombre": {
+                      "type": "string"
+                    },
+                    "areaHa": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "tipoPasto": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "metodoCapacidad": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "capacidadValor": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "diasOcupacion": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "diasDescanso": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "estado": {
+                      "type": "string"
+                    },
+                    "observaciones": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "number"
+                    },
+                    "loteActual": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "codigo": {
+                          "type": "string"
+                        },
+                        "nombre": {
+                          "type": "string"
+                        },
+                        "entrada": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "codigo",
+                        "nombre",
+                        "entrada"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "carga": {
+                      "type": "object",
+                      "properties": {
+                        "animales": {
+                          "type": "number"
+                        },
+                        "animalesConPeso": {
+                          "type": "number"
+                        },
+                        "ugg": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "uggParcial": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "animales",
+                        "animalesConPeso",
+                        "ugg",
+                        "uggParcial"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "capacidad": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "maximo": {
+                          "type": "number"
+                        },
+                        "unidad": {
+                          "type": "string",
+                          "enum": [
+                            "ugg",
+                            "animales"
+                          ]
+                        },
+                        "actual": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "porcentaje": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "excede": {
+                          "type": "boolean"
+                        },
+                        "limitacion": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "maximo",
+                        "unidad",
+                        "actual",
+                        "porcentaje",
+                        "excede",
+                        "limitacion"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "capacidadLimitacion": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "rotacion": {
+                      "type": "object",
+                      "properties": {
+                        "situacion": {
+                          "type": "string"
+                        },
+                        "salidaSugerida": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "disponibleDesde": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "diasEnSituacion": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "vencida": {
+                          "type": "boolean"
+                        },
+                        "explicacion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "situacion",
+                        "salidaSugerida",
+                        "disponibleDesde",
+                        "diasEnSituacion",
+                        "vencida",
+                        "explicacion"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "ultimoAforo": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "fecha": {
+                          "type": "string"
+                        },
+                        "resultados": {}
+                      },
+                      "required": [
+                        "id",
+                        "fecha",
+                        "resultados"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fincaId",
+                    "codigo",
+                    "nombre",
+                    "areaHa",
+                    "tipoPasto",
+                    "metodoCapacidad",
+                    "capacidadValor",
+                    "diasOcupacion",
+                    "diasDescanso",
+                    "estado",
+                    "observaciones",
+                    "version",
+                    "loteActual",
+                    "carga",
+                    "capacidad",
+                    "capacidadLimitacion",
+                    "rotacion",
+                    "ultimoAforo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "potreros"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "fincaId": {
+                      "type": "string"
+                    },
+                    "codigo": {
+                      "type": "string"
+                    },
+                    "nombre": {
+                      "type": "string"
+                    },
+                    "areaHa": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "tipoPasto": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "metodoCapacidad": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "capacidadValor": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "diasOcupacion": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "diasDescanso": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "estado": {
+                      "type": "string"
+                    },
+                    "observaciones": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "number"
+                    },
+                    "loteActual": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "codigo": {
+                          "type": "string"
+                        },
+                        "nombre": {
+                          "type": "string"
+                        },
+                        "entrada": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "codigo",
+                        "nombre",
+                        "entrada"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "carga": {
+                      "type": "object",
+                      "properties": {
+                        "animales": {
+                          "type": "number"
+                        },
+                        "animalesConPeso": {
+                          "type": "number"
+                        },
+                        "ugg": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "uggParcial": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "animales",
+                        "animalesConPeso",
+                        "ugg",
+                        "uggParcial"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "capacidad": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "maximo": {
+                          "type": "number"
+                        },
+                        "unidad": {
+                          "type": "string",
+                          "enum": [
+                            "ugg",
+                            "animales"
+                          ]
+                        },
+                        "actual": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "porcentaje": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "excede": {
+                          "type": "boolean"
+                        },
+                        "limitacion": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "maximo",
+                        "unidad",
+                        "actual",
+                        "porcentaje",
+                        "excede",
+                        "limitacion"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "capacidadLimitacion": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "rotacion": {
+                      "type": "object",
+                      "properties": {
+                        "situacion": {
+                          "type": "string"
+                        },
+                        "salidaSugerida": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "disponibleDesde": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "diasEnSituacion": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "vencida": {
+                          "type": "boolean"
+                        },
+                        "explicacion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "situacion",
+                        "salidaSugerida",
+                        "disponibleDesde",
+                        "diasEnSituacion",
+                        "vencida",
+                        "explicacion"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "ultimoAforo": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "fecha": {
+                          "type": "string"
+                        },
+                        "resultados": {}
+                      },
+                      "required": [
+                        "id",
+                        "fecha",
+                        "resultados"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "ocupaciones": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "loteId": {
+                            "type": "string"
+                          },
+                          "loteCodigo": {
+                            "type": "string"
+                          },
+                          "entrada": {
+                            "type": "string"
+                          },
+                          "salida": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "dias": {
+                            "type": "number"
+                          },
+                          "animalesEntrada": {
+                            "type": "number"
+                          },
+                          "descansoPrevioDias": {
+                            "nullable": true,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "loteId",
+                          "loteCodigo",
+                          "entrada",
+                          "salida",
+                          "dias",
+                          "animalesEntrada",
+                          "descansoPrevioDias"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "mantenimientos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "tipo": {
+                            "type": "string"
+                          },
+                          "descripcion": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "fechaProgramada": {
+                            "type": "string"
+                          },
+                          "fechaRealizada": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "responsable": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "estado": {
+                            "type": "string"
+                          },
+                          "observaciones": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "tipo",
+                          "descripcion",
+                          "fechaProgramada",
+                          "fechaRealizada",
+                          "responsable",
+                          "estado",
+                          "observaciones",
+                          "version"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "aforos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "fecha": {
+                            "type": "string"
+                          },
+                          "muestrasKg": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "areaMarcoM2": {
+                            "type": "number"
+                          },
+                          "porcentajeMs": {
+                            "type": "number"
+                          },
+                          "porcentajeUtilizacion": {
+                            "type": "number"
+                          },
+                          "resultados": {},
+                          "observaciones": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "fecha",
+                          "muestrasKg",
+                          "areaMarcoM2",
+                          "porcentajeMs",
+                          "porcentajeUtilizacion",
+                          "resultados",
+                          "observaciones"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fincaId",
+                    "codigo",
+                    "nombre",
+                    "areaHa",
+                    "tipoPasto",
+                    "metodoCapacidad",
+                    "capacidadValor",
+                    "diasOcupacion",
+                    "diasDescanso",
+                    "estado",
+                    "observaciones",
+                    "version",
+                    "loteActual",
+                    "carga",
+                    "capacidad",
+                    "capacidadLimitacion",
+                    "rotacion",
+                    "ultimoAforo",
+                    "ocupaciones",
+                    "mantenimientos",
+                    "aforos"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/potreros/{id}/mantenimientos": {
+      "post": {
+        "tags": [
+          "potreros"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "fumigacion",
+                      "limpieza",
+                      "corte",
+                      "fertilizacion",
+                      "aplicacion",
+                      "otro"
+                    ]
+                  },
+                  "descripcion": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "fechaProgramada": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "responsable": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "estado": {
+                    "default": "programado",
+                    "type": "string",
+                    "enum": [
+                      "programado",
+                      "en_proceso",
+                      "realizado"
+                    ]
+                  },
+                  "fechaRealizada": {
+                    "nullable": true,
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "tipo",
+                  "fechaProgramada"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mantenimientos/{id}": {
+      "patch": {
+        "tags": [
+          "potreros"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "programado",
+                      "en_proceso",
+                      "realizado",
+                      "cancelado"
+                    ]
+                  },
+                  "fechaRealizada": {
+                    "nullable": true,
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "responsable": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "version",
+                  "estado"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "estado": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "estado",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/potreros/{id}/aforos": {
+      "post": {
+        "tags": [
+          "potreros"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fecha": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "muestrasKg": {
+                    "minItems": 3,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  },
+                  "areaMarcoM2": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 100
+                  },
+                  "porcentajeMateriaSeca": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 100
+                  },
+                  "porcentajeUtilizacion": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 100
+                  },
+                  "consumoPorcentajePv": {
+                    "default": 3,
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 10
+                  },
+                  "diasOcupacion": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "fecha",
+                  "muestrasKg",
+                  "areaMarcoM2",
+                  "porcentajeMateriaSeca",
+                  "porcentajeUtilizacion"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "resultados": {},
+                    "nota": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "resultados",
+                    "nota"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/lotes": {
+      "get": {
+        "tags": [
+          "lotes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": "activo",
+              "type": "string",
+              "enum": [
+                "activo",
+                "cerrado",
+                "todos"
+              ]
+            },
+            "in": "query",
+            "name": "estado",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "fincaId": {
+                        "type": "string"
+                      },
+                      "codigo": {
+                        "type": "string"
+                      },
+                      "nombre": {
+                        "type": "string"
+                      },
+                      "sistema": {
+                        "type": "string"
+                      },
+                      "estado": {
+                        "type": "string"
+                      },
+                      "cerradoEn": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "cerradoMotivo": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "observaciones": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "number"
+                      },
+                      "potrero": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "codigo": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "entrada": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "codigo",
+                          "nombre",
+                          "entrada"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "carga": {
+                        "type": "object",
+                        "properties": {
+                          "animales": {
+                            "type": "number"
+                          },
+                          "animalesConPeso": {
+                            "type": "number"
+                          },
+                          "ugg": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "uggParcial": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "animales",
+                          "animalesConPeso",
+                          "ugg",
+                          "uggParcial"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "pesoPromedioKg": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "fincaId",
+                      "codigo",
+                      "nombre",
+                      "sistema",
+                      "estado",
+                      "cerradoEn",
+                      "cerradoMotivo",
+                      "observaciones",
+                      "version",
+                      "potrero",
+                      "carga",
+                      "pesoPromedioKg"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lotes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "codigo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "sistema": {
+                    "type": "string",
+                    "enum": [
+                      "cria",
+                      "levante",
+                      "ceba",
+                      "mixto",
+                      "otro"
+                    ]
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "codigo",
+                  "nombre",
+                  "sistema"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "fincaId": {
+                      "type": "string"
+                    },
+                    "codigo": {
+                      "type": "string"
+                    },
+                    "nombre": {
+                      "type": "string"
+                    },
+                    "sistema": {
+                      "type": "string"
+                    },
+                    "estado": {
+                      "type": "string"
+                    },
+                    "cerradoEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "cerradoMotivo": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "observaciones": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "number"
+                    },
+                    "potrero": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "codigo": {
+                          "type": "string"
+                        },
+                        "nombre": {
+                          "type": "string"
+                        },
+                        "entrada": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "codigo",
+                        "nombre",
+                        "entrada"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "carga": {
+                      "type": "object",
+                      "properties": {
+                        "animales": {
+                          "type": "number"
+                        },
+                        "animalesConPeso": {
+                          "type": "number"
+                        },
+                        "ugg": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "uggParcial": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "animales",
+                        "animalesConPeso",
+                        "ugg",
+                        "uggParcial"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "pesoPromedioKg": {
+                      "nullable": true,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fincaId",
+                    "codigo",
+                    "nombre",
+                    "sistema",
+                    "estado",
+                    "cerradoEn",
+                    "cerradoMotivo",
+                    "observaciones",
+                    "version",
+                    "potrero",
+                    "carga",
+                    "pesoPromedioKg"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lotes/{id}": {
+      "get": {
+        "tags": [
+          "lotes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "fincaId": {
+                      "type": "string"
+                    },
+                    "codigo": {
+                      "type": "string"
+                    },
+                    "nombre": {
+                      "type": "string"
+                    },
+                    "sistema": {
+                      "type": "string"
+                    },
+                    "estado": {
+                      "type": "string"
+                    },
+                    "cerradoEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "cerradoMotivo": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "observaciones": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "number"
+                    },
+                    "potrero": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "codigo": {
+                          "type": "string"
+                        },
+                        "nombre": {
+                          "type": "string"
+                        },
+                        "entrada": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "codigo",
+                        "nombre",
+                        "entrada"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "carga": {
+                      "type": "object",
+                      "properties": {
+                        "animales": {
+                          "type": "number"
+                        },
+                        "animalesConPeso": {
+                          "type": "number"
+                        },
+                        "ugg": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "uggParcial": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "animales",
+                        "animalesConPeso",
+                        "ugg",
+                        "uggParcial"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "pesoPromedioKg": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "animales": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "ide": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "idv": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "sexo": {
+                            "type": "string"
+                          },
+                          "desde": {
+                            "type": "string"
+                          },
+                          "ultimoPesoKg": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "gdpAcumulada": {
+                            "nullable": true,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "ide",
+                          "idv",
+                          "sexo",
+                          "desde",
+                          "ultimoPesoKg",
+                          "gdpAcumulada"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "indicadores": {
+                      "type": "object",
+                      "properties": {
+                        "machos": {
+                          "type": "number"
+                        },
+                        "hembras": {
+                          "type": "number"
+                        },
+                        "conPeso": {
+                          "type": "number"
+                        },
+                        "conGdp": {
+                          "type": "number"
+                        },
+                        "gdpPromedio": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "gdpLimitacion": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "machos",
+                        "hembras",
+                        "conPeso",
+                        "conGdp",
+                        "gdpPromedio",
+                        "gdpLimitacion"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "origenes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "loteId": {
+                            "type": "string"
+                          },
+                          "codigo": {
+                            "type": "string"
+                          },
+                          "tipo": {
+                            "type": "string"
+                          },
+                          "ocurridoEn": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "loteId",
+                          "codigo",
+                          "tipo",
+                          "ocurridoEn"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "derivados": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "loteId": {
+                            "type": "string"
+                          },
+                          "codigo": {
+                            "type": "string"
+                          },
+                          "tipo": {
+                            "type": "string"
+                          },
+                          "ocurridoEn": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "loteId",
+                          "codigo",
+                          "tipo",
+                          "ocurridoEn"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "ocupaciones": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "potreroId": {
+                            "type": "string"
+                          },
+                          "potreroCodigo": {
+                            "type": "string"
+                          },
+                          "entrada": {
+                            "type": "string"
+                          },
+                          "salida": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "potreroId",
+                          "potreroCodigo",
+                          "entrada",
+                          "salida"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fincaId",
+                    "codigo",
+                    "nombre",
+                    "sistema",
+                    "estado",
+                    "cerradoEn",
+                    "cerradoMotivo",
+                    "observaciones",
+                    "version",
+                    "potrero",
+                    "carga",
+                    "pesoPromedioKg",
+                    "animales",
+                    "indicadores",
+                    "origenes",
+                    "derivados",
+                    "ocupaciones"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "lotes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "sistema": {
+                    "type": "string",
+                    "enum": [
+                      "cria",
+                      "levante",
+                      "ceba",
+                      "mixto",
+                      "otro"
+                    ]
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "version"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lotes/{id}/animales": {
+      "post": {
+        "tags": [
+          "lotes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "animalIds": {
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "ocurridoEn": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "motivo": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "animalIds",
+                  "ocurridoEn"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "loteId": {
+                      "type": "string"
+                    },
+                    "animales": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "loteId",
+                    "animales"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lotes/{id}/retirar": {
+      "post": {
+        "tags": [
+          "lotes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "animalIds": {
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "ocurridoEn": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "motivo": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "animalIds",
+                  "ocurridoEn",
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "loteId": {
+                      "type": "string"
+                    },
+                    "animales": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "loteId",
+                    "animales"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lotes/{id}/potrero": {
+      "post": {
+        "tags": [
+          "lotes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "potreroId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "ocurridoEn": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "confirmarAdvertencias": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "motivo": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "potreroId",
+                  "ocurridoEn"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ocupacionId": {
+                      "type": "string"
+                    },
+                    "advertencias": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "capacidad": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "maximo": {
+                          "type": "number"
+                        },
+                        "unidad": {
+                          "type": "string",
+                          "enum": [
+                            "ugg",
+                            "animales"
+                          ]
+                        },
+                        "actual": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "porcentaje": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "excede": {
+                          "type": "boolean"
+                        },
+                        "limitacion": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "maximo",
+                        "unidad",
+                        "actual",
+                        "porcentaje",
+                        "excede",
+                        "limitacion"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "ocupacionId",
+                    "advertencias",
+                    "capacidad"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lotes/{id}/salida-potrero": {
+      "post": {
+        "tags": [
+          "lotes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ocurridoEn": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "motivo": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "ocurridoEn"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "potreroId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "potreroId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lotes/{id}/cerrar": {
+      "post": {
+        "tags": [
+          "lotes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ocurridoEn": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "motivo": {
+                    "default": "vacio",
+                    "type": "string",
+                    "enum": [
+                      "vacio",
+                      "otro"
+                    ]
+                  }
+                },
+                "required": [
+                  "ocurridoEn"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "estado": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "estado"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lotes/{id}/dividir": {
+      "post": {
+        "tags": [
+          "lotes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ocurridoEn": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "motivo": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "nuevos": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "codigo": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 20
+                        },
+                        "nombre": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "sistema": {
+                          "type": "string",
+                          "enum": [
+                            "cria",
+                            "levante",
+                            "ceba",
+                            "mixto",
+                            "otro"
+                          ]
+                        },
+                        "animalIds": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "nombre",
+                        "animalIds"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "ocurridoEn",
+                  "nuevos"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "nuevos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "codigo": {
+                            "type": "string"
+                          },
+                          "animales": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "codigo",
+                          "animales"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "origenCerrado": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "nuevos",
+                    "origenCerrado"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/lotes/fusionar": {
+      "post": {
+        "tags": [
+          "lotes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ocurridoEn": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "motivo": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "origenIds": {
+                    "minItems": 2,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "destinoId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "nuevo": {
+                    "type": "object",
+                    "properties": {
+                      "codigo": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 20
+                      },
+                      "nombre": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "sistema": {
+                        "type": "string",
+                        "enum": [
+                          "cria",
+                          "levante",
+                          "ceba",
+                          "mixto",
+                          "otro"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "codigo",
+                      "nombre",
+                      "sistema"
+                    ]
+                  }
+                },
+                "required": [
+                  "ocurridoEn",
+                  "origenIds"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "destinoId": {
+                      "type": "string"
+                    },
+                    "cerrados": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "animales": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "destinoId",
+                    "cerrados",
+                    "animales"
                   ],
                   "additionalProperties": false
                 }

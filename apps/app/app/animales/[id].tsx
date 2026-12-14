@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useLocalSearchParams } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { fechaDDMMAAAA, formatoNumero, kgAArrobas, redondear } from '@ganadera/domain';
 import { api } from '../../src/lib/api';
@@ -8,7 +8,17 @@ import { encolarPesaje, sincronizar } from '../../src/lib/cola';
 import type { FichaAnimal } from '../../src/lib/tipos';
 import { Boton, Campo, Etiqueta, Mensaje, Pantalla, Tarjeta, Texto, useEsAncho } from '../../src/ui';
 
-const NOMBRE_EVENTO: Record<string, string> = { alta: 'Ingreso', pesaje: 'Pesaje', cambio_estado: 'Cambio de estado', identificacion: 'Identificación', correccion: 'Corrección', observacion: 'Observación' };
+const NOMBRE_EVENTO: Record<string, string> = { alta: 'Ingreso', pesaje: 'Pesaje', cambio_estado: 'Cambio de estado', identificacion: 'Identificación', correccion: 'Corrección', observacion: 'Observación', ubicacion: 'Ubicación' };
+
+function detalleUbicacion(d: Record<string, unknown>): string {
+  switch (d.accion) {
+    case 'ingreso_lote': return `ingresó al lote ${d.loteCodigo}${d.loteAnteriorCodigo ? ` (desde ${d.loteAnteriorCodigo})` : ''}${d.origen === 'division' ? ' por división' : d.origen === 'fusion' ? ' por fusión' : ''}`;
+    case 'salida_lote': return `salió del lote ${d.loteCodigo}`;
+    case 'entrada_potrero': return `entró al potrero ${d.potreroCodigo} con el lote ${d.loteCodigo ?? ''}`.trim();
+    case 'salida_potrero': return `salió del potrero ${d.potreroCodigo}`;
+    default: return '';
+  }
+}
 
 export default function Ficha() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -43,6 +53,9 @@ export default function Ficha() {
             <Texto>Nacimiento: {a.fechaNacimiento ? `${fechaDDMMAAAA(a.fechaNacimiento)}${a.fechaNacimientoEstimada ? ' (estimada)' : ''}` : 'sin registrar'}</Texto>
             <Texto>Ingreso: {fechaDDMMAAAA(a.fechaIngreso)} · {a.origen.replace('_', ' ')}</Texto>
             <Texto>Madre: {a.madre?.ide ?? '—'} · Padre: {a.padre?.ide ?? a.padreExterno?.nombre ?? '—'}</Texto>
+            {a.ubicacion
+              ? <Link href={`/lotes/${a.ubicacion.loteId}`}><Texto negrita>Lote {a.ubicacion.loteCodigo}{a.ubicacion.potreroCodigo ? ` · potrero ${a.ubicacion.potreroCodigo}` : ' · sin potrero'} →</Texto></Link>
+              : <Texto suave>Sin lote asignado.</Texto>}
             {a.estadoMotivo ? <Texto suave>Motivo de estado: {a.estadoMotivo}</Texto> : null}
           </Tarjeta>
           <Tarjeta>
@@ -80,7 +93,7 @@ export default function Ficha() {
             <Texto negrita>Historial</Texto>
             {a.historial.map((h) => (
               <View key={h.id} style={{ borderTopWidth: 1, borderTopColor: '#eee', paddingTop: 8, marginTop: 8, opacity: h.corregido ? 0.5 : 1 }}>
-                <Texto>{NOMBRE_EVENTO[h.tipo] ?? h.tipo}{h.kg !== null ? `: ${formatoNumero(h.kg, 1)} kg` : ''}{h.datos?.anulado ? ': anulado' : ''}{h.corregido ? ' (corregido)' : ''}</Texto>
+                <Texto>{NOMBRE_EVENTO[h.tipo] ?? h.tipo}{h.kg !== null ? `: ${formatoNumero(h.kg, 1)} kg` : ''}{h.datos?.anulado ? ': anulado' : ''}{h.tipo === 'ubicacion' ? `: ${detalleUbicacion(h.datos)}` : ''}{h.corregido ? ' (corregido)' : ''}</Texto>
                 <Texto suave>{fechaDDMMAAAA(h.ocurridoEn)}{h.motivo ? ` · ${h.motivo}` : ''}</Texto>
                 {Array.isArray(h.datos?.advertencias) && (h.datos.advertencias as string[]).map((w) => <Texto key={w} suave>⚠ {w}</Texto>)}
                 {h.kg !== null && !h.corregido && puede(me, a.fincaId, 'pesajes:editar') && (

@@ -65,6 +65,8 @@ export default function DetalleFinca() {
           )}
           {msg && <Mensaje tipo={msg.tipo}>{msg.t}</Mensaje>}
           {puede(me, id, 'animales:leer') && <Link href={`/fincas/${id}/animales`}><Texto negrita>Ver animales →</Texto></Link>}
+          {puede(me, id, 'potreros_lotes:leer') && <Link href={`/fincas/${id}/lotes`}><Texto negrita>Ver lotes →</Texto></Link>}
+          {puede(me, id, 'potreros_lotes:leer') && <Link href={`/fincas/${id}/potreros`}><Texto negrita>Ver potreros →</Texto></Link>}
           {puede(me, id, 'personal:leer') && <Link href={`/fincas/${id}/personal`}><Texto negrita>Ver personal y permisos →</Texto></Link>}
         </View>
         <View style={{ flex: ancho ? 1 : undefined, width: '100%', gap: 12 }}>
