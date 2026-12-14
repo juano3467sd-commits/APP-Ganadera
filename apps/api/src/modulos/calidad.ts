@@ -64,9 +64,11 @@ export async function revisarCalidad(db: Consultor, fincaId: string, incluirFina
   }
 
   // Completitud (animales activos)
-  const activos = await q(`SELECT a.id, a.ide, a.fecha_nacimiento, a.fecha_ingreso, a.raza_id, a.cruce,
-                                  EXISTS (SELECT 1 FROM evento_vigente e JOIN pesaje p ON p.evento_id = e.id WHERE e.animal_id = a.id) AS pesado
-                             FROM animal a WHERE a.finca_id = $1 AND a.estado = 'activo'`);
+  // "Pesado" en una sola pasada (no una subconsulta por animal): con 50.000 animales la diferencia es de segundos.
+  const activos = await q(`WITH act AS (SELECT a.id, a.ide, a.fecha_nacimiento, a.fecha_ingreso, a.raza_id, a.cruce FROM animal a WHERE a.finca_id = $1 AND a.estado = 'activo'),
+                                pesados AS (SELECT DISTINCT p.animal_id FROM pesaje p JOIN act ON act.id = p.animal_id
+                                             WHERE NOT EXISTS (SELECT 1 FROM evento_animal c WHERE c.corrige_evento_id = p.evento_id))
+                           SELECT act.*, (pz.animal_id IS NOT NULL) AS pesado FROM act LEFT JOIN pesados pz ON pz.animal_id = act.id`);
   for (const a of activos) {
     if (!a.ide) add('sin_ide', 'animal', a.id, 'Animal activo sin IDE', `Ingresó el ${ddmm(dia(a.fecha_ingreso)!)}.`, animal(a.id));
     if (!a.fecha_nacimiento) add('sin_fecha_nacimiento', 'animal', a.id, `${nombreAnimal(a.ide)}: sin fecha de nacimiento`, 'Sin ella no se calcula la categoría por edad.', animal(a.id));

@@ -11,6 +11,10 @@ const esquema = z.object({
   JWT_SECRET: z.string().min(32, 'JWT_SECRET debe tener al menos 32 caracteres'),
   APP_URL: z.string().url().default('http://localhost:8081'),
   CORS_ORIGINS: z.string().default('http://localhost:8081,http://localhost:19006'),
+  // Solo detrás de un proxy propio (Render, Nginx): con "si" se toma la IP real de X-Forwarded-For; sin proxy, esa cabecera se puede falsificar para saltar límites.
+  CONFIAR_PROXY: z.enum(['si', 'no']).default('no'),
+  // Solicitudes por minuto por persona (o por IP sin sesión) en toda la API; el ingreso tiene su propio límite más estricto.
+  LIMITE_POR_MINUTO: z.coerce.number().int().min(60).default(1200),
 });
 
 export type Config = z.infer<typeof esquema>;

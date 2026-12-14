@@ -10,7 +10,7 @@ import { conflicto, invalido, noEncontrado, prohibido } from '../comun/errores';
 import { contextoCuenta, contextoFinca, exigir, exigirDirectivoCuenta, exigirEscritura } from '../comun/acceso';
 import { puede } from '@ganadera/domain';
 import {
-  animalDeFinca, configCuenta, exigirApto, registrarPesaje, resumenAnimal, validarIdeDisponible, validarRfidDisponible,
+  animalDeFinca, configCuenta, exigirApto, registrarPesaje, resumenAnimal, resumenesAnimales, validarIdeDisponible, validarRfidDisponible,
 } from './animales-servicio';
 import { cerrarPertenencia } from './potreros-servicio';
 import { aplicarEdicionAnimal, aplicarEstado, aplicarIdentidad, validarGenealogia } from './animales-cambios';
@@ -143,7 +143,10 @@ export async function rutasAnimales(app: App, { db }: Contexto) {
   app.get('/fincas/:id/animales', {
     schema: {
       tags: ['animales'], params: z.object({ id: uuid }),
-      querystring: z.object({ estado: z.enum(['activo', 'vendido', 'muerto', 'descartado', 'trasladado', 'otro', 'todos']).default('activo'), buscar: z.string().max(40).optional() }),
+      querystring: z.object({
+        estado: z.enum(['activo', 'vendido', 'muerto', 'descartado', 'trasladado', 'otro', 'todos']).default('activo'), buscar: z.string().max(40).optional(),
+        despuesDe: z.string().max(40).optional().describe('Página siguiente: IDE normalizado del último animal recibido (las páginas son de 1.000, en orden de IDE)'),
+      }),
       response: { 200: z.array(AnimalSalida) },
     },
   }, async (req) => {
@@ -154,8 +157,26 @@ export async function rutasAnimales(app: App, { db }: Contexto) {
     const { rows } = await db.query(
       `SELECT * FROM animal WHERE finca_id = $1 AND ($2 = 'todos' OR estado = $2)
          AND ($3::text IS NULL OR ide_normalizado LIKE $3 OR upper(idv) LIKE $3 OR rfid LIKE $3 OR upper(nombre) LIKE $3)
-       ORDER BY ide_normalizado NULLS FIRST LIMIT 1000`, [ctx.fincaId, req.query.estado, b]);
-    return Promise.all(rows.map(async (a) => animal(a, await resumenAnimal(db, a, cfg))));
+         AND ($4::text IS NULL OR ide_normalizado > $4)
+       ORDER BY ide_normalizado NULLS FIRST LIMIT 1000`, [ctx.fincaId, req.query.estado, b, req.query.despuesDe ?? null]);
+    const resumenes = await resumenesAnimales(db, rows, cfg);
+    return rows.map((a, i) => animal(a, resumenes[i]!));
+  });
+
+  app.get('/fincas/:id/animales/conteo', {
+    schema: {
+      tags: ['animales'], params: z.object({ id: uuid }),
+      querystring: z.object({ estado: z.enum(['activo', 'vendido', 'muerto', 'descartado', 'trasladado', 'otro', 'todos']).default('activo'), buscar: z.string().max(40).optional() }),
+      response: { 200: z.object({ total: z.number() }) },
+    },
+  }, async (req) => {
+    const ctx = await contextoFinca(db, usuarioDe(req).usuarioId, req.params.id);
+    exigir(ctx, 'animales', 'leer');
+    const b = req.query.buscar ? `%${req.query.buscar.replace(/\s+/g, '').toUpperCase()}%` : null;
+    const { rows } = await db.query(
+      `SELECT count(*)::int AS n FROM animal WHERE finca_id = $1 AND ($2 = 'todos' OR estado = $2)
+         AND ($3::text IS NULL OR ide_normalizado LIKE $3 OR upper(idv) LIKE $3 OR rfid LIKE $3 OR upper(nombre) LIKE $3)`, [ctx.fincaId, req.query.estado, b]);
+    return { total: rows[0].n };
   });
 
   app.post('/fincas/:id/animales', {

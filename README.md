@@ -70,6 +70,30 @@ node e2e/servir.mjs dist &          # sirve la app en http://localhost:8081
 node e2e/flujo-web.mjs && node e2e/offline-web.mjs && node e2e/animales-web.mjs
 ```
 
+Prueba de rendimiento y concurrencia (crea una base aislada y la borra al terminar; unos 4 minutos con 50.000 animales):
+
+```bash
+pnpm --filter @ganadera/api rendimiento                 # 50.000 animales
+ANIMALES=5000 pnpm --filter @ganadera/api rendimiento   # versión corta
+```
+
+## Versión de demostración (sin servidor, para abrir dentro de Claude)
+
+Datos ficticios en una base aparte, capturados pantalla por pantalla; los cambios no se guardan (D-112).
+
+```bash
+# base ganadera_demo con su API en el puerto 3001, luego:
+PORT=3001 pnpm --filter @ganadera/api seed
+API_URL=http://localhost:3001 pnpm --filter @ganadera/api exec tsx scripts/poblar-demo.ts
+cd apps/app && EXPO_OFFLINE=1 EXPO_PUBLIC_API_URL=https://demo.invalid npx expo export --platform web --output-dir dist-demo
+PUERTO=8082 node e2e/servir.mjs dist-demo &   # API en 3001 con CORS_ORIGINS=http://localhost:8082
+node demo/capturar.mjs && node demo/empaquetar.mjs dist-demo /tmp/demo-datos.json dist-artefacto
+```
+
+## Variables de la API (además de las de `.env.example`)
+- `CONFIAR_PROXY=si` solo detrás de un proxy propio (Render, Nginx); sin proxy, déjela en `no`.
+- `LIMITE_POR_MINUTO`: solicitudes por minuto por persona (1.200 por defecto).
+
 ## Documentación
 - Análisis y planificación: [docs/fase-0](docs/fase-0)
 - Decisiones: [registro-decisiones.md](docs/control/registro-decisiones.md)
@@ -77,8 +101,9 @@ node e2e/flujo-web.mjs && node e2e/offline-web.mjs && node e2e/animales-web.mjs
 - Despliegue: [docs/operacion/despliegue.md](docs/operacion/despliegue.md)
 - Respaldos y recuperación: [docs/operacion/respaldos.md](docs/operacion/respaldos.md)
 - Actualización de versiones: [docs/operacion/actualizacion.md](docs/operacion/actualizacion.md)
-- Informe de la Fase 1: [docs/control/informe-fase-1.md](docs/control/informe-fase-1.md)
+- Informes de fase: [docs/control](docs/control) (`informe-fase-1.md` a `informe-fase-5.md`)
 
 ## Seguridad
 - Nunca suba `.env` ni credenciales: `.gitignore` los excluye y la CI ejecuta escaneo de secretos (gitleaks).
 - Los permisos se validan en el servidor en cada solicitud. La interfaz solo oculta opciones.
+- Límite de solicitudes por persona y cabeceras de seguridad en todas las respuestas; la documentación interactiva no se publica en producción (D-114).

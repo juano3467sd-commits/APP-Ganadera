@@ -68,14 +68,31 @@ export async function construirApp(deps: Dependencias): Promise<App> {
       // Logs técnicos sin datos sensibles (§3.1).
       redact: ['req.headers.authorization', 'req.body.contrasena', 'req.body.nuevaContrasena', 'req.body.refreshToken', 'req.body.token'],
     },
-    trustProxy: true,
+    trustProxy: deps.config.CONFIAR_PROXY === 'si',
   }).withTypeProvider<ZodTypeProvider>();
 
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
   await app.register(cors, { origin: deps.config.CORS_ORIGINS.split(',').map((s) => s.trim()), methods: ['GET', 'HEAD', 'POST', 'PATCH', 'PUT'], credentials: false });
-  await app.register(rateLimit, { global: false, allowList: () => deps.config.NODE_ENV === 'test' });
+  // Límite general por persona (clave: el sujeto del token, sin verificarlo aquí; sin token, la IP). Frena abusos y scripts desbocados.
+  await app.register(rateLimit, {
+    global: true, max: deps.config.LIMITE_POR_MINUTO ?? 1200, timeWindow: '1 minute', allowList: () => deps.config.NODE_ENV === 'test',
+    keyGenerator: (req) => {
+      const h = req.headers.authorization;
+      if (h?.startsWith('Bearer ')) { try { return `u:${JSON.parse(Buffer.from(h.slice(7).split('.')[1] ?? '', 'base64url').toString()).sub}`; } catch { /* token ilegible: por IP */ } }
+      return `ip:${req.ip}`;
+    },
+  });
+  // Cabeceras de seguridad: la API solo entrega JSON (y archivos de informes), nunca páginas para incrustar.
+  app.addHook('onSend', async (req, reply) => {
+    reply.header('x-content-type-options', 'nosniff');
+    reply.header('x-frame-options', 'DENY');
+    reply.header('referrer-policy', 'no-referrer');
+    if (!req.url.startsWith('/docs')) reply.header('content-security-policy', "default-src 'none'; frame-ancestors 'none'");
+    if (req.headers.authorization) reply.header('cache-control', 'no-store');
+    if (deps.config.NODE_ENV === 'production') reply.header('strict-transport-security', 'max-age=31536000; includeSubDomains');
+  });
   await app.register(swagger, {
     openapi: {
       info: { title: 'Aplicación Ganadera API', version: '1.0.0', description: 'API v1. Todos los permisos se validan en el servidor por finca.' },
@@ -84,7 +101,8 @@ export async function construirApp(deps: Dependencias): Promise<App> {
     },
     transform: jsonSchemaTransform,
   });
-  await app.register(swaggerUi, { routePrefix: '/docs' });
+  // La documentación interactiva no se publica en producción (el contrato queda en docs/api/openapi.json).
+  if (deps.config.NODE_ENV !== 'production') await app.register(swaggerUi, { routePrefix: '/docs' });
 
   const tokens = new Tokens(deps.config.JWT_SECRET);
   const auth = new ServicioAuth(deps.db, tokens, deps.correo, deps.config.APP_URL);

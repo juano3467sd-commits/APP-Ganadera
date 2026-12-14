@@ -19,7 +19,7 @@ import { auditar } from '../comun/auditoria';
 import { invalido, noEncontrado, prohibido } from '../comun/errores';
 import { contextoFinca } from '../comun/acceso';
 import { calcularTablero, fincasAutorizadas, periodoPorDefecto, type TableroCalculado } from './tablero';
-import { configCuenta, resumenAnimal } from './animales-servicio';
+import { configCuenta, resumenAnimal, resumenesAnimales } from './animales-servicio';
 import { revisarCalidad } from './calidad';
 
 const uuid = z.string().uuid();
@@ -102,9 +102,15 @@ async function modeloInforme(db: Db, usuarioId: string, tipo: string, fincaIds: 
          LEFT JOIN raza r ON r.id = a.raza_id WHERE a.finca_id = ANY($1::uuid[]) AND a.estado = 'activo' ORDER BY a.finca_id, a.ide_normalizado NULLS LAST LIMIT $2`, [fincaIds, MAX_FILAS + 1])).rows;
     const cfgs = new Map<string, Awaited<ReturnType<typeof configCuenta>>>();
     const out: (string | number | null)[][] = [];
-    for (const a of filas.slice(0, MAX_FILAS)) {
-      if (!cfgs.has(a.cuenta_id)) cfgs.set(a.cuenta_id, await configCuenta(db, a.cuenta_id));
-      const r = await resumenAnimal(db, a, cfgs.get(a.cuenta_id)!);
+    const visibles = filas.slice(0, MAX_FILAS);
+    for (const c of new Set(visibles.map((a) => a.cuenta_id as string))) cfgs.set(c, await configCuenta(db, c));
+    const resumenes = new Map<string, Awaited<ReturnType<typeof resumenAnimal>>>();
+    for (const [c, cfg] of cfgs) {
+      const deCuenta = visibles.filter((a) => a.cuenta_id === c);
+      (await resumenesAnimales(db, deCuenta, cfg)).forEach((r, i) => resumenes.set(deCuenta[i]!.id, r));
+    }
+    for (const a of visibles) {
+      const r = resumenes.get(a.id)!;
       out.push([finca(a.finca_id), a.ide, a.idv, a.sexo === 'H' ? 'Hembra' : 'Macho', r.categoriaNombre, a.raza ?? a.cruce, dia(a.fecha_nacimiento), a.lote, r.ultimoPeso?.kg ?? null, r.ultimoPeso?.arrobas ?? null, r.ultimoPeso?.fecha ?? null, r.gdp?.acumulada ?? null]);
     }
     return { ...base, tablas: [{ titulo: 'Animales activos', columnas: [

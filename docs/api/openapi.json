@@ -2620,7 +2620,10 @@
                             "sanidad.registrar",
                             "reproduccion.registrar",
                             "ceba.iniciar",
-                            "alimentacion.registrar"
+                            "alimentacion.registrar",
+                            "animal.editar",
+                            "animal.identidad",
+                            "animal.estado"
                           ]
                         },
                         "fincaId": {
@@ -2719,6 +2722,316 @@
                     "resultados"
                   ],
                   "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/sync/revisiones": {
+      "get": {
+        "tags": [
+          "sync"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": "pendientes",
+              "type": "string",
+              "enum": [
+                "pendientes",
+                "resueltas"
+              ]
+            },
+            "in": "query",
+            "name": "estado",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "operationId": {
+                        "type": "string"
+                      },
+                      "tipo": {
+                        "type": "string"
+                      },
+                      "autor": {
+                        "type": "string"
+                      },
+                      "autorId": {
+                        "type": "string"
+                      },
+                      "ocurridoEn": {
+                        "type": "string"
+                      },
+                      "registradoEn": {
+                        "type": "string"
+                      },
+                      "recibidoEn": {
+                        "type": "string"
+                      },
+                      "animalId": {
+                        "type": "string"
+                      },
+                      "ide": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "motivo": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "mensaje": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "campos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "campo": {
+                              "type": "string"
+                            },
+                            "nombre": {
+                              "type": "string"
+                            },
+                            "base": {},
+                            "actual": {},
+                            "propuesto": {}
+                          },
+                          "required": [
+                            "campo",
+                            "nombre",
+                            "base",
+                            "actual",
+                            "propuesto"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "puedeAplicar": {
+                        "type": "boolean"
+                      },
+                      "puedeDescartar": {
+                        "type": "boolean"
+                      },
+                      "resolucion": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "decision": {
+                            "type": "string"
+                          },
+                          "motivo": {
+                            "type": "string"
+                          },
+                          "por": {
+                            "type": "string"
+                          },
+                          "en": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "decision",
+                          "motivo",
+                          "por",
+                          "en"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "operationId",
+                      "tipo",
+                      "autor",
+                      "autorId",
+                      "ocurridoEn",
+                      "registradoEn",
+                      "recibidoEn",
+                      "animalId",
+                      "ide",
+                      "motivo",
+                      "mensaje",
+                      "campos",
+                      "puedeAplicar",
+                      "puedeDescartar",
+                      "resolucion"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sync/revisiones/{operationId}/resolver": {
+      "post": {
+        "tags": [
+          "sync"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "aplicar",
+                      "descartar"
+                    ]
+                  },
+                  "motivo": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "decision",
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "operationId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "decision": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "nullable": true,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "decision",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sync/estado": {
+      "post": {
+        "tags": [
+          "sync"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "operationIds": {
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  }
+                },
+                "required": [
+                  "operationIds"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "operationId": {
+                        "type": "string"
+                      },
+                      "estado": {
+                        "type": "string"
+                      },
+                      "resolucion": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "decision": {
+                            "type": "string"
+                          },
+                          "motivo": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "decision",
+                          "motivo"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "operationId",
+                      "estado",
+                      "resolucion"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               }
             }
@@ -3096,6 +3409,16 @@
             "in": "query",
             "name": "buscar",
             "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "in": "query",
+            "name": "despuesDe",
+            "required": false,
+            "description": "Página siguiente: IDE normalizado del último animal recibido (las páginas son de 1.000, en orden de IDE)"
           },
           {
             "schema": {
@@ -3565,6 +3888,73 @@
                     "gdp",
                     "gdpLimitacion",
                     "advertencias"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/animales/conteo": {
+      "get": {
+        "tags": [
+          "animales"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": "activo",
+              "type": "string",
+              "enum": [
+                "activo",
+                "vendido",
+                "muerto",
+                "descartado",
+                "trasladado",
+                "otro",
+                "todos"
+              ]
+            },
+            "in": "query",
+            "name": "estado",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "in": "query",
+            "name": "buscar",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "total"
                   ],
                   "additionalProperties": false
                 }

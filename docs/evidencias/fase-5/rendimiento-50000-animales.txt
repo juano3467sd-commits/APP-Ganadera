@@ -1,0 +1,160 @@
+Cargando 50000 animales por importación…
+Carga: 188 s
+Lista de animales activos: 86 / 61 / 66 ms · 1000 filas
+Conteo de animales activos: 8 / 5 / 5 ms · 50000 animales
+Recorrer la lista completa por páginas de 1.000: 2741 ms · 50000 animales sin repetir ni saltar
+Búsqueda de un animal por IDE: 12 / 11 / 12 ms · 1 filas
+Lotes con resumen: 273 / 277 / 251 ms · 10 filas
+Ficha de un animal: 34 / 17 / 21 ms
+Tablero gerencial: 2918 / 1543 / 1530 ms
+Alertas (evaluación incluida): 5 / 3 / 3 ms · 1 filas
+Calidad de datos: 1278 / 1234 / 1306 ms
+Rentabilidad: 11 / 5 / 5 ms
+Indicadores reproductivos: 5 / 3 / 3 ms
+Auditoría (primera página): 14 / 10 / 10 ms
+Costo de finca repartido entre todos los animales: 949 ms · 50000 animales
+Informe de indicadores productivos (Excel): 629 ms
+Sincronizar 50 pesajes de campo (1 envío): 122 ms
+
+Lotes: 10. Resumen JSON:
+{
+ "animales": 50000,
+ "resultados": [
+  {
+   "prueba": "Importar 50000 animales y 50000 pesajes (archivos de 5.000 filas)",
+   "ms": [
+    188126
+   ],
+   "nota": "por archivo: 5426–14150 ms"
+  },
+  {
+   "prueba": "Lista de animales activos",
+   "ms": [
+    86,
+    61,
+    66
+   ],
+   "nota": "1000 filas"
+  },
+  {
+   "prueba": "Conteo de animales activos",
+   "ms": [
+    8,
+    5,
+    5
+   ],
+   "nota": "50000 animales"
+  },
+  {
+   "prueba": "Recorrer la lista completa por páginas de 1.000",
+   "ms": [
+    2741
+   ],
+   "nota": "50000 animales sin repetir ni saltar"
+  },
+  {
+   "prueba": "Búsqueda de un animal por IDE",
+   "ms": [
+    12,
+    11,
+    12
+   ],
+   "nota": "1 filas"
+  },
+  {
+   "prueba": "Lotes con resumen",
+   "ms": [
+    273,
+    277,
+    251
+   ],
+   "nota": "10 filas"
+  },
+  {
+   "prueba": "Ficha de un animal",
+   "ms": [
+    34,
+    17,
+    21
+   ]
+  },
+  {
+   "prueba": "Tablero gerencial",
+   "ms": [
+    2918,
+    1543,
+    1530
+   ]
+  },
+  {
+   "prueba": "Alertas (evaluación incluida)",
+   "ms": [
+    5,
+    3,
+    3
+   ],
+   "nota": "1 filas"
+  },
+  {
+   "prueba": "Calidad de datos",
+   "ms": [
+    1278,
+    1234,
+    1306
+   ]
+  },
+  {
+   "prueba": "Rentabilidad",
+   "ms": [
+    11,
+    5,
+    5
+   ]
+  },
+  {
+   "prueba": "Indicadores reproductivos",
+   "ms": [
+    5,
+    3,
+    3
+   ]
+  },
+  {
+   "prueba": "Auditoría (primera página)",
+   "ms": [
+    14,
+    10,
+    10
+   ]
+  },
+  {
+   "prueba": "Costo de finca repartido entre todos los animales",
+   "ms": [
+    949
+   ],
+   "nota": "50000 animales"
+  },
+  {
+   "prueba": "Informe de indicadores productivos (Excel)",
+   "ms": [
+    629
+   ]
+  },
+  {
+   "prueba": "Sincronizar 50 pesajes de campo (1 envío)",
+   "ms": [
+    122
+   ]
+  },
+  {
+   "prueba": "El mismo envío de 50 pesajes repetido 10 veces a la vez",
+   "ms": [],
+   "nota": "ningún pesaje duplicado"
+  },
+  {
+   "prueba": "El mismo costo enviado 10 veces a la vez",
+   "ms": [],
+   "nota": "1 registro; respuestas 201"
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Pressable, View } from 'react-native';
-import { formatoNumero } from '@ganadera/domain';
+import { formatoNumero, normalizarIde } from '@ganadera/domain';
 import { api } from '../../../src/lib/api';
 import { puede, useSesion } from '../../../src/lib/sesion';
 import type { Animal } from '../../../src/lib/tipos';
@@ -17,17 +17,28 @@ export default function Animales() {
   const [buscar, setBuscar] = useState('');
   const [estado, setEstado] = useState<(typeof ESTADOS)[number]>('activo');
   const [error, setError] = useState('');
+  const [total, setTotal] = useState<number | null>(null);
+  const filtro = `estado=${estado}${buscar ? `&buscar=${encodeURIComponent(buscar)}` : ''}`;
   const cargar = useCallback(async () => {
     try {
-      setLista(await api.get<Animal[]>(`/fincas/${id}/animales?estado=${estado}${buscar ? `&buscar=${encodeURIComponent(buscar)}` : ''}`));
+      setLista(await api.get<Animal[]>(`/fincas/${id}/animales?${filtro}`));
       setError('');
+      // Con inventarios grandes la lista llega por páginas de 1.000: el total dice cuántos hay en realidad.
+      setTotal((await api.get<{ total: number }>(`/fincas/${id}/animales/conteo?${filtro}`).catch(() => null))?.total ?? null);
     } catch (e) { setError((e as Error).message); }
-  }, [id, estado, buscar]);
+  }, [id, filtro]);
+  const verMas = async () => {
+    const ultimo = lista[lista.length - 1];
+    if (!ultimo?.ide) return;
+    try { setLista([...lista, ...await api.get<Animal[]>(`/fincas/${id}/animales?${filtro}&despuesDe=${encodeURIComponent(normalizarIde(ultimo.ide))}`)]); }
+    catch (e) { setError((e as Error).message); }
+  };
+  const faltan = total !== null ? total - lista.length : 0;
   useEffect(() => { cargar(); }, [cargar]);
   useFocusEffect(useCallback(() => { cargar(); }, [cargar]));
 
   return (
-    <Pantalla titulo={`Animales (${lista.length})`} acciones={puede(me, id, 'animales:editar') ? <Link href={`/fincas/${id}/nuevo-animal`} asChild><Pressable><Etiqueta>+ Nuevo animal</Etiqueta></Pressable></Link> : null}>
+    <Pantalla titulo={`Animales (${formatoNumero(total ?? lista.length, 0)})`} acciones={puede(me, id, 'animales:editar') ? <Link href={`/fincas/${id}/nuevo-animal`} asChild><Pressable><Etiqueta>+ Nuevo animal</Etiqueta></Pressable></Link> : null}>
       <Campo etiqueta="Buscar por IDE, IDV, chip o nombre" value={buscar} onChangeText={setBuscar} autoCapitalize="characters" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
         {ESTADOS.map((e) => (
@@ -52,6 +63,10 @@ export default function Animales() {
         ))}
       </View>
       {lista.length === 0 && !error && <Tarjeta><Texto>No hay animales con este filtro.</Texto></Tarjeta>}
+      {faltan > 0 && <Tarjeta>
+        <Texto>Se muestran {formatoNumero(lista.length, 0)} de {formatoNumero(total!, 0)}, en orden de IDE. Use la búsqueda para ir directo a un animal.</Texto>
+        <Boton texto={`Ver ${formatoNumero(Math.min(faltan, 1000), 0)} más`} variante="secundario" onPress={verMas} />
+      </Tarjeta>}
       <Boton texto="Actualizar" variante="secundario" onPress={cargar} />
     </Pantalla>
   );

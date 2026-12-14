@@ -5,7 +5,7 @@ import { CorreoMemoria } from '../src/comun/correo';
 import type { Db } from '../src/db/pool';
 
 const app = await construirApp({
-  config: { NODE_ENV: 'test', PORT: 0, HOST: '127.0.0.1', DATABASE_URL: 'x', JWT_SECRET: 'x'.repeat(32), APP_URL: 'http://localhost', CORS_ORIGINS: '' },
+  config: { NODE_ENV: 'test', PORT: 0, HOST: '127.0.0.1', DATABASE_URL: 'x', JWT_SECRET: 'x'.repeat(32), APP_URL: 'http://localhost', CORS_ORIGINS: '', CONFIAR_PROXY: 'no', LIMITE_POR_MINUTO: 1200 },
   db: {} as Db, correo: new CorreoMemoria(),
 });
 await app.ready();

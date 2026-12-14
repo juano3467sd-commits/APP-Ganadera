@@ -138,7 +138,10 @@ async function registrarCosto(tx: Tx, ctx: ContextoFinca, usuarioId: string, d: 
     [id, ctx.cuentaId, ctx.fincaId, d.fecha, d.categoria, d.clase, d.descripcion, d.montoCentavos, d.proveedor ?? null, d.documento ?? null, d.destino,
       d.destino === 'animal' ? d.animalId : null, d.destino === 'lote' ? d.loteId : null, d.destino === 'potrero' ? d.potreroId : null,
       d.destino === 'sistema' ? d.sistema : null, d.destino === 'actividad' ? d.actividad : null, d.metodoDistribucion, d.pagadoPorId ?? null, usuarioId, d.operationId]);
-  for (const r of reparto) await tx.query('INSERT INTO costo_distribucion (costo_id, animal_id, lote_id, monto_centavos) VALUES ($1,$2,$3,$4)', [id, r.animalId, r.loteId, r.centavos]);
+  // Una sola inserción para todo el reparto: con 50.000 animales, insertar fila por fila tardaba varios segundos.
+  if (reparto.length) await tx.query(
+    'INSERT INTO costo_distribucion (costo_id, animal_id, lote_id, monto_centavos) SELECT $1, x.a, x.l, x.c FROM unnest($2::uuid[], $3::uuid[], $4::bigint[]) AS x(a, l, c)',
+    [id, reparto.map((r) => r.animalId), reparto.map((r) => r.loteId), reparto.map((r) => r.centavos)]);
   for (const x of d.metodoDistribucion === 'manual' ? d.repartoLotes ?? [] : []) await tx.query('INSERT INTO costo_reparto_lote (costo_id, lote_id, porcentaje) VALUES ($1,$2,$3)', [id, x.loteId, x.porcentaje]);
   await auditar(tx, { cuentaId: ctx.cuentaId, fincaId: ctx.fincaId, usuarioId, modulo: 'costos', accion: 'registrar_costo', entidad: 'costo', entidadId: id, nuevos: { ...d, destinoTexto, animalesRepartidos: reparto.length }, operationId: d.operationId });
   return { id, animalesRepartidos: d.destino === 'animal' ? 0 : reparto.length, advertencias };
