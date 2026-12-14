@@ -7,7 +7,7 @@
 import { uuidv7 } from '@ganadera/domain';
 import { almacenCola } from './cola-almacen';
 import type { OperacionLocal } from './cola-tipos';
-import type { ClienteApi } from './api';
+import { ErrorApi, type ClienteApi } from './api';
 
 export async function encolarObservacion(usuarioId: string, fincaId: string, texto: string, ocurridoEn = new Date()): Promise<OperacionLocal> {
   const ahora = new Date().toISOString();
@@ -29,7 +29,25 @@ export async function sincronizar(api: ClienteApi, usuarioId: string): Promise<{
   sincronizando = true;
   const res = { aplicadas: 0, errores: 0, rechazadas: 0, revision: 0, advertencias: [] as string[] };
   try {
-    const pendientes = (await almacenCola.listar(usuarioId)).filter((o) => o.estado === 'en_cola' || o.estado === 'con_error' || o.estado === 'sincronizando');
+    const todas = (await almacenCola.listar(usuarioId)).filter((o) => o.estado === 'en_cola' || o.estado === 'con_error' || o.estado === 'sincronizando');
+    // Registros administrativos (costos, ingresos, inventario, tareas): se reenvían a su ruta en el orden en que se hicieron.
+    for (const op of todas.filter((o) => o.tipo === 'http.post')) {
+      const ruta = String(op.payload.ruta);
+      if (!rutaReenviable(ruta)) { await almacenCola.guardar({ ...op, estado: 'rechazada', ultimoError: 'Este registro no se puede enviar desde la cola.' }); res.rechazadas++; continue; }
+      await almacenCola.guardar({ ...op, estado: 'sincronizando' });
+      try {
+        await api.post(ruta, op.payload.cuerpo);
+        await almacenCola.eliminar(op.operationId); res.aplicadas++;
+      } catch (e) {
+        if (e instanceof ErrorApi && e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 429) {
+          await almacenCola.guardar({ ...op, estado: 'rechazada', ultimoError: e.message }); res.rechazadas++;
+        } else {
+          await almacenCola.guardar({ ...op, estado: 'con_error', intentos: op.intentos + 1, ultimoError: (e as Error).message }); res.errores++;
+          if (e instanceof ErrorApi && e.codigo === 'sin_conexion') return res;
+        }
+      }
+    }
+    const pendientes = todas.filter((o) => o.tipo !== 'http.post');
     for (let i = 0; i < pendientes.length; i += 50) {
       const lote = pendientes.slice(i, i + 50);
       for (const op of lote) await almacenCola.guardar({ ...op, estado: 'sincronizando' });
@@ -146,3 +164,33 @@ export async function actualizarRevisiones(api: ClienteApi, usuarioId: string): 
   for (const x of resueltas) await almacenCola.eliminar(x.operationId);
   return resueltas;
 }
+
+/**
+ * Rutas que se pueden guardar en el dispositivo y reenviar: todas son idempotentes en el servidor
+ * (llevan operationId, o en tareas el mismo cambio repetido responde igual). Ninguna aprueba, vende ni mueve animales.
+ */
+const RUTAS_REENVIABLES = [
+  /^\/fincas\/[0-9a-f-]{36}\/costos$/, /^\/fincas\/[0-9a-f-]{36}\/ingresos$/,
+  /^\/inventario\/[0-9a-f-]{36}\/(entradas|salidas|ajustes)$/, /^\/tareas\/[0-9a-f-]{36}\/estado$/,
+];
+export const rutaReenviable = (ruta: string) => RUTAS_REENVIABLES.some((r) => r.test(ruta));
+
+/**
+ * Envía un registro administrativo; si no hay conexión lo deja en la cola del dispositivo con sus mismos datos
+ * (incluido el operationId), para enviarlo al volver la conexión. Otros errores se muestran de inmediato.
+ */
+export async function enviarOGuardar<T>(api: ClienteApi, usuarioId: string, fincaId: string, ruta: string, cuerpo: Record<string, unknown>, descripcion: string): Promise<{ enviado: true; r: T } | { enviado: false }> {
+  try {
+    return { enviado: true, r: await api.post<T>(ruta, cuerpo) };
+  } catch (e) {
+    if (!(e instanceof ErrorApi && e.codigo === 'sin_conexion') || !rutaReenviable(ruta)) throw e;
+    const ahora = new Date().toISOString();
+    await almacenCola.guardar({
+      operationId: typeof cuerpo.operationId === 'string' ? cuerpo.operationId : uuidv7(), usuarioId, tipo: 'http.post', fincaId,
+      ocurridoEn: ahora, registradoEn: ahora, payload: { ruta, cuerpo, descripcion }, estado: 'en_cola', intentos: 0,
+    });
+    return { enviado: false };
+  }
+}
+
+export const MENSAJE_GUARDADO = 'Sin conexión: quedó guardado en este dispositivo y se enviará al volver la conexión (Sincronización).';

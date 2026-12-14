@@ -12,6 +12,7 @@ import type { Animal, Lote, Potrero } from '../../../src/lib/tipos';
 import { hoyLocal, numero } from '../../../src/AlimentacionAnimal';
 import { fechaIso } from '../../../src/sanidad-ui';
 import { Boton, Campo, Mensaje, Opciones, Pantalla, Tarjeta, Texto, useEsAncho } from '../../../src/ui';
+import { enviarOGuardar, MENSAJE_GUARDADO } from '../../../src/lib/cola';
 
 interface Costo {
   id: string; fecha: string; categoria: string; clase: string; descripcion: string; montoCentavos: number; proveedor: string | null; documento: string | null;
@@ -92,13 +93,15 @@ export default function Costos() {
     }
     const repartoLotes = f.metodo === 'manual' ? Object.entries(f.reparto).map(([loteId, v]) => ({ loteId, porcentaje: numero(v) ?? 0 })).filter((x) => x.porcentaje > 0) : null;
     try {
-      const r = await api.post<{ animalesRepartidos: number; repetida: boolean }>(`/fincas/${id}/costos`, {
+      const env = await enviarOGuardar<{ animalesRepartidos: number; repetida: boolean }>(api, me.usuario.id, id, `/fincas/${id}/costos`, {
         operationId: opId, fecha: fecha ?? hoyLocal(), categoria: f.categoria, clase: f.clase, descripcion: f.descripcion.trim(), montoCentavos: monto,
         proveedor: f.proveedor.trim() || null, documento: f.documento.trim() || null, destino: f.destino, animalId,
         loteId: f.destino === 'lote' ? f.loteId : null, potreroId: f.destino === 'potrero' ? f.potreroId : null,
         sistema: f.destino === 'sistema' ? f.sistema : null, actividad: f.destino === 'actividad' ? f.actividad.trim() : null,
         metodoDistribucion: f.metodo, repartoLotes, pagadoPorId: f.pagadoPorId,
-      });
+      }, `Costo de ${formatoMoneda(monto)}: ${f.descripcion.trim()}`);
+      if (!env.enviado) { setMsg({ tipo: 'aviso', t: `Costo de ${formatoMoneda(monto)}. ${MENSAJE_GUARDADO}` }); setF({ ...vacio, fecha: f.fecha }); setOpId(uuidv7()); return; }
+      const r = env.r;
       setMsg({ tipo: 'exito', t: `Costo de ${formatoMoneda(monto)} registrado${r.animalesRepartidos ? `, repartido entre ${r.animalesRepartidos} animales` : ''}.` });
       setF({ ...vacio, fecha: f.fecha }); setOpId(uuidv7());
       await cargar();

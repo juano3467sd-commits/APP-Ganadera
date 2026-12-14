@@ -9,6 +9,7 @@ import type { Animal, Lote, Potrero } from '../../../src/lib/tipos';
 import { hoyLocal, numero } from '../../../src/AlimentacionAnimal';
 import { fechaIso } from '../../../src/sanidad-ui';
 import { Boton, Campo, Mensaje, Opciones, Pantalla, Tarjeta, Texto, useEsAncho } from '../../../src/ui';
+import { enviarOGuardar, MENSAJE_GUARDADO } from '../../../src/lib/cola';
 
 interface Ingreso {
   id: string; fecha: string; concepto: string; descripcion: string; montoCentavos: number; cantidad: number | null; unidad: string | null; tercero: string | null;
@@ -78,12 +79,12 @@ export default function Ingresos() {
       animalId = a.id;
     }
     try {
-      await api.post(`/fincas/${id}/ingresos`, {
+      const env = await enviarOGuardar(api, me.usuario.id, id, `/fincas/${id}/ingresos`, {
         operationId: opId, fecha: fecha ?? hoyLocal(), concepto: f.concepto, descripcion: f.descripcion.trim(), montoCentavos: monto,
         cantidad, unidad: cantidad ? f.unidad : null, terceroId: f.terceroId, documento: f.documento.trim() || null,
         loteId: f.atribuir === 'lote' ? f.loteId : null, potreroId: f.atribuir === 'potrero' ? f.potreroId : null, animalId,
-      });
-      setMsg({ tipo: 'exito', t: `Ingreso de ${formatoMoneda(monto)} registrado.` });
+      }, `Ingreso de ${formatoMoneda(monto)}: ${f.descripcion.trim()}`);
+      setMsg(env.enviado ? { tipo: 'exito', t: `Ingreso de ${formatoMoneda(monto)} registrado.` } : { tipo: 'aviso', t: `Ingreso de ${formatoMoneda(monto)}. ${MENSAJE_GUARDADO}` });
       setF({ ...vacio, fecha: f.fecha, concepto: f.concepto, unidad: f.unidad }); setOpId(uuidv7());
       await cargar();
     } catch (e) { fallo(e); }

@@ -132,9 +132,14 @@ describe('Tareas', () => {
     expect((await api(e, 'POST', `/tareas/${tarea}/estado`, vet.token, { estado: 'en_proceso' })).status).toBe(404);
     expect((await api(e, 'POST', `/tareas/${tarea}/estado`, operario.token, { estado: 'descartada', nota: 'No' })).status).toBe(403);
     expect((await api(e, 'POST', `/tareas/${tarea}/estado`, operario.token, { estado: 'en_proceso' })).body.estado).toBe('en_proceso');
+    // Reenvío desde un celular sin conexión: el mismo cambio repetido responde igual, sin error ni nueva auditoría
+    const rep = await api(e, 'POST', `/tareas/${tarea}/estado`, operario.token, { estado: 'en_proceso' });
+    expect(rep.status).toBe(200); expect(rep.body.estado).toBe('en_proceso');
     expect((await api(e, 'POST', `/tareas/${tarea}/estado`, operario.token, { estado: 'resuelta' })).body.error).toBe('transicion_invalida');
     const r = await api(e, 'POST', `/tareas/${tarea}/estado`, operario.token, { estado: 'resuelta', nota: 'Avisé a la veterinaria; quedó en tratamiento' });
     expect(r.body).toMatchObject({ estado: 'resuelta', cerradaPor: 'Operario' });
+    const rep2 = await api(e, 'POST', `/tareas/${tarea}/estado`, operario.token, { estado: 'resuelta', nota: 'Avisé a la veterinaria; quedó en tratamiento' });
+    expect(rep2.status).toBe(200); expect(rep2.body.estado).toBe('resuelta');
     const a = (await alertas(dueno, 'cerradas')).find((x) => x.id === alerta);
     expect(a).toMatchObject({ estado: 'resuelta', cierreMotivo: 'Tarea resuelta: Avisé a la veterinaria; quedó en tratamiento' });
     expect((await api(e, 'POST', `/tareas/${tarea}/estado`, dueno.token, { estado: 'en_proceso' })).body.error).toBe('transicion_invalida');

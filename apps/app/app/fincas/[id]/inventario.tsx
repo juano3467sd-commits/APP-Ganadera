@@ -9,6 +9,7 @@ import type { Alimento, ProductoVeterinario } from '../../../src/lib/tipos';
 import { hoyLocal, numero } from '../../../src/AlimentacionAnimal';
 import { fechaIso } from '../../../src/sanidad-ui';
 import { Boton, Campo, Mensaje, Opciones, Pantalla, Tarjeta, Texto, useEsAncho } from '../../../src/ui';
+import { enviarOGuardar, MENSAJE_GUARDADO } from '../../../src/lib/cola';
 
 interface Item {
   id: string; tipo: string; nombre: string; unidad: string; alimentoId: string | null; productoId: string | null; stockMinimo: number | null;
@@ -64,16 +65,24 @@ export default function Inventario() {
     if (q === null || !(q >= 0) || (accion !== 'ajuste' && !(q > 0))) return setMsg({ tipo: 'error', t: accion === 'ajuste' ? 'Indique la cantidad contada.' : 'Indique la cantidad.' });
     const fecha = f ?? hoyLocal();
     try {
-      let r: { existencia: number; advertencias: string[] };
+      type R = { existencia: number; advertencias: string[] };
+      let ruta: string; let cuerpo: Record<string, unknown>;
       if (accion === 'compra' || accion === 'entrada') {
         const costo = mv.costo.trim() ? Math.round(Number(mv.costo.replace(/\./g, '').replace(',', '.')) * 100) : null;
         if (accion === 'compra' && !(costo !== null && costo >= 0)) return setMsg({ tipo: 'error', t: 'Indique el costo total de la compra.' });
-        r = await api.post(`/inventario/${item.id}/entradas`, { operationId: opId, tipo: accion, cantidad: q, costoTotalCentavos: accion === 'compra' ? costo : null, proveedor: mv.proveedor.trim() || null, documento: mv.documento.trim() || null, fecha, motivo: mv.motivo.trim() || null });
+        ruta = `/inventario/${item.id}/entradas`; cuerpo = { operationId: opId, tipo: accion, cantidad: q, costoTotalCentavos: accion === 'compra' ? costo : null, proveedor: mv.proveedor.trim() || null, documento: mv.documento.trim() || null, fecha, motivo: mv.motivo.trim() || null };
       } else if (accion === 'salida') {
-        r = await api.post(`/inventario/${item.id}/salidas`, { operationId: opId, cantidad: q, fecha, motivo: mv.motivo.trim() });
+        ruta = `/inventario/${item.id}/salidas`; cuerpo = { operationId: opId, cantidad: q, fecha, motivo: mv.motivo.trim() };
       } else {
-        r = await api.post(`/inventario/${item.id}/ajustes`, { operationId: opId, contado: q, fecha, motivo: mv.motivo.trim() });
+        ruta = `/inventario/${item.id}/ajustes`; cuerpo = { operationId: opId, contado: q, fecha, motivo: mv.motivo.trim() };
       }
+      const env = await enviarOGuardar<R>(api, me!.usuario.id, id, ruta, cuerpo, `Inventario, ${accion} de ${cant(q, item.unidad)} de ${item.nombre}`);
+      if (!env.enviado) {
+        setMsg({ tipo: 'aviso', t: `${item.nombre}: ${accion} de ${cant(q, item.unidad)}. ${MENSAJE_GUARDADO}` });
+        setAccion(null); setMv({ cantidad: '', costo: '', proveedor: '', documento: '', fecha: '', motivo: '', minimo: '' }); setOpId(uuidv7());
+        return;
+      }
+      const r = env.r;
       setMsg({ tipo: r.advertencias.length ? 'aviso' : 'exito', t: `Existencia: ${cant(r.existencia, item.unidad)}.${r.advertencias.length ? ` ${r.advertencias.join(' ')}` : ''}` });
       setAccion(null); setMv({ cantidad: '', costo: '', proveedor: '', documento: '', fecha: '', motivo: '', minimo: '' }); setOpId(uuidv7());
       await cargar();

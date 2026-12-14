@@ -384,6 +384,11 @@ export function rutasAlertas(app: App, { db }: Contexto) {
       if (!gestor && t.responsable_id !== usuarioId) throw noEncontrado('Tarea no encontrada.');
       if (ctx.archivada || ctx.soloLectura) throw prohibido('La finca no admite cambios.');
       const nuevo = req.body.estado as EstadoTarea;
+      // Reintento desde un dispositivo sin conexión (§19): si la tarea ya quedó en ese estado por esta misma persona, se responde igual sin repetir nada.
+      if (t.estado === nuevo && (nuevo === 'en_proceso' || t.cerrada_por === usuarioId)) {
+        const hoy = diaLocal(new Date(), await zonaFinca(tx, ctx.fincaId));
+        return salidaTarea((await tx.query(`${SELECT_TAREA} WHERE t.id = $1`, [t.id])).rows[0], ctx, usuarioId, hoy);
+      }
       const error = transicionTarea(t.estado, nuevo, { esResponsable: t.responsable_id === usuarioId, puedeGestionar: gestor, nota: req.body.nota });
       if (error) throw (error.startsWith('Solo') ? prohibido(error) : conflicto('transicion_invalida', error));
       if (nuevo === 'en_proceso') await tx.query(`UPDATE tarea SET estado = 'en_proceso', iniciada_en = now() WHERE id = $1`, [t.id]);

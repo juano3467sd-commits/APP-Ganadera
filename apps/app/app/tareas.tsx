@@ -8,6 +8,7 @@ import { puede, useSesion } from '../src/lib/sesion';
 import { hoyLocal } from '../src/AlimentacionAnimal';
 import { fechaIso } from '../src/sanidad-ui';
 import { Boton, Campo, Mensaje, Opciones, Pantalla, Tarjeta, Texto, useEsAncho } from '../src/ui';
+import { enviarOGuardar, MENSAJE_GUARDADO } from '../src/lib/cola';
 
 interface Tarea {
   id: string; fincaId: string; titulo: string; descripcion: string | null; categoria: CategoriaAlerta; prioridad: Prioridad; responsable: string; fechaLimite: string; vencida: boolean;
@@ -42,7 +43,12 @@ export default function Tareas() {
   if (!me) return null;
   const hoy = hoyLocal();
   const cambiar = async (t: Tarea, estado: string, nota?: string) => {
-    try { await api.post(`/tareas/${t.id}/estado`, { estado, nota: nota ?? null }); setCierre(null); setMsg({ tipo: 'exito', t: `Tarea: ${ESTADO[estado]!.toLowerCase()}.` }); await cargar(); } catch (e) { fallo(e); }
+    try {
+      const env = await enviarOGuardar(api, me.usuario.id, t.fincaId, `/tareas/${t.id}/estado`, { estado, nota: nota ?? null }, `Tarea «${t.titulo}»: ${ESTADO[estado]!.toLowerCase()}`);
+      setCierre(null);
+      if (!env.enviado) return setMsg({ tipo: 'aviso', t: `Tarea «${t.titulo}»: ${ESTADO[estado]!.toLowerCase()}. ${MENSAJE_GUARDADO}` });
+      setMsg({ tipo: 'exito', t: `Tarea: ${ESTADO[estado]!.toLowerCase()}.` }); await cargar();
+    } catch (e) { fallo(e); }
   };
 
   const grupo = (titulo: string, ts: typeof lista) => ts.length > 0 && <>
