@@ -30,6 +30,7 @@ export default function Fincas() {
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         <Link href="/tablero"><Etiqueta>Tablero</Etiqueta></Link>
         <Link href="/tareas"><Etiqueta>Tareas</Etiqueta></Link>
+        <Link href="/informes"><Etiqueta>Informes</Etiqueta></Link>
         <Link href="/sincronizacion"><Etiqueta>{pendientes ? `${pendientes} por sincronizar` : 'Todo sincronizado'}</Etiqueta></Link>
         <Pressable onPress={salir} accessibilityRole="button"><Etiqueta>Salir</Etiqueta></Pressable>
       </View>
