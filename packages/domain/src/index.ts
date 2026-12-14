@@ -16,3 +16,4 @@ export * from './costos';
 export * from './comercial';
 export * from './rentabilidad';
 export * from './tablero';
+export * from './alertas';

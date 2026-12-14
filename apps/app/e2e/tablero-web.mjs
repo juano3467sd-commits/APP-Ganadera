@@ -37,7 +37,7 @@ await c.getByText(/^Período anterior: /).first().waitFor();
 await c.getByText('Finanzas y rentabilidad', { exact: true }).waitFor();
 await c.getByText('Resultado del período', { exact: true }).waitFor();
 await c.getByText(/Tasa de preñez/).waitFor();
-await c.getByText('¿Cómo se calcula?').first().click();
+await c.locator('div').filter({ has: c.getByText('Animales activos', { exact: true }) }).filter({ has: c.getByText('¿Cómo se calcula?') }).last().getByText('¿Cómo se calcula?').click();
 await c.getByText(/Animales en estado activo en la finca\./).waitFor();
 await c.waitForTimeout(500);
 await c.screenshot({ path: `${salida}/computador-tablero.png`, fullPage: true });
@@ -46,7 +46,7 @@ if (api.fincas.length > 1) await c.getByText('Para ver el detalle de un indicado
 await c.getByRole('checkbox').filter({ hasText: 'La Esperanza (demo)' }).click();
 await c.getByRole('button', { name: 'Actualizar' }).click();
 await c.getByText(/^La Esperanza \(demo\) · del /).waitFor();
-await c.getByText('Ver detalle →').first().click();
+await c.locator('div').filter({ has: c.getByText('Animales activos', { exact: true }) }).filter({ has: c.getByText('Ver detalle →') }).last().getByText('Ver detalle →').click();
 await c.waitForURL(new RegExp(`/fincas/${finca.id}/animales`));
 await c.goBack();
 await c.getByText('Animales activos', { exact: true }).waitFor();
@@ -74,15 +74,15 @@ await c.getByText('Esperanza mes anterior ★').waitFor();
 await c.screenshot({ path: `${salida}/computador-tablero-personalizado.png`, fullPage: true });
 await llamar('PUT', '/tablero/preferencias', dueno, {}); // deja la demostración como estaba
 
-// Operario en el celular: sin indicadores gerenciales
+// Operario en el celular: solo sus tareas y alertas, sin indicadores gerenciales
 const o = await b.newPage({ viewport: { width: 390, height: 844 } });
 o.on('console', (x) => { if (x.type() === 'error') errores.push(`operario: ${x.text()}`); });
 await entrar(o, EMAIL_OP);
 await o.getByText('Tablero', { exact: true }).click();
-await o.getByText('No hay indicadores para su perfil en estas fincas.').waitFor();
-if (await o.getByText(/Resultado del período|Animales activos|\$/).count()) throw new Error('El operario ve indicadores gerenciales');
+await o.getByText('Tareas abiertas', { exact: true }).waitFor();
+if (await o.getByText(/Resultado del período|Animales activos|Inventario de animales|\$/).count()) throw new Error('El operario ve indicadores gerenciales');
 await o.screenshot({ path: `${salida}/movil-tablero-operario.png`, fullPage: true });
 await b.close();
 const inesperados = errores.filter((e) => !/Failed to load resource.*(403|404|409|422)/.test(e));
 if (inesperados.length) { console.error(inesperados); process.exit(1); }
-console.log('OK tablero: indicadores del mes iguales a la API con comparación, fórmula, detalle, vista personal guardada, filtro guardado; operario sin indicadores gerenciales. Errores de consola esperados:', errores.length);
+console.log('OK tablero: indicadores del mes iguales a la API con comparación, fórmula, detalle, vista personal guardada, filtro guardado; operario solo con tareas y alertas. Errores de consola esperados:', errores.length);

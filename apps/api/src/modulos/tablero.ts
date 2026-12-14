@@ -10,13 +10,14 @@ import {
 } from '@ganadera/domain';
 import type { App, Contexto } from '../app';
 import { usuarioDe } from '../app';
-import type { Consultor } from '../db/pool';
+import type { Consultor, Db } from '../db/pool';
 import { invalido, noEncontrado } from '../comun/errores';
 import { contextoFinca, type ContextoFinca } from '../comun/acceso';
 import { ultimosPesos, zonaFinca } from './potreros-servicio';
 import { agendaReproductiva, indicadoresFinca } from './reproduccion';
 import { cebaFinca } from './ceba-servicio';
 import { costoOportunidadFinca, rentabilidad } from './rentabilidad';
+import { alertasVisibles, tareasVisibles } from './alertas';
 
 const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Formato AAAA-MM-DD');
 const dia = (v: Date | string | null) => (v === null ? null : typeof v === 'string' ? v.slice(0, 10) : v.toISOString().slice(0, 10));
@@ -33,7 +34,7 @@ export async function fincasAutorizadas(db: Consultor, usuarioId: string) {
 type Nuevo = Omit<IndicadorFinca, 'seccion' | 'ruta'> & { ruta?: string | null };
 
 /** Indicadores de una finca para las secciones pedidas. `soloPeriodo`: para el período anterior basta con los del período. */
-export async function indicadoresDeFinca(db: Consultor, ctx: ContextoFinca, secciones: readonly SeccionTablero[], desde: string, hasta: string, soloPeriodo = false): Promise<IndicadorFinca[]> {
+export async function indicadoresDeFinca(db: Db, ctx: ContextoFinca, usuarioId: string, secciones: readonly SeccionTablero[], desde: string, hasta: string, soloPeriodo = false): Promise<IndicadorFinca[]> {
   const f = ctx.fincaId;
   const hoy = diaLocal(new Date(), await zonaFinca(db, f));
   const out: IndicadorFinca[] = [];
@@ -45,6 +46,25 @@ export async function indicadoresDeFinca(db: Consultor, ctx: ContextoFinca, secc
   const act = (clave: string, titulo: string, unidad: string, valor: number | null, formula: string | null = null, n = valor ?? 0): Nuevo =>
     ({ clave, titulo, unidad, tipo: 'actual', agregacion: 'suma', valor, n, limitacion: null, formula });
   const q1 = async (sql: string, p: unknown[]) => Number((await db.query(sql, p)).rows[0]?.n ?? 0);
+
+  if (secciones.includes('tareas') && !soloPeriodo) {
+    const ts = await tareasVisibles(db, ctx, usuarioId);
+    const fl = (t: Record<string, any>) => dia(t.fecha_limite)!;
+    add('tareas', 'tareas', [
+      { ...act('tar_vencidas', 'Tareas vencidas', 'tareas', ts.filter((t) => fl(t) < hoy).length, 'Tareas abiertas con fecha límite pasada.'), ruta: '/tareas' },
+      { ...act('tar_hoy', 'Tareas para hoy', 'tareas', ts.filter((t) => fl(t) === hoy).length), ruta: '/tareas' },
+      { ...act('tar_pendientes', 'Tareas abiertas', 'tareas', ts.length, 'Tareas pendientes o en proceso (las suyas, o todas si gestiona tareas).'), ruta: '/tareas' },
+    ]);
+  }
+
+  if (secciones.includes('alertas') && !soloPeriodo) {
+    const al = await alertasVisibles(db, ctx, usuarioId);
+    add('alertas', 'alertas', [
+      act('ale_criticas', 'Alertas críticas abiertas', 'alertas', al.filter((a) => a.prioridad === 'critica').length),
+      act('ale_importantes', 'Alertas importantes abiertas', 'alertas', al.filter((a) => a.prioridad === 'importante').length),
+      act('ale_informativas', 'Alertas informativas abiertas', 'alertas', al.filter((a) => a.prioridad === 'informativa').length),
+    ]);
+  }
 
   if (secciones.includes('inventario')) {
     const inv = (await db.query(
@@ -181,7 +201,7 @@ export interface TableroCalculado {
 }
 
 /** Calcula el tablero (o el informe equivalente) para una persona, una selección de fincas y un período. */
-export async function calcularTablero(db: Consultor, usuarioId: string, fincaIds: string[] | null, desde: string, hasta: string, comparar: boolean, soloSecciones?: readonly SeccionTablero[]): Promise<TableroCalculado> {
+export async function calcularTablero(db: Db, usuarioId: string, fincaIds: string[] | null, desde: string, hasta: string, comparar: boolean, soloSecciones?: readonly SeccionTablero[]): Promise<TableroCalculado> {
   if (hasta < desde) throw invalido('periodo_invalido', 'La fecha final es anterior a la inicial.');
   const autorizadas = await fincasAutorizadas(db, usuarioId);
   const sel = fincaIds?.length ? fincaIds.map((id) => autorizadas.find((x) => x.id === id) ?? (() => { throw noEncontrado('Finca no encontrada.'); })()) : autorizadas;
@@ -192,8 +212,8 @@ export async function calcularTablero(db: Consultor, usuarioId: string, fincaIds
     const ctx = await contextoFinca(db, usuarioId, fi.id);
     const secs = seccionesPermitidas(permisosEfectivos(ctx.permisos)).filter((s) => !soloSecciones || soloSecciones.includes(s));
     for (const s of secs) fincasPorSeccion.set(s, (fincasPorSeccion.get(s) ?? 0) + 1);
-    actual.push(await indicadoresDeFinca(db, ctx, secs, desde, hasta));
-    if (ant) previo.push(await indicadoresDeFinca(db, ctx, secs, ant.desde, ant.hasta, true));
+    actual.push(await indicadoresDeFinca(db, ctx, usuarioId, secs, desde, hasta));
+    if (ant) previo.push(await indicadoresDeFinca(db, ctx, usuarioId, secs, ant.desde, ant.hasta, true));
   }
   const inds = consolidarTablero(actual, ant ? previo : null);
   // Margen consolidado: con las sumas, nunca promediando márgenes.

@@ -29,6 +29,7 @@ export default function Fincas() {
     <Pantalla titulo={`Hola, ${me.usuario.nombre.split(' ')[0]}`} acciones={
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         <Link href="/tablero"><Etiqueta>Tablero</Etiqueta></Link>
+        <Link href="/tareas"><Etiqueta>Tareas</Etiqueta></Link>
         <Link href="/sincronizacion"><Etiqueta>{pendientes ? `${pendientes} por sincronizar` : 'Todo sincronizado'}</Etiqueta></Link>
         <Pressable onPress={salir} accessibilityRole="button"><Etiqueta>Salir</Etiqueta></Pressable>
       </View>

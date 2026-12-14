@@ -126,7 +126,7 @@ export default function TableroPantalla() {
       {i.limitacion && <Texto suave>ⓘ {i.limitacion}</Texto>}
       {i.formula && (formula === i.clave ? <Texto suave>{i.formula}{i.n ? ` (n = ${i.n})` : ''}</Texto>
         : <Pressable accessibilityRole="button" onPress={() => setFormula(i.clave)}><Texto suave>¿Cómo se calcula?</Texto></Pressable>)}
-      {i.ruta && <Link href={i.ruta as never}><Texto negrita>Ver detalle →</Texto></Link>}
+      {(i.ruta || i.seccion === 'tareas') && <Link href={(i.ruta ?? '/tareas') as never}><Texto negrita>Ver detalle →</Texto></Link>}
       {editar && <Pressable accessibilityRole="button" onPress={() => setPrefs({ ...prefs, ocultos: [...(prefs.ocultos ?? []), i.clave] })}><Texto suave>Ocultar este indicador</Texto></Pressable>}
     </View>
   );

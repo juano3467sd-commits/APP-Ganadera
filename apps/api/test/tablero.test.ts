@@ -68,12 +68,12 @@ describe('Tablero', () => {
     expect(ind(t, 'fin_costo_oportunidad').limitacion).toMatch(/tasa de oportunidad/);
   });
 
-  it('perfiles: veterinario solo sanidad y reproducción; operario sin indicadores; gerente solo su finca; nadie ve fincas ajenas', async () => {
+  it('perfiles: veterinario solo sanidad y reproducción; operario solo tareas y alertas; gerente solo su finca; nadie ve fincas ajenas', async () => {
     const v = (await api(e, 'GET', `/tablero?${q()}`, vet.token)).body;
     expect(v.fincas.map((x: any) => x.id)).toEqual([f1]);
-    expect(v.secciones.map((s: any) => s.seccion)).toEqual(['reproduccion', 'sanidad']);
+    expect(v.secciones.map((s: any) => s.seccion)).toEqual(['tareas', 'alertas', 'reproduccion', 'sanidad']);
     expect(JSON.stringify(v)).not.toMatch(/fin_|COP/);
-    expect((await api(e, 'GET', `/tablero?${q()}`, operario.token)).body.secciones).toEqual([]);
+    expect((await api(e, 'GET', `/tablero?${q()}`, operario.token)).body.secciones.map((s: any) => s.seccion)).toEqual(['tareas', 'alertas']);
     const g = (await api(e, 'GET', `/tablero?${q()}`, gerente2.token)).body;
     expect(g.fincas.map((x: any) => x.id)).toEqual([f2]);
     expect(ind(g, 'fin_ingresos').valor).toBe(500_000);
