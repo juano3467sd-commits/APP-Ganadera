@@ -240,7 +240,7 @@ function aPdf(m: ModeloInforme): Promise<Buffer> {
   });
 }
 
-async function renderizar(m: ModeloInforme, formato: FormatoInforme): Promise<Buffer> {
+export async function renderizar(m: ModeloInforme, formato: FormatoInforme): Promise<Buffer> {
   if (formato === 'csv') return Buffer.from(aCsv(m), 'utf8');
   if (formato === 'xlsx') return aXlsx(m);
   return aPdf(m);

@@ -18,3 +18,4 @@ export * from './rentabilidad';
 export * from './tablero';
 export * from './alertas';
 export * from './informes';
+export * from './auditoria';
