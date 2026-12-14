@@ -1,0 +1,108 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { Pressable, View } from 'react-native';
+import { fechaDDMMAAAA, formatoNumero, kgAArrobas, redondear } from '@ganadera/domain';
+import { api } from '../../src/lib/api';
+import { puede, useSesion } from '../../src/lib/sesion';
+import { encolarPesaje, sincronizar } from '../../src/lib/cola';
+import type { FichaAnimal } from '../../src/lib/tipos';
+import { Boton, Campo, Etiqueta, Mensaje, Pantalla, Tarjeta, Texto, useEsAncho } from '../../src/ui';
+
+const NOMBRE_EVENTO: Record<string, string> = { alta: 'Ingreso', pesaje: 'Pesaje', cambio_estado: 'Cambio de estado', identificacion: 'Identificación', correccion: 'Corrección', observacion: 'Observación' };
+
+export default function Ficha() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { me } = useSesion();
+  const ancho = useEsAncho();
+  const [a, setA] = useState<FichaAnimal | null>(null);
+  const [kg, setKg] = useState('');
+  const [ide, setIde] = useState('');
+  const [corrigiendo, setCorrigiendo] = useState<string | null>(null);
+  const [kgCorr, setKgCorr] = useState('');
+  const [motivo, setMotivo] = useState('');
+  const [msg, setMsg] = useState<{ tipo: 'error' | 'aviso' | 'exito'; t: string } | null>(null);
+  const cargar = useCallback(async () => {
+    try { setA(await api.get<FichaAnimal>(`/animales/${id}`)); } catch (e) { setMsg({ tipo: 'error', t: (e as Error).message }); }
+  }, [id]);
+  useEffect(() => { cargar(); }, [cargar]);
+  if (!a || !me) return <Pantalla><Mensaje>{msg?.t}</Mensaje></Pantalla>;
+  const puedePesar = puede(me, a.fincaId, 'pesajes:editar') && a.estado === 'activo' && !!a.ide;
+  const kgNum = Number(kg.replace(',', '.'));
+
+  return (
+    <Pantalla titulo={`${a.ide ?? 'SIN IDE'}${a.nombre ? ` · ${a.nombre}` : ''}`}>
+      {msg && <Mensaje tipo={msg.tipo}>{msg.t}</Mensaje>}
+      <View style={{ flexDirection: ancho ? 'row' : 'column', gap: 12, alignItems: 'flex-start' }}>
+        <View style={{ flex: ancho ? 1 : undefined, width: '100%', gap: 12 }}>
+          <Tarjeta>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+              <Etiqueta>{a.estado}</Etiqueta><Etiqueta>{a.categoriaNombre}</Etiqueta><Etiqueta>{a.sexo === 'H' ? 'Hembra' : a.castrado ? 'Macho castrado' : 'Macho'}</Etiqueta>
+            </View>
+            {a.idv ? <Texto>IDV: {a.idv}</Texto> : null}
+            {a.rfid ? <Texto>Chip: {a.rfid}</Texto> : null}
+            <Texto>Nacimiento: {a.fechaNacimiento ? `${fechaDDMMAAAA(a.fechaNacimiento)}${a.fechaNacimientoEstimada ? ' (estimada)' : ''}` : 'sin registrar'}</Texto>
+            <Texto>Ingreso: {fechaDDMMAAAA(a.fechaIngreso)} · {a.origen.replace('_', ' ')}</Texto>
+            <Texto>Madre: {a.madre?.ide ?? '—'} · Padre: {a.padre?.ide ?? a.padreExterno?.nombre ?? '—'}</Texto>
+            {a.estadoMotivo ? <Texto suave>Motivo de estado: {a.estadoMotivo}</Texto> : null}
+          </Tarjeta>
+          <Tarjeta>
+            <Texto negrita>Peso</Texto>
+            <Texto>{a.ultimoPeso ? `${formatoNumero(a.ultimoPeso.kg, 1)} kg · ${formatoNumero(a.ultimoPeso.arrobas, 2)} @ · ${fechaDDMMAAAA(a.ultimoPeso.fecha)}` : 'Sin pesajes'}</Texto>
+            <Texto>{a.gdp ? `GDP acumulada ${formatoNumero(a.gdp.acumulada, 3)} kg/día${a.gdp.periodo !== null ? ` · último período ${formatoNumero(a.gdp.periodo, 3)} kg/día` : ""}` : `GDP: ${a.gdpLimitacion}`}</Texto>
+          </Tarjeta>
+          {!a.ide && puede(me, a.fincaId, 'animales:editar') && (
+            <Tarjeta>
+              <Texto negrita>Completar IDE</Texto>
+              <Campo etiqueta="IDE (número corto del chip)" value={ide} onChangeText={setIde} autoCapitalize="characters" />
+              <Boton texto="Guardar IDE" onPress={async () => {
+                try { await api.post(`/animales/${a.id}/identidad`, { version: a.version, ide, motivo: 'Identificación completada' }); setMsg({ tipo: 'exito', t: 'IDE registrado.' }); await cargar(); }
+                catch (e) { setMsg({ tipo: 'error', t: (e as Error).message }); }
+              }} />
+            </Tarjeta>
+          )}
+          {puedePesar && (
+            <Tarjeta>
+              <Texto negrita>Registrar pesaje</Texto>
+              <Campo etiqueta="Peso (kg)" value={kg} onChangeText={setKg} keyboardType="decimal-pad" ayuda={kgNum > 0 ? `= ${formatoNumero(redondear(kgAArrobas(kgNum), 2), 2)} arrobas` : 'Se guarda en el dispositivo si no hay conexión.'} />
+              <Boton texto="Guardar pesaje" onPress={async () => {
+                if (!(kgNum > 0)) { setMsg({ tipo: 'error', t: 'Ingrese un peso válido.' }); return; }
+                await encolarPesaje(me.usuario.id, a.fincaId, a.id, kgNum);
+                setKg('');
+                const r = await sincronizar(api, me.usuario.id);
+                setMsg(r.errores ? { tipo: 'aviso', t: 'Pesaje guardado en el dispositivo. Se enviará cuando haya conexión.' } : r.rechazadas ? { tipo: 'error', t: 'El servidor rechazó el pesaje. Revise Sincronización.' } : { tipo: 'exito', t: 'Pesaje registrado.' });
+                await cargar();
+              }} />
+            </Tarjeta>
+          )}
+        </View>
+        <View style={{ flex: ancho ? 1 : undefined, width: '100%' }}>
+          <Tarjeta>
+            <Texto negrita>Historial</Texto>
+            {a.historial.map((h) => (
+              <View key={h.id} style={{ borderTopWidth: 1, borderTopColor: '#eee', paddingTop: 8, marginTop: 8, opacity: h.corregido ? 0.5 : 1 }}>
+                <Texto>{NOMBRE_EVENTO[h.tipo] ?? h.tipo}{h.kg !== null ? `: ${formatoNumero(h.kg, 1)} kg` : ''}{h.datos?.anulado ? ': anulado' : ''}{h.corregido ? ' (corregido)' : ''}</Texto>
+                <Texto suave>{fechaDDMMAAAA(h.ocurridoEn)}{h.motivo ? ` · ${h.motivo}` : ''}</Texto>
+                {Array.isArray(h.datos?.advertencias) && (h.datos.advertencias as string[]).map((w) => <Texto key={w} suave>⚠ {w}</Texto>)}
+                {h.kg !== null && !h.corregido && puede(me, a.fincaId, 'pesajes:editar') && (
+                  corrigiendo === h.id ? (
+                    <View>
+                      <Campo etiqueta="Peso corregido (kg)" value={kgCorr} onChangeText={setKgCorr} keyboardType="decimal-pad" />
+                      <Campo etiqueta="Motivo de la corrección" value={motivo} onChangeText={setMotivo} />
+                      <Boton texto="Guardar corrección" onPress={async () => {
+                        try {
+                          await api.post(`/eventos/${h.id}/corregir`, { kg: Number(kgCorr.replace(',', '.')), motivo });
+                          setCorrigiendo(null); setKgCorr(''); setMotivo(''); setMsg({ tipo: 'exito', t: 'Corrección registrada. El dato original se conserva.' }); await cargar();
+                        } catch (e) { setMsg({ tipo: 'error', t: (e as Error).message }); }
+                      }} />
+                      <Boton texto="Cancelar" variante="secundario" onPress={() => setCorrigiendo(null)} />
+                    </View>
+                  ) : <Pressable onPress={() => setCorrigiendo(h.id)}><Texto suave>Corregir…</Texto></Pressable>
+                )}
+              </View>
+            ))}
+          </Tarjeta>
+        </View>
+      </View>
+    </Pantalla>
+  );
+}

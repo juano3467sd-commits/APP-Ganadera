@@ -40,6 +40,12 @@ describe('Prueba de aceptación 18: kg, arrobas, GDP, costo de oportunidad', () 
       expect(r.valor.periodo).toBeCloseTo(0.5, 10);
     }
   });
+  it('pesajes repetidos el mismo día: usa el último y calcula el período frente a la fecha anterior', () => {
+    const r = gdpHistorial([{ fecha: '2026-09-01', kg: 300 }, { fecha: '2026-12-10', kg: 345 }, { fecha: '2026-12-10', kg: 350 }]);
+    expect(r.ok && r.valor.acumulada).toBeCloseTo(50 / 100, 10);
+    expect(r.ok && r.valor.periodo).toBeCloseTo(50 / 100, 10);
+    expect(gdpHistorial([{ fecha: '2026-01-01', kg: 300 }, { fecha: '2026-01-01', kg: 301 }]).ok).toBe(false);
+  });
   it('clases GDP en los bordes exactos', () => {
     expect(clasificarGdp(0).codigo).toBe('baja');
     expect(clasificarGdp(0.3).codigo).toBe('baja');

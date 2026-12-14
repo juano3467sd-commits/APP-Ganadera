@@ -2,7 +2,7 @@
 
 Aplicación para administrar ganadería bovina (cría y ceba): multiempresa, multifinca, con permisos por finca validados en el servidor y funcionamiento sin conexión en el campo.
 
-**Estado:** Fase 0 (análisis) y Fase 1 (base técnica y seguridad) implementadas y probadas localmente. **No está publicada en internet.** Ver [estado del proyecto](docs/control/estado-proyecto.md).
+**Estado:** Fases 0 y 1 completas; Fase 2 en curso (animales e historial listo). Probado localmente. **No está publicada en internet.** Ver [estado del proyecto](docs/control/estado-proyecto.md).
 
 ## Estructura
 
@@ -57,7 +57,7 @@ Para usar la app desde un celular en la misma red, defina `EXPO_PUBLIC_API_URL=h
 
 ```bash
 pnpm typecheck      # tipos en los tres paquetes
-pnpm test           # 48 pruebas de dominio + 43 de API (crean y borran bases temporales)
+pnpm test           # 56 pruebas de dominio + 61 de API (crean y borran bases temporales)
 ```
 
 Las pruebas de la API necesitan PostgreSQL local con `ganadera_admin` (crea bases temporales) y `ganadera_app`. Se pueden cambiar con `TEST_DATABASE_ADMIN_URL`, `TEST_DATABASE_APP_USER` y `TEST_DATABASE_APP_PASSWORD`.
@@ -67,7 +67,7 @@ Pruebas de navegador (requieren API con datos demo y Chrome):
 ```bash
 cd apps/app && EXPO_OFFLINE=1 npx expo export --platform web
 node e2e/servir.mjs dist &          # sirve la app en http://localhost:8081
-node e2e/flujo-web.mjs && node e2e/offline-web.mjs
+node e2e/flujo-web.mjs && node e2e/offline-web.mjs && node e2e/animales-web.mjs
 ```
 
 ## Documentación

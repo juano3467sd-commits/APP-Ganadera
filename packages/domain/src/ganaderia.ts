@@ -39,15 +39,20 @@ export function gdp(inicial: Pesaje, final: Pesaje): ResultadoCalculo<number> {
   return { ok: true, valor: (final.kg - inicial.kg) / dias };
 }
 
-/** GDP acumulada desde el primer pesaje y del último período. */
-export function gdpHistorial(pesajes: readonly Pesaje[]): ResultadoCalculo<{ acumulada: number; periodo: number }> {
+/**
+ * GDP acumulada (primer → último pesaje) y del último período (último pesaje frente al más reciente de una fecha anterior).
+ * Varios pesajes el mismo día: cuenta el último registrado. El período es null si no hay un pesaje de fecha anterior.
+ */
+export function gdpHistorial(pesajes: readonly Pesaje[]): ResultadoCalculo<{ acumulada: number; periodo: number | null }> {
   if (pesajes.length < 2) return { ok: false, limitacion: 'Se requieren al menos dos pesajes.' };
-  const orden = [...pesajes].sort((a, b) => a.fecha.localeCompare(b.fecha));
-  const acum = gdp(orden[0]!, orden[orden.length - 1]!);
-  const per = gdp(orden[orden.length - 2]!, orden[orden.length - 1]!);
-  if (!acum.ok) return acum;
-  if (!per.ok) return per;
-  return { ok: true, valor: { acumulada: acum.valor, periodo: per.valor } };
+  const orden = pesajes.map((p, i) => ({ ...p, i })).sort((a, b) => a.fecha.localeCompare(b.fecha) || a.i - b.i);
+  const ultimo = orden[orden.length - 1]!;
+  const acum = gdp(orden[0]!, ultimo);
+  if (!acum.ok) return { ok: false, limitacion: 'Se requieren pesajes en al menos dos fechas distintas.' };
+  // Existe porque la acumulada fue válida (hay al menos una fecha anterior a la última).
+  const previo = [...orden].reverse().find((p) => p.fecha < ultimo.fecha)!;
+  const per = gdp(previo, ultimo);
+  return { ok: true, valor: { acumulada: acum.valor, periodo: per.ok ? per.valor : null } };
 }
 
 export interface ClaseGdp { codigo: string; nombre: string; minExclusivo: number | null; maxInclusivo: number | null }

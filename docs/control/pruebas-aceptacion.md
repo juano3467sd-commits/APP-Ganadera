@@ -1,6 +1,6 @@
 # Pruebas de aceptación (§26) — estado al 14/12/2026
 
-Resultado de la última ejecución: `pnpm test` → **91 pruebas aprobadas, 0 fallidas** (48 de dominio + 43 de API contra PostgreSQL 16). Pruebas de navegador (`apps/app/e2e`) aprobadas en tamaño móvil (390×844) y computador (1366×860). Evidencias en `docs/evidencias/fase-1/`.
+Resultado de la última ejecución: `pnpm test` → **117 pruebas aprobadas, 0 fallidas** (56 de dominio + 61 de API contra PostgreSQL 16). Pruebas de navegador (`apps/app/e2e`) aprobadas en tamaño móvil (390×844) y computador (1366×860). Evidencias en `docs/evidencias/fase-1/` y `docs/evidencias/fase-2/` (animales: registro, pesaje en línea, pesaje sin conexión y sincronización).
 
 | # | Criterio | Estado | Dónde |
 |---|---|---|---|
@@ -8,20 +8,20 @@ Resultado de la última ejecución: `pnpm test` → **91 pruebas aprobadas, 0 fa
 | 2 | Veterinario y operario sin información financiera | ✅ Comprobado (matriz y `/me`). Se repetirá en cada endpoint financiero (Fase 3) | domain/test/permisos, api/test/permisos |
 | 3 | Múltiples roles no obtienen permisos prohibidos | ✅ Comprobado (incluye no escalamiento de roles y no autoaprobación) | ídem |
 | 4 | Permisos correctos en cada finca | ✅ Comprobado | api/test/permisos |
-| 5 | Arete duplicado rechazado | ⏳ Fase 2 (depende de decisión C1/D-005) | — |
+| 5 | Arete duplicado rechazado | ✅ Comprobado: IDE único por cuenta (D-005), normalizado (espacios/mayúsculas), también entre fincas; otra cuenta puede usarlo; RFID único entre activos sin revelar el dueño | api/test/animales.test.ts |
 | 6 | Tratamiento de lote → evento por animal | ⏳ Fase 2 | — |
 | 7 | Venta actualiza estado, inventario, ingresos… | ⏳ Fase 3 | — |
 | 8 | Venta bloqueada por restricción sanitaria | ⏳ Fase 3 | — |
 | 9 | Movimiento pendiente no cambia ubicación | ⏳ Fase 2 | — |
-| 10 | Reintento no duplica | ✅ Comprobado para sincronización (secuencial y 5 envíos simultáneos). Se extenderá a compras, ventas y movimientos | api/test/auth-cupos-sync |
+| 10 | Reintento no duplica | ✅ Comprobado para observaciones y pesajes offline (secuencial y 5 envíos simultáneos). Se extenderá a compras, ventas y movimientos | api/test/auth-cupos-sync |
 | 11 | Cambios incompatibles offline no se sobrescriben | 🟡 Parcial: control de versión optimista en fincas (409 con datos actuales). Conflictos offline por tipo en Fase 2/5 | api/test/permisos |
 | 12 | Falla de sincronización no elimina registros locales | ✅ Comprobado en navegador (red cortada → "Con error" → reintento → aplicada una vez) | apps/app/e2e/offline-web.mjs |
 | 13 | Informes = tablero | ⏳ Fase 4 | — |
 | 14 | Revocación impide acceso posterior | ✅ Comprobado (rol revocado, persona bloqueada, sesión cerrada, contraseña restablecida) | api/test |
 | 15 | Respaldos restaurables | ✅ Comprobado (cifrado, checksum, base nueva, conteos idénticos) | api/test/respaldo.test.ts |
 | 16 | Importación inválida sin cambios parciales | ⏳ Fase 2 | — |
-| 17 | Corrección conserva evidencia | ✅ Base: auditoría solo-inserción con valores anteriores/nuevos, inmodificable incluso por el dueño del esquema | api/test/permisos |
-| 18 | Precisión kg, arrobas, GDP, costos | ✅ Comprobado en dominio (kg/arroba, GDP, clases, costo de oportunidad). Costos y márgenes en Fase 3 | domain/test/ganaderia |
+| 17 | Corrección conserva evidencia | ✅ Comprobado: auditoría solo-inserción; historial de animales inmutable; corregir un pesaje crea un evento nuevo con motivo y conserva el original; corrección de identidad con valores anteriores | api/test/permisos, api/test/animales |
+| 18 | Precisión kg, arrobas, GDP, costos | ✅ Comprobado en dominio y en la API (300 → 345 kg en 90 días = 0,5 kg/día; 345 kg = 27,6 @). Costos y márgenes en Fase 3 | domain/test, api/test/animales |
 | 19 | Funciona en entornos y dispositivos definidos | 🟡 Parcial: web en Chrome (móvil y computador). **Pendiente**: Android/iOS reales o emulador (no disponibles en este entorno) | — |
 | 20 | Cambios de suscripción no eliminan registros ni usuarios | 🟡 Parcial: cupos, bloqueo y revocación conservan historia. Planes pagos en Fase 6 | api/test/auth-cupos-sync |
 | 21 | Migraciones preservan datos | ✅ Comprobado (repetición, preservación, detección de cambios, reversión ante error) | api/test/migraciones |

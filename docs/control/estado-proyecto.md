@@ -5,7 +5,7 @@
 |---|---|
 | 0 · Análisis y planificación | ✅ Completa. Arquitectura aprobada (D-001, D-015) |
 | 1 · Base técnica y seguridad | ✅ Implementada y probada localmente. Pendiente: prueba en dispositivo móvil real |
-| 2 · Operación ganadera | ⏳ Siguiente. Requiere decisiones C1 (unicidad del arete) y C2 (IDE/IDV) antes del módulo de animales |
+| 2 · Operación ganadera | ✱ En curso. Módulo 1 (animales e historial) ✅ implementado y probado. Siguiente: potreros y lotes |
 | 3–6 | ⏳ Pendientes |
 
 ## Requisitos pendientes de decisión del propietario

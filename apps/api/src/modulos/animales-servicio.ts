@@ -111,7 +111,7 @@ export async function resumenAnimal(db: Consultor, a: Record<string, any>, cfg: 
     categoriaNombre: a.categoria_manual ? `${a.categoria_manual} (ajustada)` : NOMBRE_CATEGORIA[categoriaCalculada as Categoria],
     categoriaCalculada,
     ultimoPeso: ultimo ? { kg: ultimo.kg, arrobas: redondear(kgAArrobas(ultimo.kg), 2), fecha: ultimo.fecha } : null,
-    gdp: g.ok ? { acumulada: redondear(g.valor.acumulada, 3), periodo: redondear(g.valor.periodo, 3) } : null,
+    gdp: g.ok ? { acumulada: redondear(g.valor.acumulada, 3), periodo: g.valor.periodo === null ? null : redondear(g.valor.periodo, 3) } : null,
     gdpLimitacion: g.ok ? null : g.limitacion,
     pesajes,
   };

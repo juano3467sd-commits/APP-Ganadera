@@ -2313,7 +2313,8 @@
                         "tipo": {
                           "type": "string",
                           "enum": [
-                            "observacion.registrar"
+                            "observacion.registrar",
+                            "pesaje.registrar"
                           ]
                         },
                         "fincaId": {
@@ -2388,6 +2389,12 @@
                           },
                           "entidadId": {
                             "type": "string"
+                          },
+                          "advertencias": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
                           },
                           "repetida": {
                             "type": "boolean"
@@ -2469,6 +2476,1627 @@
                     ],
                     "additionalProperties": false
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cuentas/{cuentaId}/razas": {
+      "get": {
+        "tags": [
+          "animales"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "cuentaId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "nombre": {
+                        "type": "string"
+                      },
+                      "tipo": {
+                        "type": "string"
+                      },
+                      "personalizada": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "nombre",
+                      "tipo",
+                      "personalizada"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "animales"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "tipo": {
+                    "default": "cruce",
+                    "type": "string",
+                    "enum": [
+                      "pura",
+                      "cruce",
+                      "criolla"
+                    ]
+                  }
+                },
+                "required": [
+                  "nombre"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "cuentaId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cuentas/{cuentaId}/reproductores-externos": {
+      "get": {
+        "tags": [
+          "animales"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "cuentaId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "tipo": {
+                        "type": "string"
+                      },
+                      "nombre": {
+                        "type": "string"
+                      },
+                      "codigo": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "proveedor": {
+                        "nullable": true,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "tipo",
+                      "nombre",
+                      "codigo",
+                      "proveedor"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "animales"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "toro",
+                      "semen"
+                    ]
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "codigo": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "razaId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "proveedor": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "observaciones": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "tipo",
+                  "nombre"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "cuentaId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fincas/{id}/animales": {
+      "get": {
+        "tags": [
+          "animales"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": "activo",
+              "type": "string",
+              "enum": [
+                "activo",
+                "vendido",
+                "muerto",
+                "descartado",
+                "trasladado",
+                "otro",
+                "todos"
+              ]
+            },
+            "in": "query",
+            "name": "estado",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "in": "query",
+            "name": "buscar",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "fincaId": {
+                        "type": "string"
+                      },
+                      "ide": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "idv": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "rfid": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "nombre": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "sexo": {
+                        "type": "string"
+                      },
+                      "fechaNacimiento": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "fechaNacimientoEstimada": {
+                        "type": "boolean"
+                      },
+                      "razaId": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "cruce": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "castrado": {
+                        "type": "boolean"
+                      },
+                      "madreId": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "padreId": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "padreExternoId": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "origen": {
+                        "type": "string"
+                      },
+                      "fechaIngreso": {
+                        "type": "string"
+                      },
+                      "estado": {
+                        "type": "string"
+                      },
+                      "estadoMotivo": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "number"
+                      },
+                      "categoria": {
+                        "type": "string"
+                      },
+                      "categoriaNombre": {
+                        "type": "string"
+                      },
+                      "ultimoPeso": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "kg": {
+                            "type": "number"
+                          },
+                          "arrobas": {
+                            "type": "number"
+                          },
+                          "fecha": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kg",
+                          "arrobas",
+                          "fecha"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "gdp": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "acumulada": {
+                            "type": "number"
+                          },
+                          "periodo": {
+                            "nullable": true,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "acumulada",
+                          "periodo"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "gdpLimitacion": {
+                        "nullable": true,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "fincaId",
+                      "ide",
+                      "idv",
+                      "rfid",
+                      "nombre",
+                      "sexo",
+                      "fechaNacimiento",
+                      "fechaNacimientoEstimada",
+                      "razaId",
+                      "cruce",
+                      "castrado",
+                      "madreId",
+                      "padreId",
+                      "padreExternoId",
+                      "origen",
+                      "fechaIngreso",
+                      "estado",
+                      "estadoMotivo",
+                      "version",
+                      "categoria",
+                      "categoriaNombre",
+                      "ultimoPeso",
+                      "gdp",
+                      "gdpLimitacion"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "animales"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "ide": {
+                    "description": "Número corto del chip (4–7 caracteres según configuración). Obligatorio salvo animales comprados.",
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 7
+                  },
+                  "idv": {
+                    "description": "Identificación visual: color de chapeta, marca, etc.",
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "rfid": {
+                    "description": "Código electrónico completo del chip (15 dígitos)",
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "nombre": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "sexo": {
+                    "type": "string",
+                    "enum": [
+                      "M",
+                      "H"
+                    ]
+                  },
+                  "fechaNacimiento": {
+                    "nullable": true,
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "fechaNacimientoEstimada": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "razaId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "cruce": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "castrado": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "madreId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "padreId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "padreExternoId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "origen": {
+                    "type": "string",
+                    "enum": [
+                      "nacido",
+                      "comprado",
+                      "inventario_inicial"
+                    ]
+                  },
+                  "fechaIngreso": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "pesoIngresoKg": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 2000
+                  }
+                },
+                "required": [
+                  "sexo",
+                  "origen",
+                  "fechaIngreso"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "fincaId": {
+                      "type": "string"
+                    },
+                    "ide": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "idv": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "rfid": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "nombre": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "sexo": {
+                      "type": "string"
+                    },
+                    "fechaNacimiento": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "fechaNacimientoEstimada": {
+                      "type": "boolean"
+                    },
+                    "razaId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "cruce": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "castrado": {
+                      "type": "boolean"
+                    },
+                    "madreId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "padreId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "padreExternoId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "origen": {
+                      "type": "string"
+                    },
+                    "fechaIngreso": {
+                      "type": "string"
+                    },
+                    "estado": {
+                      "type": "string"
+                    },
+                    "estadoMotivo": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "number"
+                    },
+                    "categoria": {
+                      "type": "string"
+                    },
+                    "categoriaNombre": {
+                      "type": "string"
+                    },
+                    "ultimoPeso": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "kg": {
+                          "type": "number"
+                        },
+                        "arrobas": {
+                          "type": "number"
+                        },
+                        "fecha": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kg",
+                        "arrobas",
+                        "fecha"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "gdp": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "acumulada": {
+                          "type": "number"
+                        },
+                        "periodo": {
+                          "nullable": true,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "acumulada",
+                        "periodo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "gdpLimitacion": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "advertencias": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fincaId",
+                    "ide",
+                    "idv",
+                    "rfid",
+                    "nombre",
+                    "sexo",
+                    "fechaNacimiento",
+                    "fechaNacimientoEstimada",
+                    "razaId",
+                    "cruce",
+                    "castrado",
+                    "madreId",
+                    "padreId",
+                    "padreExternoId",
+                    "origen",
+                    "fechaIngreso",
+                    "estado",
+                    "estadoMotivo",
+                    "version",
+                    "categoria",
+                    "categoriaNombre",
+                    "ultimoPeso",
+                    "gdp",
+                    "gdpLimitacion",
+                    "advertencias"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/animales/{id}": {
+      "get": {
+        "tags": [
+          "animales"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "fincaId": {
+                      "type": "string"
+                    },
+                    "ide": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "idv": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "rfid": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "nombre": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "sexo": {
+                      "type": "string"
+                    },
+                    "fechaNacimiento": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "fechaNacimientoEstimada": {
+                      "type": "boolean"
+                    },
+                    "razaId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "cruce": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "castrado": {
+                      "type": "boolean"
+                    },
+                    "madreId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "padreId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "padreExternoId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "origen": {
+                      "type": "string"
+                    },
+                    "fechaIngreso": {
+                      "type": "string"
+                    },
+                    "estado": {
+                      "type": "string"
+                    },
+                    "estadoMotivo": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "number"
+                    },
+                    "categoria": {
+                      "type": "string"
+                    },
+                    "categoriaNombre": {
+                      "type": "string"
+                    },
+                    "ultimoPeso": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "kg": {
+                          "type": "number"
+                        },
+                        "arrobas": {
+                          "type": "number"
+                        },
+                        "fecha": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kg",
+                        "arrobas",
+                        "fecha"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "gdp": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "acumulada": {
+                          "type": "number"
+                        },
+                        "periodo": {
+                          "nullable": true,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "acumulada",
+                        "periodo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "gdpLimitacion": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "madre": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "ide": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "ide"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "padre": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "ide": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "ide"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "padreExterno": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "nombre": {
+                          "type": "string"
+                        },
+                        "tipo": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "nombre",
+                        "tipo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "historial": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "tipo": {
+                            "type": "string"
+                          },
+                          "ocurridoEn": {
+                            "type": "string"
+                          },
+                          "registradoEn": {
+                            "type": "string"
+                          },
+                          "sincronizadoEn": {
+                            "type": "string"
+                          },
+                          "datos": {},
+                          "kg": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "corregido": {
+                            "type": "boolean"
+                          },
+                          "corrigeEventoId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "motivo": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "autorId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "tipo",
+                          "ocurridoEn",
+                          "registradoEn",
+                          "sincronizadoEn",
+                          "datos",
+                          "kg",
+                          "corregido",
+                          "corrigeEventoId",
+                          "motivo",
+                          "autorId"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fincaId",
+                    "ide",
+                    "idv",
+                    "rfid",
+                    "nombre",
+                    "sexo",
+                    "fechaNacimiento",
+                    "fechaNacimientoEstimada",
+                    "razaId",
+                    "cruce",
+                    "castrado",
+                    "madreId",
+                    "padreId",
+                    "padreExternoId",
+                    "origen",
+                    "fechaIngreso",
+                    "estado",
+                    "estadoMotivo",
+                    "version",
+                    "categoria",
+                    "categoriaNombre",
+                    "ultimoPeso",
+                    "gdp",
+                    "gdpLimitacion",
+                    "madre",
+                    "padre",
+                    "padreExterno",
+                    "historial"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "animales"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "idv": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "nombre": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "razaId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "cruce": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "castrado": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "version"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/animales/{id}/identidad": {
+      "post": {
+        "tags": [
+          "animales"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "motivo": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 500
+                  },
+                  "ide": {
+                    "type": "string",
+                    "maxLength": 7
+                  },
+                  "rfid": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "sexo": {
+                    "type": "string",
+                    "enum": [
+                      "M",
+                      "H"
+                    ]
+                  },
+                  "fechaNacimiento": {
+                    "nullable": true,
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "fechaNacimientoEstimada": {
+                    "type": "boolean"
+                  },
+                  "madreId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "padreId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "padreExternoId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "version",
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "number"
+                    },
+                    "ide": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "version",
+                    "ide"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/animales/{id}/estado": {
+      "post": {
+        "tags": [
+          "animales"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "muerto",
+                      "descartado",
+                      "otro"
+                    ]
+                  },
+                  "fecha": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "motivo": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "version",
+                  "estado",
+                  "fecha",
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "estado": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "estado",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/animales/{id}/pesajes": {
+      "post": {
+        "tags": [
+          "animales"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "operationId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "eventoId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "kg": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 2000
+                  },
+                  "metodo": {
+                    "default": "manual",
+                    "type": "string",
+                    "enum": [
+                      "manual",
+                      "bascula",
+                      "cinta"
+                    ]
+                  },
+                  "ocurridoEn": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  }
+                },
+                "required": [
+                  "kg",
+                  "ocurridoEn"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "eventoId": {
+                      "type": "string"
+                    },
+                    "advertencias": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "eventoId",
+                    "advertencias"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/eventos/{id}/corregir": {
+      "post": {
+        "tags": [
+          "animales"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 500
+                  },
+                  "kg": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 2000
+                  },
+                  "anular": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "eventoId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "eventoId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cuentas/{cuentaId}/configuracion": {
+      "patch": {
+        "tags": [
+          "animales"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ideLongMin": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 7
+                  },
+                  "ideLongMax": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 7
+                  },
+                  "mesesTernero": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 60
+                  },
+                  "mesesLevante": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 96
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "cuentaId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ideLongMin": {
+                      "type": "number"
+                    },
+                    "ideLongMax": {
+                      "type": "number"
+                    },
+                    "mesesTernero": {
+                      "type": "number"
+                    },
+                    "mesesLevante": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "ideLongMin",
+                    "ideLongMax",
+                    "mesesTernero",
+                    "mesesLevante"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }

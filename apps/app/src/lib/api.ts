@@ -11,12 +11,18 @@ export interface Tokens { accessToken: string; refreshToken: string; usuarioId: 
 
 export class ClienteApi {
   private tokens: Tokens | null = null;
+  /** Carga inicial de la sesión: toda solicitud la espera (evita enviar sin token al abrir la app). */
+  private carga: Promise<Tokens | null> | null = null;
+  /** Una sola renovación a la vez: dos renovaciones simultáneas parecerían reutilización y cerrarían la sesión. */
+  private renovando: Promise<boolean> | null = null;
   onSesionPerdida: () => void = () => {};
 
-  async cargar(): Promise<Tokens | null> {
-    const t = await almacenSeguro.obtener('ganadera.tokens');
-    this.tokens = t ? JSON.parse(t) : null;
-    return this.tokens;
+  cargar(): Promise<Tokens | null> {
+    this.carga ??= almacenSeguro.obtener('ganadera.tokens').then((t) => {
+      this.tokens = t ? JSON.parse(t) : null;
+      return this.tokens;
+    });
+    return this.carga;
   }
   async establecer(t: Tokens | null) {
     this.tokens = t;
@@ -26,6 +32,8 @@ export class ClienteApi {
   get usuarioId() { return this.tokens?.usuarioId ?? null; }
 
   private async solicitud<T>(metodo: string, ruta: string, cuerpo?: unknown, reintento = true): Promise<T> {
+    await this.cargar();
+    const conToken = !!this.tokens;
     let r: Response;
     try {
       r = await fetch(`${API_URL}/api/v1${ruta}`, {
@@ -42,17 +50,20 @@ export class ClienteApi {
     const texto = await r.text();
     const datos = texto ? JSON.parse(texto) : null;
     if (!r.ok) {
-      if (r.status === 401 && !ruta.startsWith('/auth/')) { await this.establecer(null); this.onSesionPerdida(); }
+      if (r.status === 401 && conToken && !ruta.startsWith('/auth/')) { await this.establecer(null); this.onSesionPerdida(); }
       throw new ErrorApi(r.status, datos?.error ?? 'error', datos?.mensaje ?? `Error ${r.status}`, datos?.detalles);
     }
     return datos as T;
   }
-  private async renovar(): Promise<boolean> {
-    try {
-      const t = await this.solicitud<Tokens>('POST', '/auth/refresh', { refreshToken: this.tokens!.refreshToken }, false);
-      await this.establecer(t);
-      return true;
-    } catch { return false; }
+  private renovar(): Promise<boolean> {
+    this.renovando ??= (async () => {
+      try {
+        const t = await this.solicitud<Tokens>('POST', '/auth/refresh', { refreshToken: this.tokens!.refreshToken }, false);
+        await this.establecer(t);
+        return true;
+      } catch { return false; } finally { this.renovando = null; }
+    })();
+    return this.renovando;
   }
   get<T>(ruta: string) { return this.solicitud<T>('GET', ruta); }
   post<T>(ruta: string, cuerpo: unknown = {}) { return this.solicitud<T>('POST', ruta, cuerpo); }

@@ -23,7 +23,7 @@ const AnimalSalida = z.object({
   estado: z.string(), estadoMotivo: z.string().nullable(), version: z.number(),
   categoria: z.string(), categoriaNombre: z.string(),
   ultimoPeso: z.object({ kg: z.number(), arrobas: z.number(), fecha: z.string() }).nullable(),
-  gdp: z.object({ acumulada: z.number(), periodo: z.number() }).nullable(), gdpLimitacion: z.string().nullable(),
+  gdp: z.object({ acumulada: z.number(), periodo: z.number().nullable() }).nullable(), gdpLimitacion: z.string().nullable(),
 });
 const d = (v: Date | null) => (v ? v.toISOString().slice(0, 10) : null);
 function animal(a: Record<string, any>, r: Awaited<ReturnType<typeof resumenAnimal>>) {

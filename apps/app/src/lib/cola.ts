@@ -57,3 +57,14 @@ export async function sincronizar(api: ClienteApi, usuarioId: string): Promise<{
 
 /** El usuario puede descartar manualmente una operación rechazada (queda su decisión explícita). */
 export const descartar = (operationId: string) => almacenCola.eliminar(operationId);
+
+/** Pesaje registrado en campo: queda en el dispositivo hasta que el servidor lo confirme. */
+export async function encolarPesaje(usuarioId: string, fincaId: string, animalId: string, kg: number, ocurridoEn = new Date()): Promise<OperacionLocal> {
+  const op: OperacionLocal = {
+    operationId: uuidv7(), usuarioId, tipo: 'pesaje.registrar', fincaId,
+    ocurridoEn: ocurridoEn.toISOString(), registradoEn: new Date().toISOString(),
+    payload: { eventoId: uuidv7(), animalId, kg, metodo: 'manual' }, estado: 'en_cola', intentos: 0,
+  };
+  await almacenCola.guardar(op);
+  return op;
+}

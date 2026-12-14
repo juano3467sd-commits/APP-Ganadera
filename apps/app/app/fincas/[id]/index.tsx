@@ -37,7 +37,7 @@ export default function DetalleFinca() {
   return (
     <Pantalla titulo={finca.nombre}>
       <View style={{ flexDirection: ancho ? 'row' : 'column', gap: 12, alignItems: 'flex-start' }}>
-        <View style={{ flex: 1, width: '100%', gap: 12 }}>
+        <View style={{ flex: ancho ? 1 : undefined, width: '100%', gap: 12 }}>
           <Tarjeta>
             <Texto suave>Código {finca.codigo} · {finca.tipoPropiedad}{finca.archivada ? ' · ARCHIVADA (solo consulta)' : ''}</Texto>
             <Texto>{[finca.municipio, finca.departamento].filter(Boolean).join(', ') || 'Ubicación sin registrar'}</Texto>
@@ -64,9 +64,10 @@ export default function DetalleFinca() {
             </Tarjeta>
           )}
           {msg && <Mensaje tipo={msg.tipo}>{msg.t}</Mensaje>}
+          {puede(me, id, 'animales:leer') && <Link href={`/fincas/${id}/animales`}><Texto negrita>Ver animales →</Texto></Link>}
           {puede(me, id, 'personal:leer') && <Link href={`/fincas/${id}/personal`}><Texto negrita>Ver personal y permisos →</Texto></Link>}
         </View>
-        <View style={{ flex: 1, width: '100%', gap: 12 }}>
+        <View style={{ flex: ancho ? 1 : undefined, width: '100%', gap: 12 }}>
           <Tarjeta>
             <Texto negrita>Observaciones de campo</Texto>
             <Texto suave>Se guardan en el dispositivo y se sincronizan cuando hay conexión.</Texto>
