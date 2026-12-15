@@ -31,8 +31,7 @@ services:
         value: https://ganaderia-col-web.onrender.com
   - type: web
     name: ganaderia-col-web
-    runtime: static
-    plan: free
+    runtime: static   # los sitios estáticos de Render son gratuitos (no llevan plan)
     buildCommand: npx -y pnpm@10.28.0 install --frozen-lockfile && cd apps/app && EXPO_OFFLINE=1 npx expo export --platform web
     staticPublishPath: apps/app/dist
     routes:
