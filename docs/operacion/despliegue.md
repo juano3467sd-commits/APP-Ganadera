@@ -1,6 +1,6 @@
 # Despliegue
 
-> Estado: **en curso (15/12/2026)**: código en GitHub; cuentas de Render y Neon creadas por el propietario. Las migraciones se aplican al arrancar la API con `MIGRAR_AL_ARRANCAR=si` (D-116).
+> Estado: **desplegado para pruebas (15/12/2026)**, planes gratuitos. App: https://ganaderia-col-web.onrender.com · API: https://ganaderia-col-api.onrender.com (`/salud/detalle` verificado: base de datos ok, migración 0022). Neon proyecto `ganadera` (AWS us-east-2), Render API en Oregon. No usar con datos reales del piloto. Las migraciones se aplican al arrancar la API con `MIGRAR_AL_ARRANCAR=si` (D-116).
 >
 > Estado anterior: **preparado, no ejecutado.** Desplegar requiere crear cuentas en proveedores (Render, Neon), lo cual necesita autorización del propietario (§2). Decisión vigente D-015: solo planes gratuitos hasta el piloto.
 
