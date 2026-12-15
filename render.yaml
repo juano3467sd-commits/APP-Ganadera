@@ -4,7 +4,7 @@
 # NO usar para datos reales del piloto.
 services:
   - type: web
-    name: ganadera-api
+    name: ganaderia-col-api
     runtime: docker
     dockerfilePath: apps/api/Dockerfile
     dockerContext: .
@@ -16,23 +16,32 @@ services:
       - key: DATABASE_URL
         sync: false   # cadena de conexión (p. ej. Neon gratuito) — se ingresa en el panel, nunca en el repositorio
       - key: DATABASE_ADMIN_URL
-        sync: false
+        sync: false   # cadena del rol dueño (neondb_owner): solo para aplicar migraciones al arrancar
+      - key: DATABASE_APP_USER
+        value: ganadera_app
+      - key: MIGRAR_AL_ARRANCAR
+        value: si     # el plan gratuito no tiene paso previo al despliegue
+      - key: CONFIAR_PROXY
+        value: si     # Render pone su propio proxy delante
       - key: JWT_SECRET
         generateValue: true
       - key: APP_URL
-        sync: false
+        value: https://ganaderia-col-web.onrender.com
       - key: CORS_ORIGINS
-        sync: false
+        value: https://ganaderia-col-web.onrender.com
   - type: web
-    name: ganadera-web
+    name: ganaderia-col-web
     runtime: static
     plan: free
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && cd apps/app && EXPO_OFFLINE=1 npx expo export --platform web
+    buildCommand: npx -y pnpm@10.28.0 install --frozen-lockfile && cd apps/app && EXPO_OFFLINE=1 npx expo export --platform web
     staticPublishPath: apps/app/dist
     routes:
       - type: rewrite
         source: /*
         destination: /index.html
     envVars:
+      - key: NODE_VERSION
+        value: "22"
       - key: EXPO_PUBLIC_API_URL
-        sync: false
+        value: https://ganaderia-col-api.onrender.com
+# Si Render asigna otra dirección (nombre ocupado), corregir APP_URL, CORS_ORIGINS y EXPO_PUBLIC_API_URL en el panel.

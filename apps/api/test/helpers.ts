@@ -27,7 +27,7 @@ export async function crearEntorno(): Promise<Entorno> {
   const correo = new CorreoMemoria();
   const config: Config = {
     NODE_ENV: 'test', PORT: 0, HOST: '127.0.0.1', DATABASE_URL: '', JWT_SECRET: 'secreto-de-pruebas-0123456789-0123456789',
-    APP_URL: 'http://app.local', CORS_ORIGINS: 'http://app.local', CONFIAR_PROXY: 'no', LIMITE_POR_MINUTO: 1200,
+    APP_URL: 'http://app.local', CORS_ORIGINS: 'http://app.local', CONFIAR_PROXY: 'no', LIMITE_POR_MINUTO: 1200, MIGRAR_AL_ARRANCAR: 'no',
   };
   const app = await construirApp({ config, db, correo });
   return {

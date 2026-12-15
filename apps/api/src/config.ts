@@ -8,6 +8,8 @@ const esquema = z.object({
   DATABASE_URL: z.string().min(1),
   DATABASE_ADMIN_URL: z.string().min(1).optional(),
   DATABASE_APP_USER: z.string().optional(),
+  // Con "si", la API aplica las migraciones pendientes al arrancar (planes gratuitos sin paso previo al despliegue). Requiere DATABASE_ADMIN_URL.
+  MIGRAR_AL_ARRANCAR: z.enum(['si', 'no']).default('no'),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET debe tener al menos 32 caracteres'),
   APP_URL: z.string().url().default('http://localhost:8081'),
   CORS_ORIGINS: z.string().default('http://localhost:8081,http://localhost:19006'),
@@ -26,6 +28,9 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
   }
   if (r.data.NODE_ENV === 'production' && r.data.JWT_SECRET.includes('cambiar')) {
     throw new Error('JWT_SECRET de ejemplo no permitido en producción.');
+  }
+  if (r.data.MIGRAR_AL_ARRANCAR === 'si' && !r.data.DATABASE_ADMIN_URL) {
+    throw new Error('MIGRAR_AL_ARRANCAR=si requiere DATABASE_ADMIN_URL.');
   }
   return r.data;
 }

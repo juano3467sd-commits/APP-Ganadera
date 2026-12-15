@@ -1,6 +1,8 @@
 # Despliegue
 
-> Estado: **preparado, no ejecutado.** Desplegar requiere crear cuentas en proveedores (Render, Neon), lo cual necesita autorización del propietario (§2). Decisión vigente D-015: solo planes gratuitos hasta el piloto.
+> Estado: **en curso (15/12/2026)**: código en GitHub; cuentas de Render y Neon creadas por el propietario. Las migraciones se aplican al arrancar la API con `MIGRAR_AL_ARRANCAR=si` (D-116).
+>
+> Estado anterior: **preparado, no ejecutado.** Desplegar requiere crear cuentas en proveedores (Render, Neon), lo cual necesita autorización del propietario (§2). Decisión vigente D-015: solo planes gratuitos hasta el piloto.
 
 ## Ambientes
 | Ambiente | Base de datos | API | App |
