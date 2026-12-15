@@ -16,7 +16,7 @@ for (const [nombre, vp] of [['movil', { width: 390, height: 844 }], ['computador
   await p.getByRole('button', { name: 'Registrar' }).click();
   await p.getByText(`Prueba ${nombre}: bebedero`).first().waitFor({ timeout: 10000 });
   await p.screenshot({ path: `./${nombre}-finca.png` });
-  await p.getByText('Ver personal y permisos').click();
+  await p.getByText('Personal y permisos', { exact: true }).last().click();
   await p.getByText('Invitar persona').waitFor();
   await p.screenshot({ path: `./${nombre}-personal.png` });
   await p.close();

@@ -20,6 +20,11 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
+      "name": "Aplicación Ganadera",
+      "shortName": "Ganadera",
+      "themeColor": "#2E6B3F",
+      "backgroundColor": "#F6F7F4",
+      "lang": "es",
       "output": "single",
       "bundler": "metro"
     },

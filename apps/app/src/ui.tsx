@@ -20,12 +20,13 @@ function AvisoCopia() {
 
 export function Pantalla({ children, titulo, acciones }: { children: ReactNode; titulo?: string; acciones?: ReactNode }) {
   const ancho = useEsAncho();
+  const angosta = useWindowDimensions().width < 480;
   return (
-    <ScrollView style={{ backgroundColor: colores.fondo }} contentContainerStyle={[s.pantalla, ancho && s.pantallaAncha]} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ backgroundColor: colores.fondo }} contentContainerStyle={[s.pantalla, angosta && s.pantallaAngosta, ancho && s.pantallaAncha]} keyboardShouldPersistTaps="handled">
       <AvisoCopia />
       {(titulo || acciones) && (
         <View style={s.encabezado}>
-          {titulo ? <Text style={s.titulo} accessibilityRole="header">{titulo}</Text> : <View />}
+          {titulo ? <Text style={[s.titulo, angosta && { fontSize: 21 }]} accessibilityRole="header">{titulo}</Text> : <View />}
           {acciones}
         </View>
       )}
@@ -111,6 +112,7 @@ const s = StyleSheet.create({
   avisoCopia: { backgroundColor: '#FFF4D6', borderColor: '#E0B84C', borderWidth: 1, borderRadius: 8, padding: 10, marginBottom: 12 },
   avisoCopiaTexto: { color: '#5C4300', fontSize: 14 },
   pantalla: { padding: 16, paddingBottom: 48, gap: 12 },
+  pantallaAngosta: { padding: 12, paddingBottom: 40, gap: 10 },
   pantallaAncha: { paddingHorizontal: 48, maxWidth: 1200, width: '100%', alignSelf: 'center' },
   encabezado: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 4 },
   titulo: { fontSize: 24, fontWeight: '700', color: colores.texto },

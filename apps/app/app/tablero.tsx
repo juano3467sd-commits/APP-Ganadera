@@ -42,6 +42,7 @@ export default function TableroPantalla() {
   const [formula, setFormula] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ tipo: 'error' | 'exito' | 'aviso'; t: string } | null>(null);
   const [listo, setListo] = useState(false);
+  const [verFiltros, setVerFiltros] = useState(false);
   const fallo = (e: unknown) => setMsg({ tipo: 'error', t: (e as Error).message });
 
   useEffect(() => { if (!cargando && !me) router.replace('/ingresar'); }, [me, cargando]);
@@ -116,7 +117,7 @@ export default function TableroPantalla() {
   );
 
   const tarjeta = (i: Ind) => (
-    <View key={i.clave} style={{ width: ancho ? '32%' : '100%', borderWidth: 1, borderColor: '#e5e5e5', borderRadius: 8, padding: 10, gap: 2 }}>
+    <View key={i.clave} style={{ width: ancho ? '32%' : '48%', flexGrow: ancho ? 0 : 1, borderWidth: 1, borderColor: '#e5e5e5', borderRadius: 8, padding: 10, gap: 2 }}>
       <Texto suave>{i.titulo}</Texto>
       <Texto negrita>{valorIndicador(i.valor, i.unidad)}</Texto>
       {i.tipo === 'periodo' && t?.anterior && <Texto suave>
@@ -135,7 +136,10 @@ export default function TableroPantalla() {
     <Pantalla titulo="Tablero" acciones={<Pressable accessibilityRole="button" onPress={() => setEditar(!editar)}><Etiqueta>{editar ? 'Terminar' : 'Personalizar'}</Etiqueta></Pressable>}>
       {msg && <Mensaje tipo={msg.tipo}>{msg.t}</Mensaje>}
       <View style={{ flexDirection: ancho ? 'row' : 'column', gap: 12, alignItems: 'flex-start' }}>
-        <View style={{ width: ancho ? 320 : '100%', gap: 12 }}>{filtros}</View>
+        <View style={{ width: ancho ? 320 : '100%', gap: 12 }}>
+          {ancho || verFiltros ? filtros : null}
+          {!ancho && <Boton texto={verFiltros ? 'Ocultar fincas y período' : 'Cambiar fincas y período'} variante="secundario" onPress={() => setVerFiltros(!verFiltros)} />}
+        </View>
         <View style={{ flex: ancho ? 1 : undefined, width: '100%', gap: 12 }}>
           {t && <Texto suave>{t.fincas.length === 1 ? t.fincas[0]!.nombre : `${t.fincas.length} fincas consolidadas`} · del {fechaDDMMAAAA(t.desde)} al {fechaDDMMAAAA(t.hasta)}{t.anterior ? ` · comparado con ${fechaDDMMAAAA(t.anterior.desde)} – ${fechaDDMMAAAA(t.anterior.hasta)}` : ''}</Texto>}
           {t && t.fincas.length > 1 && <Texto suave>Para ver el detalle de un indicador elija una sola finca.</Texto>}
@@ -152,7 +156,7 @@ export default function TableroPantalla() {
                     <Pressable accessibilityRole="button" accessibilityLabel={`Quitar ${s.nombre}`} onPress={() => setPrefs({ ...prefs, secciones: ordenActual().filter((x) => x !== s.seccion) })}><Etiqueta>Quitar</Etiqueta></Pressable>
                   </View>}
                 </View>
-                <View style={{ flexDirection: ancho ? 'row' : 'column', flexWrap: 'wrap', gap: 8 }}>{inds.map(tarjeta)}</View>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{inds.map(tarjeta)}</View>
               </Tarjeta>
             );
           })}

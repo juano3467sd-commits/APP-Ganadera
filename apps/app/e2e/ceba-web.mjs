@@ -47,7 +47,7 @@ const c = await b.newPage({ viewport: { width: 1366, height: 860 } });
 c.on('console', (x) => { if (x.type() === 'error') errores.push(`computador: ${x.text()}`); });
 await entrar(c, 'demo@ganadera.local');
 await c.getByText('La Esperanza (demo)').click();
-await c.getByText('Ver ceba').click();
+await c.getByText('Ceba', { exact: true }).last().click();
 await c.getByText('Iniciar ceba de un lote').waitFor();
 await c.waitForTimeout(800);
 await c.getByRole('radio', { name: lote.codigo, exact: true }).filter({ visible: true }).click();
@@ -99,7 +99,7 @@ const o = await b.newPage({ viewport: { width: 390, height: 844 } });
 o.on('console', (x) => { if (x.type() === 'error') errores.push(`operario: ${x.text()}`); });
 await entrar(o, EMAIL_OP);
 await o.getByText('La Esperanza (demo)').click();
-await o.getByText('Ver ceba').click();
+await o.getByText('Ceba', { exact: true }).last().click();
 await o.getByText(`Lote ${lote.codigo} · Ceba prueba (4 en ceba)`).waitFor();
 await o.waitForTimeout(800);
 for (const t of ['Valor estimado', 'Precio de mercado', 'Iniciar ceba de un lote']) {

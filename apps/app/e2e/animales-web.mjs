@@ -11,7 +11,7 @@ for (const [nombre, vp] of [['movil', { width: 390, height: 844 }], ['computador
   await p.getByLabel('Contraseña').fill('demo-demo-123');
   await p.getByRole('button', { name: 'Ingresar' }).click();
   await p.getByText('La Esperanza (demo)').click();
-  await p.getByText('Ver animales').click();
+  await p.getByText('Animales', { exact: true }).last().click();
   if (nombre === 'movil') {
     await p.getByText('+ Nuevo animal').click();
     await p.getByLabel('IDE (número corto del chip)').fill(ide);

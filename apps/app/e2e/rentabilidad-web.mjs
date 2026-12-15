@@ -33,7 +33,7 @@ c.on('console', (x) => { if (x.type() === 'error') errores.push(`computador: ${x
 await entrar(c, 'demo@ganadera.local');
 await c.getByText('La Esperanza (demo)').click();
 // 1) Ingreso de leche del lote: 1.200 litros por $2.160.000
-await c.getByText('Ver ingresos').click();
+await c.getByText('Ingresos', { exact: true }).last().click();
 await c.getByText('Registrar ingreso').first().waitFor();
 await c.waitForTimeout(800);
 await c.getByLabel('Fecha (DD/MM/AAAA, vacío = hoy)').fill(ddmm(diaBogota()));
@@ -82,7 +82,7 @@ const o = await b.newPage({ viewport: { width: 390, height: 844 } });
 o.on('console', (x) => { if (x.type() === 'error') errores.push(`operario: ${x.text()}`); });
 await entrar(o, EMAIL_OP);
 await o.getByText('La Esperanza (demo)').click();
-await o.getByText(/Ver inventario|Ver alimentación/).first().waitFor();
+await o.getByText(/^(Inventario|Alimentación)$/).first().waitFor();
 if (await o.getByText(/Ver ingresos|Ver rentabilidad/).count()) throw new Error('El operario ve enlaces financieros');
 await o.goto(`http://localhost:8081/fincas/${finca.id}/rentabilidad`);
 await o.getByText('Su rol no permite ver la rentabilidad de esta finca.').waitFor();

@@ -40,7 +40,7 @@ const c = await b.newPage({ viewport: { width: 1366, height: 900 } });
 c.on('console', (x) => { if (x.type() === 'error') errores.push(`computador: ${x.text()}`); });
 await entrar(c, 'demo@ganadera.local');
 await c.getByText('La Esperanza (demo)').click();
-await c.getByText('Ver inventario').click();
+await c.getByText('Inventario', { exact: true }).last().click();
 await c.getByText('Agregar al inventario').waitFor();
 await c.waitForTimeout(800);
 await c.getByRole('radio', { name: `${ALIM} (kg)`, exact: true }).click();

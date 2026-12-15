@@ -34,7 +34,7 @@ const c = await b.newPage({ viewport: { width: 1366, height: 900 } });
 c.on('console', (x) => { if (x.type() === 'error') errores.push(`computador: ${x.text()}`); });
 await entrar(c, 'demo@ganadera.local');
 await c.getByText('La Esperanza (demo)').first().click();
-await c.getByText('Ver alertas').click();
+await c.getByText('Alertas', { exact: true }).last().click();
 await c.getByText(TITULO).waitFor();
 const fila = c.locator('div').filter({ has: c.getByText(TITULO, { exact: true }) }).filter({ has: c.getByRole('button', { name: 'Crear tarea' }) }).last();
 await fila.getByText(/^Crítica · Sanidad · Pendiente/).waitFor();

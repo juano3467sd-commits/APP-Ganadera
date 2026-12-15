@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocalSearchParams } from 'expo-router';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { fechaDDMMAAAA, formatoNumero } from '@ganadera/domain';
 import { api, ErrorApi } from '../../../src/lib/api';
 import { puede, useSesion } from '../../../src/lib/sesion';
 import { encolarObservacion, sincronizar } from '../../../src/lib/cola';
-import { Boton, Campo, Mensaje, Pantalla, Tarjeta, Texto, useEsAncho } from '../../../src/ui';
+import { Boton, Campo, Mensaje, Pantalla, Tarjeta, Texto, colores, useEsAncho } from '../../../src/ui';
+import { MODULOS_FINCA } from '../../../src/MenuLateral';
 
 interface Finca { id: string; nombre: string; codigo: string; municipio: string | null; departamento: string | null; areaHa: number | null; tipoPropiedad: string; telefono: string | null; observaciones: string | null; archivada: boolean; version: number }
 interface Observacion { id: string; texto: string; ocurridoEn: string; sincronizadoEn: string }
+
+const mosaico = { minHeight: 64, backgroundColor: '#fff', borderWidth: 1, borderColor: colores.borde, borderRadius: 12, padding: 12, justifyContent: 'center' as const, flexGrow: 1 };
 
 export default function DetalleFinca() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -64,27 +67,22 @@ export default function DetalleFinca() {
             </Tarjeta>
           )}
           {msg && <Mensaje tipo={msg.tipo}>{msg.t}</Mensaje>}
-          {puede(me, id, 'alertas_tareas:leer') && <Link href={`/fincas/${id}/alertas`}><Texto negrita>Ver alertas →</Texto></Link>}
-          {puede(me, id, 'auditoria:leer') && <Link href={`/fincas/${id}/auditoria`}><Texto negrita>Ver auditoría →</Texto></Link>}
-          {puede(me, id, 'calidad_datos:leer') && <Link href={`/fincas/${id}/calidad`}><Texto negrita>Calidad de datos →</Texto></Link>}
-          {puede(me, id, 'animales:editar') && <Link href={`/fincas/${id}/conflictos`}><Texto negrita>Conflictos de sincronización →</Texto></Link>}
-          {(puede(me, id, 'informes_productivos:leer') || puede(me, id, 'informes_financieros:leer')) && <Link href="/informes"><Texto negrita>Informes y exportaciones →</Texto></Link>}
-          {puede(me, id, 'animales:leer') && <Link href={`/fincas/${id}/animales`}><Texto negrita>Ver animales →</Texto></Link>}
-          {puede(me, id, 'potreros_lotes:leer') && <Link href={`/fincas/${id}/lotes`}><Texto negrita>Ver lotes →</Texto></Link>}
-          {puede(me, id, 'potreros_lotes:leer') && <Link href={`/fincas/${id}/potreros`}><Texto negrita>Ver potreros →</Texto></Link>}
-          {puede(me, id, 'movimientos:leer') && <Link href={`/fincas/${id}/movimientos`}><Texto negrita>Ver movimientos →</Texto></Link>}
-          {puede(me, id, 'sanidad:leer') && <Link href={`/fincas/${id}/sanidad`}><Texto negrita>Ver sanidad →</Texto></Link>}
-          {puede(me, id, 'ceba:leer') && <Link href={`/fincas/${id}/ceba`}><Texto negrita>Ver ceba →</Texto></Link>}
-          {puede(me, id, 'alimentacion:leer') && <Link href={`/fincas/${id}/alimentacion`}><Texto negrita>Ver alimentación →</Texto></Link>}
-          {puede(me, id, 'inventario_cantidades:leer') && <Link href={`/fincas/${id}/inventario`}><Texto negrita>Ver inventario →</Texto></Link>}
-          {puede(me, id, 'animales:editar') && !finca.archivada && <Link href={`/fincas/${id}/importar`}><Texto negrita>Importar desde Excel →</Texto></Link>}
-          {puede(me, id, 'finanzas:leer') && <Link href={`/fincas/${id}/costos`}><Texto negrita>Ver costos →</Texto></Link>}
-          {puede(me, id, 'compras_ventas:leer') && <Link href={`/fincas/${id}/compras`}><Texto negrita>Ver compras de animales →</Texto></Link>}
-          {puede(me, id, 'compras_ventas:leer') && <Link href={`/fincas/${id}/ventas`}><Texto negrita>Ver ventas de animales →</Texto></Link>}
-          {puede(me, id, 'finanzas:leer') && <Link href={`/fincas/${id}/ingresos`}><Texto negrita>Ver ingresos →</Texto></Link>}
-          {puede(me, id, 'finanzas:leer') && <Link href={`/fincas/${id}/rentabilidad`}><Texto negrita>Ver rentabilidad →</Texto></Link>}
-          {puede(me, id, 'reproduccion:leer') && <Link href={`/fincas/${id}/reproduccion`}><Texto negrita>Ver reproducción →</Texto></Link>}
-          {puede(me, id, 'personal:leer') && <Link href={`/fincas/${id}/personal`}><Texto negrita>Ver personal y permisos →</Texto></Link>}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+            {MODULOS_FINCA.filter((m) => m.ruta && m.permisos.every((p) => puede(me, id, p)) && !(m.ruta === 'importar' && finca.archivada)).map((m) => (
+              <Link key={m.ruta} href={`/fincas/${id}/${m.ruta}` as never} asChild>
+                <Pressable accessibilityRole="link" style={{ ...mosaico, width: ancho ? '31.5%' : '48%' }}>
+                  <Texto negrita>{m.texto}</Texto>
+                </Pressable>
+              </Link>
+            ))}
+            {(puede(me, id, 'informes_productivos:leer') || puede(me, id, 'informes_financieros:leer')) && (
+              <Link href="/informes" asChild>
+                <Pressable accessibilityRole="link" style={{ ...mosaico, width: ancho ? '31.5%' : '48%' }}>
+                  <Texto negrita>Informes</Texto>
+                </Pressable>
+              </Link>
+            )}
+          </View>
         </View>
         <View style={{ flex: ancho ? 1 : undefined, width: '100%', gap: 12 }}>
           <Tarjeta>

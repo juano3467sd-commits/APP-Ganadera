@@ -18,7 +18,7 @@ const c = await b.newPage({ viewport: { width: 1366, height: 900 }, acceptDownlo
 c.on('console', (x) => { if (x.type() === 'error') errores.push(`computador: ${x.text()}`); });
 await entrar(c, 'demo@ganadera.local');
 await c.getByText('La Esperanza (demo)').first().click();
-await c.getByText('Calidad de datos →').click();
+await c.getByText('Calidad de datos', { exact: true }).click();
 await c.getByText('Indicador de calidad', { exact: true }).waitFor();
 await c.getByText(/^\d+(,\d)? \/ 100$/).waitFor();
 for (const d of ['Integridad', 'Completitud', 'Validez', 'Consistencia']) await c.getByText(new RegExp(`^${d}: `)).waitFor();
@@ -42,15 +42,15 @@ await c.waitForURL(/\/animales\//);
 // Aviso de informe disponible en las alertas
 await c.goto('http://localhost:8081/');
 await c.getByText('La Esperanza (demo)').first().click();
-await c.getByText('Ver alertas').click();
+await c.getByText('Alertas', { exact: true }).last().click();
 await c.getByText('Hay un informe de calidad de datos disponible').waitFor();
 // Operario en el celular: sin enlace
 const m = await b.newPage({ viewport: { width: 390, height: 844 } });
 m.on('console', (x) => { if (x.type() === 'error' && !x.text().includes('403')) errores.push(`celular: ${x.text()}`); });
 await entrar(m, 'operario.demo@ganadera.local');
 await m.getByText('La Esperanza (demo)').first().click();
-await m.getByText('Ver animales →').waitFor();
-if (await m.getByText('Calidad de datos →').count()) throw new Error('El operario ve la calidad de datos');
+await m.getByText('Animales', { exact: true }).waitFor();
+if (await m.getByText('Calidad de datos', { exact: true }).count()) throw new Error('El operario ve la calidad de datos');
 await m.goto(`http://localhost:8081${new URL(c.url()).pathname.replace('/alertas', '/calidad')}`);
 await m.getByText('No tiene permiso para esta acción.').waitFor();
 await m.screenshot({ path: `${salida}/celular-calidad-operario.png`, fullPage: true });

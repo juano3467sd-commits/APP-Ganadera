@@ -49,7 +49,7 @@ const c = await b.newPage({ viewport: { width: 1366, height: 900 } });
 c.on('console', (x) => { if (x.type() === 'error') errores.push(`computador: ${x.text()}`); });
 await entrar(c, 'demo@ganadera.local');
 await c.getByText('La Esperanza (demo)').click();
-await c.getByText('Ver alimentación').click();
+await c.getByText('Alimentación', { exact: true }).last().click();
 await c.getByText('Catálogo de alimentos').waitFor();
 await c.waitForTimeout(800);
 await c.getByLabel('Nombre del alimento').fill(ALIMENTO);

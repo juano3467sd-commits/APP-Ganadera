@@ -43,7 +43,7 @@ const entrar = async (p, email) => {
   await p.getByLabel('Contraseña').fill('demo-demo-123');
   await p.getByRole('button', { name: 'Ingresar' }).click();
   await p.getByText('La Esperanza (demo)').click();
-  await p.getByText('Ver movimientos').click();
+  await p.getByText('Movimientos', { exact: true }).last().click();
 };
 const errores = [];
 // 1) Operario en el celular, sin conexión

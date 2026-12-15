@@ -102,7 +102,7 @@ const c = await b.newPage({ viewport: { width: 1366, height: 860 } });
 c.on('console', (x) => { if (x.type() === 'error') errores.push(`computador: ${x.text()}`); });
 await entrar(c, 'demo@ganadera.local');
 await c.getByText('La Esperanza (demo)').click();
-await c.getByText('Ver reproducción').click();
+await c.getByText('Reproducción', { exact: true }).last().click();
 await c.getByText('Agenda (próximos 60 días)').waitFor();
 await c.getByText('Diagnósticos de preñez pendientes').waitFor();
 await c.getByText(vacia.ide, { exact: false }).filter({ visible: true }).first().waitFor();

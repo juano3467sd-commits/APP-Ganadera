@@ -17,7 +17,7 @@ const c = await b.newPage({ viewport: { width: 1366, height: 900 }, acceptDownlo
 c.on('console', (x) => { if (x.type() === 'error') errores.push(`computador: ${x.text()}`); });
 await entrar(c, 'demo@ganadera.local');
 await c.getByText('La Esperanza (demo)').first().click();
-await c.getByText('Ver auditoría →').click();
+await c.getByText('Auditoría', { exact: true }).click();
 await c.getByText(/^Registros \(\d+\+?\)$/).waitFor();
 await c.getByRole('radio', { name: 'Informes', exact: true }).click();
 await c.getByText('Informes · generar informe').first().waitFor();
@@ -39,8 +39,8 @@ const m = await b.newPage({ viewport: { width: 390, height: 844 } });
 m.on('console', (x) => { if (x.type() === 'error' && !x.text().includes('403')) errores.push(`celular: ${x.text()}`); });
 await entrar(m, 'operario.demo@ganadera.local');
 await m.getByText('La Esperanza (demo)').first().click();
-await m.getByText('Ver animales →').waitFor();
-if (await m.getByText('Ver auditoría →').count()) throw new Error('El operario ve la auditoría');
+await m.getByText('Animales', { exact: true }).waitFor();
+if (await m.getByText('Auditoría', { exact: true }).count()) throw new Error('El operario ve la auditoría');
 await b.close();
 if (errores.length) { console.error(errores); process.exit(1); }
 writeFileSync(`${salida}/ok.txt`, 'ok');

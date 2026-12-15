@@ -9,7 +9,7 @@ import { Boton, Campo, Etiqueta, Mensaje, Pantalla, Tarjeta, Texto, useEsAncho }
 interface Empresa { id: string; nombre: string; tipo: string }
 
 export default function Fincas() {
-  const { me, salir, refrescar } = useSesion();
+  const { me, refrescar } = useSesion();
   const ancho = useEsAncho();
   const [pendientes, setPendientes] = useState(0);
   const [creando, setCreando] = useState(false);
@@ -28,11 +28,7 @@ export default function Fincas() {
   return (
     <Pantalla titulo={`Hola, ${me.usuario.nombre.split(' ')[0]}`} acciones={
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-        <Link href="/tablero"><Etiqueta>Tablero</Etiqueta></Link>
-        <Link href="/tareas"><Etiqueta>Tareas</Etiqueta></Link>
-        <Link href="/informes"><Etiqueta>Informes</Etiqueta></Link>
         <Link href="/sincronizacion"><Etiqueta>{pendientes ? `${pendientes} por sincronizar` : 'Todo sincronizado'}</Etiqueta></Link>
-        <Pressable onPress={salir} accessibilityRole="button"><Etiqueta>Salir</Etiqueta></Pressable>
       </View>
     }>
       <View style={{ flexDirection: ancho ? 'row' : 'column', flexWrap: 'wrap', gap: 12 }}>

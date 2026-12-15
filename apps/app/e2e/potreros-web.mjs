@@ -14,7 +14,7 @@ for (const [nombre, vp] of [['movil', { width: 390, height: 844 }], ['computador
   await p.getByRole('button', { name: 'Ingresar' }).click();
   await p.getByText('La Esperanza (demo)').click();
   if (nombre === 'movil') {
-    await p.getByText('Ver potreros').click();
+    await p.getByText('Potreros', { exact: true }).last().click();
     await p.getByText('+ Nuevo potrero').click();
     await p.getByLabel('Código').fill(pt);
     await p.getByLabel('Nombre').fill('La Loma');
@@ -62,7 +62,7 @@ for (const [nombre, vp] of [['movil', { width: 390, height: 844 }], ['computador
     await p.getByText(/Materia seca: 5\.000 kg\/ha/).waitFor();
     await p.screenshot({ path: `${salida}/movil-potrero-aforo.png`, fullPage: true });
   } else {
-    await p.getByText('Ver lotes').click();
+    await p.getByText('Lotes', { exact: true }).last().click();
     await p.getByText(`${lt} · Ceba prueba`).click();
     await p.getByText('Animales (2)').waitFor();
     await p.screenshot({ path: `${salida}/computador-lote.png` });

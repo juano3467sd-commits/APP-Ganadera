@@ -105,7 +105,7 @@ const o = await b.newPage({ viewport: { width: 390, height: 844 } });
 o.on('console', (x) => { if (x.type() === 'error') errores.push(`operario: ${x.text()}`); });
 await entrar(o, EMAIL_OP);
 await o.getByText('La Esperanza (demo)').click();
-await o.getByText('Ver animales').waitFor();
+await o.getByText('Animales', { exact: true }).last().waitFor();
 if (await o.getByText('Importar desde Excel').count()) throw new Error('El operario ve el enlace de importación');
 await o.goto(`http://localhost:8081/fincas/${finca.id}/importar`);
 await o.getByText(/Su rol no permite importar/).waitFor();

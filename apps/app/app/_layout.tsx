@@ -8,12 +8,13 @@ import { Pressable, View } from 'react-native';
 import { ProveedorSesion, useSesion } from '../src/lib/sesion';
 import Bloqueo from '../src/Bloqueo';
 import { colores } from '../src/ui';
+import { BotonMenu, PanelMenu, ProveedorMenu } from '../src/MenuLateral';
 
 function Raiz() {
   const { bloqueada, me, actividad } = useSesion();
   return (
     <View style={{ flex: 1 }} onTouchStart={actividad} onPointerDown={actividad as never}>
-      <Stack screenOptions={{ headerStyle: { backgroundColor: colores.primario }, headerTintColor: '#fff', headerTitleStyle: { fontWeight: '700' } }}>
+      <Stack screenOptions={{ headerStyle: { backgroundColor: colores.primario }, headerTintColor: '#fff', headerTitleStyle: { fontWeight: '700' }, headerLeft: () => <BotonMenu />, headerBackVisible: false }}>
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="ingresar" options={{ title: 'Ingresar' }} />
         <Stack.Screen name="registro" options={{ title: 'Crear cuenta' }} />
@@ -55,11 +56,12 @@ function Raiz() {
         <Stack.Screen name="fincas/[id]/ingresos" options={{ title: 'Ingresos' }} />
         <Stack.Screen name="fincas/[id]/rentabilidad" options={{ title: 'Rentabilidad' }} />
       </Stack>
+      <PanelMenu />
       {me && bloqueada ? <Bloqueo /> : null}
     </View>
   );
 }
 
 export default function Layout() {
-  return <ProveedorSesion><Raiz /></ProveedorSesion>;
+  return <ProveedorSesion><ProveedorMenu><Raiz /></ProveedorMenu></ProveedorSesion>;
 }
