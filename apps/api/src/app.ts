@@ -2,6 +2,8 @@ import Fastify, {
   type FastifyBaseLogger, type FastifyInstance, type FastifyRequest, type RawReplyDefaultExpression,
   type RawRequestDefaultExpression, type RawServerDefault,
 } from 'fastify';
+import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
 import swagger from '@fastify/swagger';
@@ -61,6 +63,8 @@ export function usuarioDe(req: FastifyRequest): { usuarioId: string; sesionId: s
   return req.usuario;
 }
 
+const VERSION = (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version;
+
 export async function construirApp(deps: Dependencias): Promise<App> {
   const app = Fastify({
     logger: deps.config.NODE_ENV === 'test' ? false : {
@@ -69,6 +73,8 @@ export async function construirApp(deps: Dependencias): Promise<App> {
       redact: ['req.headers.authorization', 'req.body.contrasena', 'req.body.nuevaContrasena', 'req.body.refreshToken', 'req.body.token'],
     },
     trustProxy: deps.config.CONFIAR_PROXY === 'si',
+    // Identificador por solicitud: viaja en la respuesta (x-request-id) y en los logs, para que soporte encuentre un error que reporta una persona.
+    genReqId: () => randomUUID(),
   }).withTypeProvider<ZodTypeProvider>();
 
   app.setValidatorCompiler(validatorCompiler);
@@ -133,12 +139,42 @@ export async function construirApp(deps: Dependencias): Promise<App> {
       return reply.status((err as { statusCode: number }).statusCode).send({ error: 'solicitud_invalida', mensaje: (err as Error).message });
     }
     req.log.error({ err }, 'error no controlado');
-    return reply.status(500).send({ error: 'interno', mensaje: 'Error interno. Intente de nuevo.' });
+    return reply.status(500).send({ error: 'interno', mensaje: 'Error interno. Intente de nuevo.', detalles: { referencia: req.id } });
   });
 
-  app.get('/salud', { schema: { hide: true } }, async () => {
+  // Monitoreo sin servicios externos (D-015): contadores en memoria y aviso en los logs de solicitudes lentas o fallidas.
+  const monitor = { inicio: Date.now(), solicitudes: 0, errores5xx: 0, lentas: 0, ultimoError: null as null | { en: string; ruta: string; referencia: string } };
+  app.addHook('onSend', async (req, reply) => { reply.header('x-request-id', req.id); });
+  app.addHook('onResponse', async (req, reply) => {
+    monitor.solicitudes++;
+    const ms = reply.elapsedTime;
+    const ruta = req.routeOptions.url ?? 'desconocida';
+    if (reply.statusCode >= 500) { monitor.errores5xx++; monitor.ultimoError = { en: new Date().toISOString(), ruta, referencia: String(req.id) }; }
+    if (ms > 2000) { monitor.lentas++; req.log.warn({ ruta, ms: Math.round(ms), estado: reply.statusCode }, 'solicitud lenta'); }
+  });
+
+  app.get('/salud', { schema: { hide: true }, config: { rateLimit: false } }, async () => {
     await deps.db.query('SELECT 1');
     return { estado: 'ok' };
+  });
+  // Detalle para el monitoreo: base de datos, migraciones y contadores. No incluye datos de personas ni de fincas.
+  app.get('/salud/detalle', { schema: { hide: true }, config: { rateLimit: false } }, async (_req, reply) => {
+    const t = Date.now();
+    let baseDatos: { estado: string; ms?: number; migracion?: string } = { estado: 'caida' };
+    try {
+      await deps.db.query('SELECT 1');
+      baseDatos = { estado: 'ok', ms: Date.now() - t };
+      // Última migración: el usuario de la aplicación puede no tener permiso de leerla; entonces se omite.
+      try { baseDatos.migracion = (await deps.db.query<{ version: string }>('SELECT version FROM schema_migrations ORDER BY version DESC LIMIT 1')).rows[0]?.version; } catch { /* sin permiso */ }
+    } catch { /* se informa como caída */ }
+    const mem = process.memoryUsage();
+    reply.status(baseDatos.estado === 'ok' ? 200 : 503);
+    return {
+      estado: baseDatos.estado === 'ok' ? 'ok' : 'degradado', version: VERSION, entorno: deps.config.NODE_ENV,
+      activoDesde: new Date(monitor.inicio).toISOString(), segundosActivo: Math.round((Date.now() - monitor.inicio) / 1000),
+      baseDatos, memoriaMb: Math.round(mem.rss / 1048576),
+      solicitudes: monitor.solicitudes, errores5xx: monitor.errores5xx, lentas: monitor.lentas, ultimoError: monitor.ultimoError,
+    };
   });
 
   await app.register(async (plugin) => {

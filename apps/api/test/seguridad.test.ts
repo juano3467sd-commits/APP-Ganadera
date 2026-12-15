@@ -49,4 +49,14 @@ describe('seguridad de la API', () => {
     expect(r.headers['strict-transport-security']).toContain('max-age=');
     expect((await api(e, 'GET', '/me')).status).toBe(401);
   });
+
+  it('monitoreo: estado detallado sin datos personales e identificador en cada respuesta', async () => {
+    const r = await e.app.inject({ method: 'GET', url: '/salud/detalle' });
+    expect(r.statusCode).toBe(200);
+    const d = JSON.parse(r.body);
+    expect(d).toMatchObject({ estado: 'ok', baseDatos: { estado: 'ok' } });
+    expect(typeof d.solicitudes).toBe('number');
+    expect(r.body).not.toMatch(/@/);
+    expect(r.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
+  });
 });

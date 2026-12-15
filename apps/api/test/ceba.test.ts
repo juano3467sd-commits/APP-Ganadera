@@ -1,4 +1,5 @@
 /** Fase 2 · Ceba (§10): ciclo, GDP del ciclo, clases configurables, proyección, lote, precios con permiso de finanzas, permisos e idempotencia. */
+import { diaLocal } from '@ganadera/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { uuidv7 } from '@ganadera/domain';
 import { api, crearEntorno, crearFinca, incorporar, registrar, type Entorno, type Usuario } from './helpers';
@@ -7,7 +8,8 @@ let e: Entorno;
 let dueno: Usuario, vet: Usuario, operario: Usuario, otro: Usuario;
 let f1: string, L: string;
 let A1: string, A2: string, A3: string, A4: string;
-const haceDias = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+// Instante a las 00:30 de Colombia de ese día: su fecha (slice) coincide con el día de la finca a cualquier hora en que corra la prueba.
+const haceDias = (n: number) => `${diaLocal(new Date(Date.now() - n * 86_400_000), 'America/Bogota')}T05:30:00Z`;
 const iniciar = (id: string, token: string, body: Record<string, unknown>) => api(e, 'POST', `/animales/${id}/ceba`, token, body);
 const pesar = (id: string, kg: number, dias: number) => api(e, 'POST', `/animales/${id}/pesajes`, dueno.token, { kg, ocurridoEn: haceDias(dias) });
 const ficha = async (id: string, u: Usuario = dueno) => (await api(e, 'GET', `/animales/${id}/ceba`, u.token)).body;

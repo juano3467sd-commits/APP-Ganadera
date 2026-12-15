@@ -1,4 +1,5 @@
 /** Fase 2 · Cría y reproducción (§9): ciclo repetible, crías como animales, monta grupal, agenda, indicadores, permisos e idempotencia. */
+import { diaLocal } from '@ganadera/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sumarDias, uuidv7 } from '@ganadera/domain';
 import { api, crearEntorno, crearFinca, incorporar, registrar, type Entorno, type Usuario } from './helpers';
@@ -7,7 +8,8 @@ let e: Entorno;
 let dueno: Usuario, vet: Usuario, operario: Usuario, otro: Usuario;
 let f1: string, L: string;
 let V1: string, V2: string, T: string, M: string, semen: string, toroExt: string;
-const haceDias = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+// Instante a las 00:30 de Colombia de ese día: su fecha (slice) coincide con el día de la finca a cualquier hora en que corra la prueba.
+const haceDias = (n: number) => `${diaLocal(new Date(Date.now() - n * 86_400_000), 'America/Bogota')}T05:30:00Z`;
 const ahora = () => new Date().toISOString();
 const repro = (id: string, token: string, body: Record<string, unknown>) => api(e, 'POST', `/animales/${id}/reproduccion`, token, body);
 const resumen = async (id: string) => (await api(e, 'GET', `/animales/${id}/reproduccion`, dueno.token)).body;

@@ -1,4 +1,5 @@
 /** Fase 2 · Sanidad (§11, §11.1). Aceptación 6 (tratamiento de lote → evento por animal), permisos, retiros, restricciones e idempotencia. */
+import { diaLocal } from '@ganadera/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { uuidv7 } from '@ganadera/domain';
 import { api, crearEntorno, crearFinca, incorporar, registrar, type Entorno, type Usuario } from './helpers';
@@ -9,7 +10,8 @@ let f1: string, f2: string;
 const a: string[] = [];
 let L1: string, Lf2: string, animalF2: string;
 const ahora = () => new Date().toISOString();
-const haceDias = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+// Instante a las 00:30 de Colombia de ese día: su fecha (slice) coincide con el día de la finca a cualquier hora en que corra la prueba.
+const haceDias = (n: number) => `${diaLocal(new Date(Date.now() - n * 86_400_000), 'America/Bogota')}T05:30:00Z`;
 /** Fecha de nacimiento relativa a hoy: las pruebas de edad no dependen del día en que se ejecutan. */
 const nacidoHaceMeses = (m: number) => haceDias(Math.round(m * 30.4375)).slice(0, 10);
 

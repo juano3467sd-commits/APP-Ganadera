@@ -9,7 +9,7 @@
 | 3 · Control económico | ✅ Completa. Inventario de insumos, costos con participación de propietarios, compras y ventas de animales, ingresos adicionales, rentabilidad por lote y sistema y costo de oportunidad, implementados y probados. Siguiente: Fase 4 (tablero, alertas, tareas, informes y exportaciones) |
 | 4 · Gestión gerencial | ✅ Completa y probada localmente: tablero, alertas, tareas, informes y exportaciones (Excel, CSV, PDF), auditoría ampliada y calidad de datos. Pendiente: envío programado de informes y correo real (requieren proveedor) |
 | 5 · Sincronización y validación integral | ✅ Completa y probada localmente: conflictos sin conexión con revisión, copia local para trabajar sin señal, registros administrativos sin conexión, rendimiento con 50.000 animales y revisión de seguridad. Versión de demostración publicada en Claude. Pendiente: prueba en un celular real |
-| 6 · Preparación comercial y piloto | ⏳ Siguiente |
+| 6 · Preparación comercial y piloto | ✅ Completa en lo que no requiere cuentas ni pagos: monitoreo, respaldo verificado, manual de uso, guía de soporte y plan del piloto. Cobros aplazados por el propietario (D-115). Despliegue y piloto: esperan autorización |
 
 ## Requisitos pendientes de decisión del propietario
 
@@ -28,7 +28,8 @@
 - D-090 a D-107 (tablero, alertas, tareas, informes, auditoría y calidad de datos): propuestas; se aplican salvo indicación contraria.
 - D-108 a D-114 (conflictos, copia local, registros sin conexión, demostración en Claude, rendimiento y seguridad): propuestas; se aplican salvo indicación contraria.
 - D-024: un lote por potrero a la vez (propuesta; se aplica salvo indicación contraria).
-- C11: pasarela de pagos (Fase 6). C12: revisión legal Ley 1581/2012 (antes del piloto).
+- C11: cobros aplazados por el propietario (D-115). C12: revisión legal Ley 1581/2012 (antes del piloto).
+- Autorizar el despliegue (cuentas Render/Neon u otro) y elegir 3 a 5 fincas para el piloto (`docs/operacion/piloto.md`).
 
 ## Problemas conocidos
 - La app no se ha probado en Android/iOS físico ni emulador (el entorno de desarrollo no los tiene). Riesgo bajo: no usa módulos nativos fuera de Expo, pero **no está comprobado**.

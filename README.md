@@ -101,7 +101,9 @@ node demo/capturar.mjs && node demo/empaquetar.mjs dist-demo /tmp/demo-datos.jso
 - Despliegue: [docs/operacion/despliegue.md](docs/operacion/despliegue.md)
 - Respaldos y recuperación: [docs/operacion/respaldos.md](docs/operacion/respaldos.md)
 - Actualización de versiones: [docs/operacion/actualizacion.md](docs/operacion/actualizacion.md)
-- Informes de fase: [docs/control](docs/control) (`informe-fase-1.md` a `informe-fase-5.md`)
+- Informes de fase: [docs/control](docs/control) (`informe-fase-1.md` a `informe-fase-6.md`)
+- Manual de uso y guía de soporte: [docs/soporte](docs/soporte)
+- Monitoreo y plan del piloto: [docs/operacion/monitoreo.md](docs/operacion/monitoreo.md), [docs/operacion/piloto.md](docs/operacion/piloto.md)
 
 ## Seguridad
 - Nunca suba `.env` ni credenciales: `.gitignore` los excluye y la CI ejecuta escaneo de secretos (gitleaks).
