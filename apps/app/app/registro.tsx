@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { useSesion } from '../src/lib/sesion';
@@ -10,6 +10,7 @@ export default function Registro() {
   const [d, setD] = useState({ email: '', nombre: '', contrasena: '', nombreCuenta: '' });
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
+  useEffect(() => { if (invitacion) router.replace({ pathname: '/invitacion', params: { token: invitacion } }); }, [invitacion]);
   const cambiar = (k: keyof typeof d) => (v: string) => setD({ ...d, [k]: v });
   return (
     <Pantalla titulo="Crear cuenta">

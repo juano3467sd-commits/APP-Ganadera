@@ -23,6 +23,10 @@ services:
         value: si     # el plan gratuito no tiene paso previo al despliegue
       - key: CONFIAR_PROXY
         value: si     # Render pone su propio proxy delante
+      - key: BREVO_API_KEY
+        sync: false   # clave de la API de Brevo (correo, D-118): se ingresa en el panel, nunca en el repositorio
+      - key: CORREO_REMITENTE
+        sync: false   # correo verificado como remitente en Brevo
       - key: JWT_SECRET
         generateValue: true
       - key: APP_URL

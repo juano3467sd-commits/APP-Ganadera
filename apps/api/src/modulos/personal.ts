@@ -10,6 +10,7 @@ import {
   limitesCuenta, personasDeCuenta, rolesAsignables,
 } from '../comun/acceso';
 import { DURACION_INVITACION_MS, sha256, tokenAleatorio } from '../auth/tokens';
+import { correoInvitacion, correoInvitacionAceptada } from '../comun/plantillas';
 
 const uuid = z.string().uuid();
 const RolZ = z.enum(ROLES);
@@ -108,18 +109,41 @@ export async function rutasPersonal(app: App, { db, correo, config }: Contexto) 
       await auditar(tx, { cuentaId: c.cuentaId, usuarioId, modulo: 'personal', accion: 'invitar', entidad: 'invitacion', entidadId: id, nuevos: { email, asignaciones: req.body.asignaciones } });
       return { id, email, expiraEn: rows[0]!.expira_en.toISOString() };
     });
+    const datos = (await db.query<{ invitador: string; cuenta: string }>(
+      'SELECT u.nombre AS invitador, c.nombre AS cuenta FROM usuario u, cuenta c WHERE u.id = $1 AND c.id = $2', [usuarioId, req.params.cuentaId])).rows[0]!;
+    const fincas = (await db.query<{ nombre: string; rol: string }>(
+      `SELECT f.nombre, ir.rol FROM invitacion_rol ir JOIN finca f ON f.id = ir.finca_id WHERE ir.invitacion_id = $1 ORDER BY f.nombre`, [r.id])).rows;
     await correo.enviar({
-      para: email, asunto: 'Invitación — Aplicación Ganadera',
-      texto: `Ha sido invitado a colaborar en la Aplicación Ganadera. Acepte la invitación (vigente 7 días):\n${config.APP_URL}/invitacion?token=${token}`,
+      para: email,
+      ...correoInvitacion({ ...datos, fincas, enlace: `${config.APP_URL}/invitacion?token=${token}`, expiraEn: new Date(r.expiraEn) }),
     });
     return reply.status(201).send(r);
+  });
+
+  /** Datos de una invitación para la pantalla de bienvenida (sin sesión: basta el enlace del correo). */
+  app.post('/invitaciones/consultar', {
+    config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
+    schema: {
+      tags: ['personal'], security: [], body: z.object({ token: z.string().min(10).max(200) }),
+      response: { 200: z.object({ email: z.string(), cuenta: z.string(), invitador: z.string(), fincas: z.array(z.object({ nombre: z.string(), rol: z.string() })), expiraEn: z.string(), usuarioExiste: z.boolean() }) },
+    },
+  }, async (req) => {
+    const inv = (await db.query<{ id: string; email: string; cuenta: string; invitador: string; expira_en: Date }>(
+      `SELECT i.id, i.email, c.nombre AS cuenta, u.nombre AS invitador, i.expira_en FROM invitacion i
+         JOIN cuenta c ON c.id = i.cuenta_id JOIN usuario u ON u.id = i.invitado_por
+        WHERE i.hash_token = $1 AND i.aceptada_en IS NULL AND i.revocada_en IS NULL AND i.expira_en > now()`, [sha256(req.body.token)])).rows[0];
+    if (!inv) throw new ErrorApp(400, 'invitacion_invalida', 'La invitación es inválida, ya fue usada, se revocó o venció.');
+    const fincas = (await db.query<{ nombre: string; rol: string }>(
+      'SELECT f.nombre, ir.rol FROM invitacion_rol ir JOIN finca f ON f.id = ir.finca_id WHERE ir.invitacion_id = $1 ORDER BY f.nombre', [inv.id])).rows;
+    const existe = (await db.query('SELECT 1 FROM usuario WHERE email = $1', [inv.email])).rowCount! > 0;
+    return { email: inv.email, cuenta: inv.cuenta, invitador: inv.invitador, fincas, expiraEn: inv.expira_en.toISOString(), usuarioExiste: existe };
   });
 
   app.post('/invitaciones/aceptar', {
     schema: { tags: ['personal'], body: z.object({ token: z.string().min(10) }), response: { 200: z.object({ cuentaId: z.string(), fincas: z.array(z.string()) }) } },
   }, async (req) => {
     const { usuarioId } = usuarioDe(req);
-    return enTransaccion(db, async (tx) => {
+    const r = await enTransaccion(db, async (tx) => {
       const { rows } = await tx.query<{ id: string; cuenta_id: string; email: string; invitado_por: string }>(
         `SELECT id, cuenta_id, email, invitado_por FROM invitacion
           WHERE hash_token = $1 AND aceptada_en IS NULL AND revocada_en IS NULL AND expira_en > now() FOR UPDATE`, [sha256(req.body.token)]);
@@ -138,8 +162,19 @@ export async function rutasPersonal(app: App, { db, correo, config }: Contexto) 
       }
       await tx.query('UPDATE invitacion SET aceptada_en = now() WHERE id = $1', [inv.id]);
       await auditar(tx, { cuentaId: inv.cuenta_id, usuarioId, modulo: 'personal', accion: 'aceptar_invitacion', entidad: 'invitacion', entidadId: inv.id, nuevos: roles.rows });
-      return { cuentaId: inv.cuenta_id, fincas: [...new Set(roles.rows.map((r) => r.finca_id))] };
+      return { cuentaId: inv.cuenta_id, fincas: [...new Set(roles.rows.map((r) => r.finca_id))], invitadoPor: inv.invitado_por };
     });
+    // Aviso a quien invitó: la persona ya es usuario activo.
+    const n = (await db.query<{ invitador: string; email_invitador: string; invitado: string; email: string; cuenta: string }>(
+      `SELECT ui.nombre AS invitador, ui.email AS email_invitador, u.nombre AS invitado, u.email, c.nombre AS cuenta
+         FROM usuario ui, usuario u, cuenta c WHERE ui.id = $1 AND u.id = $2 AND c.id = $3`, [r.invitadoPor, usuarioId, r.cuentaId])).rows[0];
+    if (n) {
+      await correo.enviar({
+        para: n.email_invitador,
+        ...correoInvitacionAceptada({ ...n, enlace: `${config.APP_URL}/fincas/${r.fincas[0]}/personal` }),
+      });
+    }
+    return { cuentaId: r.cuentaId, fincas: r.fincas };
   });
 
   app.post('/invitaciones/:id/revocar', {

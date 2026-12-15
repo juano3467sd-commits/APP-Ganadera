@@ -8,7 +8,7 @@ describe('seguridad de la API', () => {
   let e: Entorno;
   let limitada: App;
   let produccion: App;
-  const config = { PORT: 0, HOST: '127.0.0.1', DATABASE_URL: '', JWT_SECRET: 'secreto-de-pruebas-0123456789-0123456789', APP_URL: 'http://app.local', CORS_ORIGINS: 'http://app.local', CONFIAR_PROXY: 'no' as const, MIGRAR_AL_ARRANCAR: 'no' as const };
+  const config = { PORT: 0, HOST: '127.0.0.1', DATABASE_URL: '', JWT_SECRET: 'secreto-de-pruebas-0123456789-0123456789', APP_URL: 'http://app.local', CORS_ORIGINS: 'http://app.local', CONFIAR_PROXY: 'no' as const, MIGRAR_AL_ARRANCAR: 'no' as const, CORREO_REMITENTE_NOMBRE: 'Aplicación Ganadera' };
   beforeAll(async () => {
     e = await crearEntorno();
     limitada = await construirApp({ config: { ...config, NODE_ENV: 'development', LIMITE_POR_MINUTO: 60 }, db: e.db, correo: new CorreoMemoria() });

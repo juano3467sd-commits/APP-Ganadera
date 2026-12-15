@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Link, router } from 'expo-router';
+import { Link, router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { useSesion } from '../src/lib/sesion';
 import { Boton, Campo, Mensaje, Pantalla, Tarjeta, Texto } from '../src/ui';
 
 export default function Ingresar() {
   const { ingresar } = useSesion();
+  const { invitacion } = useLocalSearchParams<{ invitacion?: string }>();
   const [email, setEmail] = useState('');
   const [clave, setClave] = useState('');
   const [error, setError] = useState('');
@@ -19,7 +20,7 @@ export default function Ingresar() {
           <Mensaje>{error}</Mensaje>
           <Boton texto="Ingresar" cargando={cargando} onPress={async () => {
             setCargando(true); setError('');
-            try { await ingresar(email, clave); router.replace('/fincas'); } catch (e) { setError((e as Error).message); }
+            try { await ingresar(email, clave); router.replace(invitacion ? { pathname: '/invitacion', params: { token: invitacion } } : '/fincas'); } catch (e) { setError((e as Error).message); }
             setCargando(false);
           }} />
           <Link href="/registro"><Texto>Crear una cuenta</Texto></Link>

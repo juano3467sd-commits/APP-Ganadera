@@ -17,6 +17,10 @@ const esquema = z.object({
   CONFIAR_PROXY: z.enum(['si', 'no']).default('no'),
   // Solicitudes por minuto por persona (o por IP sin sesión) en toda la API; el ingreso tiene su propio límite más estricto.
   LIMITE_POR_MINUTO: z.coerce.number().int().min(60).default(1200),
+  // Correo (D-118): con BREVO_API_KEY se envía por Brevo; sin ella, los correos solo se muestran en el registro del servidor.
+  BREVO_API_KEY: z.string().min(10).optional(),
+  CORREO_REMITENTE: z.string().email().optional(),
+  CORREO_REMITENTE_NOMBRE: z.string().max(80).default('Aplicación Ganadera'),
 });
 
 export type Config = z.infer<typeof esquema>;
@@ -28,6 +32,9 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
   }
   if (r.data.NODE_ENV === 'production' && r.data.JWT_SECRET.includes('cambiar')) {
     throw new Error('JWT_SECRET de ejemplo no permitido en producción.');
+  }
+  if (r.data.BREVO_API_KEY && !r.data.CORREO_REMITENTE) {
+    throw new Error('BREVO_API_KEY requiere CORREO_REMITENTE (el correo verificado en Brevo).');
   }
   if (r.data.MIGRAR_AL_ARRANCAR === 'si' && !r.data.DATABASE_ADMIN_URL) {
     throw new Error('MIGRAR_AL_ARRANCAR=si requiere DATABASE_ADMIN_URL.');
